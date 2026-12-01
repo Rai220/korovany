@@ -21,7 +21,6 @@
     <link rel="stylesheet" href="./muster.css?v=highlands2" />
     <link rel="stylesheet" href="./combat.css?v=highlands2" />
     <link rel="stylesheet" href="./flood.css?v=river1" />
-    <script src="./boot.js?v=river1"></script>
   </head>
   <body>
     <header class="bar">
@@ -201,77 +200,109 @@
       <span>Соляной тракт</span><strong>Выходим на дорогу…</strong>
     </div>
     <div id="message" role="status"></div>
-    <script src="./interface.js?v=highlands2"></script>
-    <script src="./vendor/three.min.js?v=highlands2"></script>
-    <script src="./vendor/cannon-es.min.js?v=highlands2"></script>
-    <script data-pack src="./assets/materials.js?v=highlands2"></script>
-    <script src="./effects.js?v=highlands2"></script>
-    <script src="./assets/environment/surveys.js?v=highlands2"></script>
-    <script src="./world.js?v=highlands2"></script>
-    <script data-pack src="./assets/environment/trail-pack.js?v=highlands2"></script>
-    <script src="./assets/environment/mountains.js?v=highlands2"></script>
-    <script src="./assets/environment/firmament.js?v=highlands2"></script>
-    <script src="./atmosphere.js?v=highlands2"></script>
-    <script src="./roadside.js?v=highlands2"></script>
-    <script data-pack src="./assets/environment/ground-surfaces.js?v=highlands2"></script>
-    <script src="./woodland.js?v=highlands2"></script>
-    <script src="./landscape.js?v=highlands2"></script>
-    <script src="./hamlets.js?v=highlands2"></script>
-    <script src="./buildings.js?v=highlands2"></script>
-    <script src="./interiors.js?v=highlands2"></script>
-    <script src="./county.js?v=highlands2"></script>
-    <script data-pack src="./assets/characters/cast-data.js?v=highlands2"></script>
-    <script src="./witnesses.js?v=highlands2"></script>
-    <script src="./appearance.js?v=highlands2"></script>
-    <script src="./characters.js?v=river1"></script>
-    <script src="./footwork.js?v=highlands1"></script>
-    <script src="./arms.js?v=highlands2"></script>
-    <script src="./sculpt.js?v=highlands2"></script>
-    <script src="./cast.js?v=highlands2"></script>
-    <script src="./trails.js?v=highlands2"></script>
-    <script src="./voice.js?v=highlands2"></script>
-    <script src="./cinematography.js?v=highlands2"></script>
-    <script src="./chronicle.js?v=river1"></script>
-    <script data-pack src="./assets/field/recordings.js?v=highlands2"></script>
-    <script src="./field-sound.js?v=highlands2"></script>
-    <script src="./sound.js?v=highlands2"></script>
-    <script src="./settings.js?v=highlands2"></script>
-    <script src="./freight-view.js?v=highlands2"></script>
-    <script src="./freight.js?v=highlands2"></script>
-    <script src="./traffic.js?v=highlands2"></script>
-    <script src="./convoy.js?v=highlands2"></script>
-    <script src="./dairy.js?v=highlands2"></script>
-    <script src="./compass.js?v=highlands2"></script>
-    <script src="./delivery.js?v=highlands2"></script>
-    <script data-pack src="./assets/creatures/skulls.js?v=highlands2"></script>
-    <script src="./creatures.js?v=highlands2"></script>
-    <script src="./dungeon.js?v=highlands2"></script>
-    <script src="./vaults.js?v=highlands2"></script>
-    <script src="./assets/exploration/scenery.js?v=highlands2"></script>
-    <script src="./dragon.js?v=highlands2"></script>
-    <script src="./hunts.js?v=highlands2"></script>
-    <script src="./exploration.js?v=highlands2"></script>
-    <script src="./progression.js?v=highlands2"></script>
-    <script src="./lake-march.js?v=highlands2"></script>
-    <script src="./lake-landscape.js?v=highlands2"></script>
-    <script src="./lake-wildlife.js?v=highlands2"></script>
-    <script src="./assets/oath/voice-clips.js?v=highlands2"></script>
-    <script src="./assets/oath/articulation.js?v=highlands2"></script>
-    <script src="./oath.js?v=highlands2"></script>
-    <script src="./prologue.js?v=highlands2"></script>
-    <script src="./assets/roles/voice-clips.js?v=highlands2"></script>
-    <script src="./portrait-lens.js?v=highlands1"></script>
-    <script src="./role-opening.js?v=highlands2"></script>
-    <script src="./impact.js?v=highlands2"></script>
-    <script src="./assets/relay/voice-clips.js?v=highlands2"></script>
-    <script src="./relay-yard.js?v=highlands2"></script>
-    <script src="./relay.js?v=highlands2"></script>
-    <script src="./flood-sim.js?v=river1"></script>
-    <script src="./flood-chart.js?v=river1"></script>
-    <script src="./assets/flood/willow.js?v=river1"></script>
-    <script src="./flood-scene.js?v=river1"></script>
-    <script src="./flood-sound.js?v=river1"></script>
-    <script src="./flood.js?v=river1"></script>
-    <script src="./game.js?v=river1"></script>
+    <template id="edition-scripts">
+      <script src="./interface.js?v=highlands2"></script>
+      <script src="./vendor/three.min.js?v=highlands2"></script>
+      <script src="./vendor/cannon-es.min.js?v=highlands2"></script>
+      <script data-pack src="./assets/materials.js?v=highlands2"></script>
+      <script src="./effects.js?v=highlands2"></script>
+      <script src="./assets/environment/surveys.js?v=highlands2"></script>
+      <script src="./world.js?v=highlands2"></script>
+      <script data-pack src="./assets/environment/trail-pack.js?v=highlands2"></script>
+      <script src="./assets/environment/mountains.js?v=highlands2"></script>
+      <script src="./assets/environment/firmament.js?v=highlands2"></script>
+      <script src="./atmosphere.js?v=highlands2"></script>
+      <script src="./roadside.js?v=highlands2"></script>
+      <script data-pack src="./assets/environment/ground-surfaces.js?v=highlands2"></script>
+      <script src="./woodland.js?v=highlands2"></script>
+      <script src="./landscape.js?v=highlands2"></script>
+      <script src="./hamlets.js?v=highlands2"></script>
+      <script src="./buildings.js?v=highlands2"></script>
+      <script src="./interiors.js?v=highlands2"></script>
+      <script src="./county.js?v=highlands2"></script>
+      <script data-pack src="./assets/characters/cast-data.js?v=highlands2"></script>
+      <script src="./witnesses.js?v=highlands2"></script>
+      <script src="./appearance.js?v=highlands2"></script>
+      <script src="./characters.js?v=river1"></script>
+      <script src="./footwork.js?v=highlands1"></script>
+      <script src="./arms.js?v=highlands2"></script>
+      <script src="./sculpt.js?v=highlands2"></script>
+      <script src="./cast.js?v=highlands2"></script>
+      <script src="./trails.js?v=highlands2"></script>
+      <script src="./voice.js?v=highlands2"></script>
+      <script src="./cinematography.js?v=highlands2"></script>
+      <script src="./chronicle.js?v=river1"></script>
+      <script data-pack src="./assets/field/recordings.js?v=highlands2"></script>
+      <script src="./field-sound.js?v=highlands2"></script>
+      <script src="./sound.js?v=highlands2"></script>
+      <script src="./settings.js?v=highlands2"></script>
+      <script src="./freight-view.js?v=highlands2"></script>
+      <script src="./freight.js?v=highlands2"></script>
+      <script src="./traffic.js?v=highlands2"></script>
+      <script src="./convoy.js?v=highlands2"></script>
+      <script src="./dairy.js?v=highlands2"></script>
+      <script src="./compass.js?v=highlands2"></script>
+      <script src="./delivery.js?v=highlands2"></script>
+      <script data-pack src="./assets/creatures/skulls.js?v=highlands2"></script>
+      <script src="./creatures.js?v=highlands2"></script>
+      <script src="./dungeon.js?v=highlands2"></script>
+      <script src="./vaults.js?v=highlands2"></script>
+      <script src="./assets/exploration/scenery.js?v=highlands2"></script>
+      <script src="./dragon.js?v=highlands2"></script>
+      <script src="./hunts.js?v=highlands2"></script>
+      <script src="./exploration.js?v=highlands2"></script>
+      <script src="./progression.js?v=highlands2"></script>
+      <script src="./lake-march.js?v=highlands2"></script>
+      <script src="./lake-landscape.js?v=highlands2"></script>
+      <script src="./lake-wildlife.js?v=highlands2"></script>
+      <script src="./assets/oath/voice-clips.js?v=highlands2"></script>
+      <script src="./assets/oath/articulation.js?v=highlands2"></script>
+      <script src="./oath.js?v=highlands2"></script>
+      <script src="./prologue.js?v=highlands2"></script>
+      <script src="./assets/roles/voice-clips.js?v=highlands2"></script>
+      <script src="./portrait-lens.js?v=highlands1"></script>
+      <script src="./role-opening.js?v=highlands2"></script>
+      <script src="./impact.js?v=highlands2"></script>
+      <script src="./assets/relay/voice-clips.js?v=highlands2"></script>
+      <script src="./relay-yard.js?v=highlands2"></script>
+      <script src="./relay.js?v=highlands2"></script>
+      <script src="./flood-sim.js?v=river1"></script>
+      <script src="./flood-chart.js?v=river1"></script>
+      <script src="./assets/flood/willow.js?v=river1"></script>
+      <script src="./flood-scene.js?v=river1"></script>
+      <script src="./flood-sound.js?v=river1"></script>
+      <script src="./flood.js?v=river1"></script>
+      <script src="./game.js?v=river1"></script>
+    </template>
+    <script>
+      async function loadEditionScript(path) {
+        const url = new URL(path, document.baseURI);
+        for (let attempt = 0; attempt < 3; attempt++) {
+          if (attempt) {
+            await new Promise(resolve => setTimeout(resolve, 350 * attempt));
+            if (url.protocol !== 'file:') url.searchParams.set('retry', String(attempt));
+          }
+          const loaded = await new Promise(resolve => {
+            const script = document.createElement('script');
+            script.onload = () => resolve(true);
+            script.onerror = () => { script.remove(); resolve(false); };
+            script.src = url.href;
+            document.body.append(script);
+          });
+          if (loaded) return true;
+        }
+        const notice = document.getElementById('menu-error');
+        notice.textContent = 'Не удалось загрузить файл игры. Проверьте соединение или откройте целую папку издания.';
+        notice.hidden = false;
+        document.getElementById('start-label').textContent = 'Повторить загрузку';
+        const button = document.getElementById('role-begin');
+        button.disabled = false;
+        button.onclick = () => location.reload();
+        return false;
+      }
+      loadEditionScript('./boot.js?v=river2').then(loaded => {
+        if (loaded) editionBoot.load(document.getElementById('edition-scripts').content);
+      });
+    </script>
   </body>
 </html>

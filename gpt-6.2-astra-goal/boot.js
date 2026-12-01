@@ -1,36 +1,41 @@
 'use strict';
 const editionBoot = (() => {
-  let packs = 0,
-    failed = false;
+  let failed = false;
   const el = (id) => document.getElementById(id);
-  function onResource(event) {
-    const script = event.target;
-    if (!(script instanceof HTMLScriptElement) || !script.src) return;
-    if (event.type === 'error') {
-      failed = true;
-      const button = el('role-begin'),
-        label = el('start-label');
-      if (label) label.textContent = 'Повторить загрузку';
-      if (button) {
-        button.disabled = false;
-        button.onclick = () => location.reload();
-      }
-      const notice = el('menu-error');
-      if (notice) {
-        notice.hidden = false;
-        notice.textContent =
-          'Не удалось загрузить файл игры. Проверьте соединение или откройте целую папку издания.';
-      }
-      return;
+
+  async function load(manifest) {
+    const scripts = [...manifest.querySelectorAll('script[src]')];
+    const packs = scripts.filter(script => script.hasAttribute('data-pack')).length;
+    const hints = new Map();
+    let loadedPacks = 0;
+    function preload(index) {
+      if (location.protocol === 'file:' || index >= scripts.length) return;
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'script';
+      link.href = scripts[index].getAttribute('src');
+      document.head.append(link);
+      hints.set(index, link);
     }
-    if (script.hasAttribute('data-pack') && !failed) {
-      packs++;
-      const label = el('start-label');
-      if (label) label.textContent = 'Подготовка мира · ' + packs + ' / 6';
+    // Overlap network transfers while executing each dependency only once and in order.
+    const ahead = 6;
+    for (let i = 0; i < ahead; i++) preload(i);
+    for (let i = 0; i < scripts.length; i++) {
+      const script = scripts[i];
+      const loaded = await loadEditionScript(script.getAttribute('src'));
+      hints.get(i)?.remove();
+      hints.delete(i);
+      if (!loaded) {
+        failed = true;
+        for (const hint of hints.values()) hint.remove();
+        return;
+      }
+      if (script.hasAttribute('data-pack'))
+        el('start-label').textContent = 'Подготовка мира · ' + (++loadedPacks) + ' / ' + packs;
+      preload(i + ahead);
     }
   }
-  document.addEventListener('load', onResource, true);
-  document.addEventListener('error', onResource, true);
+
   function ready() {
     if (failed) return false;
     el('start-label').textContent = 'Начать игру';
@@ -39,10 +44,6 @@ const editionBoot = (() => {
       el(id).disabled = false;
     return true;
   }
-  return {
-    ready,
-    get failed() {
-      return failed;
-    },
-  };
+
+  return { load, ready, get failed() { return failed; } };
 })();
