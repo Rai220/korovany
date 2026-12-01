@@ -49,8 +49,20 @@ module.exports = async function playRoleOpenings(browser) {
       assert(still);
       await page.click('#opening-pause');
       for (let j = 1; j <= 3; j++) {
-        // An unusually slow initial render may already have advanced to the first speaker.
-        if ((await page.evaluate(() => prologue.shot)) < j) await page.click('#role-next');
+        // The test drives the cinematic clock by hand. Check the actual hit target and
+        // send real mouse input without waiting for two extra compositor frames.
+        const target = await page.evaluate((expectedShot) => {
+          if (prologue.shot >= expectedShot) return null;
+          const next = document.getElementById('role-next');
+          if (!next || next.disabled || getComputedStyle(next).visibility !== 'visible')
+            throw Error('The next-shot control is unavailable');
+          const rect = next.getBoundingClientRect();
+          const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+          if (!rect.width || !rect.height || !next.contains(document.elementFromPoint(x, y)))
+            throw Error('The next-shot control cannot receive a pointer at its centre');
+          return { x, y };
+        }, j);
+        if (target) await page.mouse.click(target.x, target.y);
         await page.waitForFunction(
           (j) => prologue.shot === j && window.stageSound?.currentTime > 0.04 && !stageSound.paused,
           j,
@@ -81,7 +93,7 @@ module.exports = async function playRoleOpenings(browser) {
               throw Error('Resume rewound the take');
           }
           let jaw = 0;
-          for (let i = 0; i < 6; i++) drawPrologue(0.04);
+          drawPrologue(0.24);
           const face = p.cast.get(s.who).face;
           if (face.length) jaw = face[0].morphTargetInfluences[0];
           return {
