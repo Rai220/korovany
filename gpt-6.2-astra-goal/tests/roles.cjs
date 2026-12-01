@@ -77,6 +77,11 @@ module.exports = async function playRoleOpenings(browser) {
           const face = p.cast.get(s.who).face;
           if (face.length) jaw = face[0].morphTargetInfluences[0];
           return {
+            squadStyles: p.side === 2 && p.shot === 3
+              ? [...p.cast.values()]
+                  .filter((f) => f.source?.tag === 'squad')
+                  .map((f) => [f.person.userData.actorStyle.person.seed, actorSeed(f.source)])
+              : null,
             key: s.line,
             expected: row[1],
             actual: $('opening-words').textContent,
@@ -97,6 +102,10 @@ module.exports = async function playRoleOpenings(browser) {
             result.jaw <= 1.001,
         );
         assert.equal(result.actor, 'talk');
+        if (result.squadStyles) {
+          assert.equal(result.squadStyles.length, 3);
+          for (const [actual, expected] of result.squadStyles) assert.equal(actual, expected);
+        }
         heard.push(result.key);
         if (shots && j === (side === 0 ? 2 : 3)) {
           const hide = await page.addStyleTag({
@@ -106,17 +115,11 @@ module.exports = async function playRoleOpenings(browser) {
           await hide.evaluate((node) => node.remove());
         }
       }
-      if (side === 2) {
-        const styles = await page.evaluate(() => {
-          const p = prologue;
-          return [...p.cast.values()]
-            .filter((f) => f.source?.tag === 'squad')
-            .map((f) => [f.source.id, f.person.userData.actorStyle.person.seed, actorSeed(f.source)]);
-        });
-        assert.equal(styles.length, 3);
-        for (const [, actual, expected] of styles) assert.equal(actual, expected);
-      }
-      await page.click('#role-next');
+      // The final spoken line can finish naturally between two browser round trips.
+      // If the scene is still on screen, use its normal entry button.
+      await page.evaluate(() => {
+        if (prologue?.kind === 'role') document.getElementById('role-next').click();
+      });
       await page.waitForFunction(() => active && !prologue);
       assert.equal(await page.evaluate(() => game.story.entries.length), 1);
       const start = await page.evaluate(() => [game.x, game.z, game.side, goal().text]);
