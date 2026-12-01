@@ -191,6 +191,7 @@ function castSurface(name, style) {
   return mat;
 }
 function roleCostume(kind, tag) {
+  if (tag?.startsWith('flood-')) return floodCostume(tag.slice(6));
   if (tag?.startsWith('relay-')) return relayCostume(tag.slice(6));
   if (kind === 'witness') return lakeWitnessStyle(tag);
   if (tag === 'carter') kind = 'merchant';

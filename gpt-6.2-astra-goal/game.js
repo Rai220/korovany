@@ -221,13 +221,17 @@ function start(load, post = false, explore = false, opening = false) {
   applyGraphics();
   $('touch-order').hidden = game.side !== 2;
   notify(load ? 'Кампания загружена' : '', 2);
-  if (opening === 'role') beginRoleOpening();
+  if (opening === 'flood' || game.floodVoyage) {
+    if (!saved) {game.frontierStart = true; floodToShore();}
+    openFloodVoyage(game.floodVoyage);
+  } else if (opening === 'role') beginRoleOpening();
   else if (opening === 'relay') {
     chapter('Второй оттиск', 'Соляной двор');
     checkpoint();
   } else if (opening) beginPrologue();
   drawHud();
   frame = requestAnimationFrame(loop);
+  if (floodRun) return;
   if (post) postDispatch();
   else if (explore) journal('expeditions');
   else if (!opening || opening === 'relay') capture();
@@ -244,6 +248,7 @@ function valid(s) {
     ) &&
     (!s.oathRoadGift || (s.oathRoadGift === s.oath?.ending && Object.hasOwn(roadLegacies, s.oathRoadGift))) &&
     validTraining(s.training) &&
+    validFloodSave(s) &&
     (typeof validMarchSave !== 'function' || validMarchSave(s)) &&
     (typeof validOath !== 'function' || validOath(s.oath)) &&
     validAdventureSave(s) &&
@@ -286,7 +291,7 @@ function valid(s) {
 }
 function capture() {
   if (
-    prologue ||
+    prologue || floodRun ||
     matchMedia('(pointer: coarse)').matches ||
     !active ||
     $('dialog').open ||
@@ -301,6 +306,7 @@ function capture() {
 function save() {
   if (!active || prologue || game.health <= 0 || game.delivery) return;
   try {
+    if (floodRun) floodSnapshot();
     game.writtenAt = Date.now();
     localStorage.setItem(saveKey(), JSON.stringify(game));
     refreshResume();
@@ -312,6 +318,7 @@ function save() {
   }
 }
 function menu() {
+  if (floodRun) closeFloodScene();
   if (prologue) endPrologue(false);
   scoreStop();
   cancelAnimationFrame(frame);
@@ -336,6 +343,7 @@ const actions = (arr) =>
   arr.map(([id, s]) => '<button class="action" id="' + id + '">' + s + '</button>').join('');
 function pauseGame() {
   if (!active || game.health <= 0 || $('dialog').open) return;
+  if (floodRun) return floodPause();
   if (prologue) {
     if (!prologue.paused) pausePrologue();
     return;
@@ -784,6 +792,8 @@ function interactable() {
     const a = roomAction();
     return a ? { label: a.label } : null;
   }
+  const ferryPerson = floodShoreOption();
+  if (ferryPerson) return ferryPerson;
   const load = !game.delivery && freight?.owner === game ? freight.option(game) : null;
   if (load && freight.held) return load;
   const dragonLoot = dragonLootPrompt();
@@ -861,6 +871,7 @@ function interact() {
   const it = interactable();
   if (it?.freight) return freight.use(it);
   if (it?.relay) return relayUse(it.relay);
+  if (it?.floodPerson) return floodShoreTalk(it.floodPerson);
   if (it?.roadside) return roadsideRecord();
   if (it?.marchGate) {
     game.markMarch = false;
@@ -1660,6 +1671,7 @@ function step(dt) {
 }
 function loop(now) {
   if (!active) return;
+  if (floodRun) {floodFrame(now);frame=requestAnimationFrame(loop);return;}
   if (prologue) {
     const elapsed = last ? Math.max(0, (now - last) / 1000) : 0;
     last = now;
@@ -1724,6 +1736,7 @@ function selectEntry(load, post = false, explore = false, opening = false) {
 }
 editionBoot.ready();
 $('role-begin').onclick = () => selectEntry(false, false, false, 'role');
+$('flood-entry').onclick = () => selectEntry(!!readSlot(), false, false, 'flood');
 $('relay-entry').onclick = () => selectEntry(false, false, false, 'relay');
 $('oath-begin').onclick = () => selectEntry(false, false, false, true);
 $('begin').onclick = () => selectEntry(false);
@@ -1738,6 +1751,7 @@ $('pause').onclick = pauseGame;
 $('map-key').onclick = mapDialog;
 document.addEventListener('keydown', (e) => {
   if (!active || $('dialog').open) return;
+  if (floodRun) return floodKey(e);
   if (prologue) {
     if (!e.repeat) {
       if (e.code === 'Escape') offerLanding();
@@ -1824,13 +1838,13 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('keyup', (e) => keys.delete(e.code));
 $('view').addEventListener('mousedown', (e) => {
-  if (e.button === 0 && active && !prologue && !$('dialog').open) {
+  if (e.button === 0 && active && !floodRun && !prologue && !$('dialog').open) {
     capture();
     if (!game.delivery) attack();
   }
 });
 document.addEventListener('mousemove', (e) => {
-  if (active && !game.delivery && document.pointerLockElement && !$('dialog').open) {
+  if (active && !floodRun && !game.delivery && document.pointerLockElement && !$('dialog').open) {
     const focus = game.weapon === 'bow' && keys.has('KeyR') ? 0.56 : 1;
     game.yaw -= e.movementX * 0.0024 * prefs.sensitivity * focus;
     game.pitch = clamp(game.pitch - e.movementY * 0.0021 * prefs.sensitivity * focus, -1.18, 1.18);
@@ -1840,7 +1854,7 @@ document.addEventListener('pointerlockchange', () => {
   const locked = !!document.pointerLockElement;
   // A capture requested on landing or closing a conversation can complete after
   // the player has already opened the map. Give its buttons the pointer back.
-  if (locked && (!active || prologue || $('dialog').open)) {
+  if (locked && (!active || prologue || floodRun || $('dialog').open)) {
     expectedUnlock = true;
     lockBefore = true;
     document.exitPointerLock();
@@ -1895,7 +1909,7 @@ stick.onpointerdown = (e) => {
 stick.onpointermove = updateStick;
 stick.onlostpointercapture = releaseStick;
 $('view').onpointerdown = (e) => {
-  if (e.pointerType !== 'touch' || lookId !== null) return;
+  if (floodRun || e.pointerType !== 'touch' || lookId !== null) return;
   lookId = e.pointerId;
   lookX = e.clientX;
   lookY = e.clientY;
@@ -1921,7 +1935,7 @@ document.querySelectorAll('[data-key]').forEach(
 $('journal-key').onclick = journal;
 $('view').oncontextmenu = (e) => e.preventDefault();
 $('view').addEventListener('mousedown', (e) => {
-  if (e.button === 2 && active && !$('dialog').open) keys.add('KeyR');
+  if (e.button === 2 && active && !floodRun && !$('dialog').open) keys.add('KeyR');
 });
 window.addEventListener('mouseup', (e) => {
   if (e.button === 2) keys.delete('KeyR');

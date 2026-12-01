@@ -20,7 +20,8 @@
     <link rel="stylesheet" href="./opening.css?v=highlands2" />
     <link rel="stylesheet" href="./muster.css?v=highlands2" />
     <link rel="stylesheet" href="./combat.css?v=highlands2" />
-    <script src="./boot.js?v=highlands2"></script>
+    <link rel="stylesheet" href="./flood.css?v=river1" />
+    <script src="./boot.js?v=river1"></script>
   </head>
   <body>
     <header class="bar">
@@ -70,6 +71,10 @@
         </div>
         <div class="muster">
           <div class="muster-head"><h3>Другие начала</h3><span class="rule"></span></div>
+          <button type="button" class="chapter-entry-card" id="flood-entry" disabled>
+            <span><small>Спасательный рейс · Старая переправа</small><strong>Большая вода</strong><span>Два места в лодке. Два человека и лекарства выше по реке. Первый маршрут выбираете вы.</span></span>
+            <i data-icon="arrow"></i>
+          </button>
           <button type="button" class="chapter-entry-card relay-entry" id="relay-entry" disabled>
             <span><small>Самостоятельная история · Соляной двор</small><strong>Второй оттиск</strong><span>Дозор требует пошлину во второй раз. У весовщицы есть книга, у рассыльного — свой рассказ.</span></span>
             <i data-icon="arrow"></i>
@@ -106,6 +111,16 @@
     </footer>
     <section id="play" hidden aria-label="Игровой мир">
       <div id="view"></div>
+      <section id="flood-ui" hidden aria-label="Спасательный рейс">
+        <div class="f-reading"><span class="f-rubric">Большая вода</span><strong id="flood-target"></strong><span class="f-readout" id="flood-readout"></span></div>
+        <button id="flood-map" type="button" class="f-chart-button" aria-label="Лоцманская карта"><canvas id="flood-minimap" width="195" height="190"></canvas><span>Карта · M</span></button>
+        <div class="f-cargo"><div class="f-numbers"><span id="flood-cargo"></span><b id="flood-seats"></b></div><div class="f-meter"><i id="flood-meter"></i></div><div class="f-numbers"><span>Корпус лодки</span><b id="flood-hull"></b></div></div>
+        <div class="f-hint" id="flood-hint">WASD · вёсла &nbsp; Пробел · тормоз</div><button class="f-prompt" type="button" id="flood-prompt" hidden></button>
+        <div class="f-speech" id="flood-speech" hidden><b id="flood-who"></b><span id="flood-words"></span></div>
+        <div id="flood-warning" class="f-warning" role="status" hidden></div>
+        <div class="f-touch"><div><button data-flood-key="KeyA" aria-label="Повернуть влево">↶</button><button data-flood-key="KeyD" aria-label="Повернуть вправо">↷</button></div><div><button data-flood-key="KeyS" aria-label="Грести назад">↓</button><button data-flood-key="Space" aria-label="Тормозить">■</button><button data-flood-key="KeyW" aria-label="Грести вперёд">↑</button></div></div>
+        <div class="f-tools"><button id="flood-camera" type="button" class="f-menu" aria-pressed="false" title="Переключить камеру">Вид · V</button><button id="flood-pause" type="button" class="f-menu">Меню · Esc</button></div>
+      </section>
       <section id="opening" hidden aria-label="Вступление у переправы">
         <div class="opening-tools"><button id="opening-pause" type="button">Пауза</button><button id="opening-skip" type="button">Пропустить сцену</button></div>
         <div id="opening-title"><small>Озёрная марка</small><h2>Колокол подо льдом</h2></div>
@@ -208,7 +223,7 @@
     <script data-pack src="./assets/characters/cast-data.js?v=highlands2"></script>
     <script src="./witnesses.js?v=highlands2"></script>
     <script src="./appearance.js?v=highlands2"></script>
-    <script src="./characters.js?v=highlands2"></script>
+    <script src="./characters.js?v=river1"></script>
     <script src="./footwork.js?v=highlands1"></script>
     <script src="./arms.js?v=highlands2"></script>
     <script src="./sculpt.js?v=highlands2"></script>
@@ -216,7 +231,7 @@
     <script src="./trails.js?v=highlands2"></script>
     <script src="./voice.js?v=highlands2"></script>
     <script src="./cinematography.js?v=highlands2"></script>
-    <script src="./chronicle.js?v=highlands2"></script>
+    <script src="./chronicle.js?v=river1"></script>
     <script data-pack src="./assets/field/recordings.js?v=highlands2"></script>
     <script src="./field-sound.js?v=highlands2"></script>
     <script src="./sound.js?v=highlands2"></script>
@@ -251,6 +266,12 @@
     <script src="./assets/relay/voice-clips.js?v=highlands2"></script>
     <script src="./relay-yard.js?v=highlands2"></script>
     <script src="./relay.js?v=highlands2"></script>
-    <script src="./game.js?v=highlands2"></script>
+    <script src="./flood-sim.js?v=river1"></script>
+    <script src="./flood-chart.js?v=river1"></script>
+    <script src="./assets/flood/willow.js?v=river1"></script>
+    <script src="./flood-scene.js?v=river1"></script>
+    <script src="./flood-sound.js?v=river1"></script>
+    <script src="./flood.js?v=river1"></script>
+    <script src="./game.js?v=river1"></script>
   </body>
 </html>

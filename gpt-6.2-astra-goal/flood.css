@@ -1,0 +1,403 @@
+#flood-entry {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 192px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 26px 32px;
+  text-align: left;
+  color: #fff8e7;
+  border: 1px solid #698483;
+  border-radius: 3px;
+  background:
+    linear-gradient(88deg, #0a2025f2 3%, #193739cf 33%, #2a55554a 66%, #162b2a17),
+    url('./assets/flood/high-water.webp') center 52% / cover,
+    #234348;
+}
+#flood-entry:hover {
+  border-color: #d8c18e;
+}
+#flood-entry > span {
+  display: grid;
+  gap: 6px;
+}
+#flood-entry strong {
+  font:
+    500 clamp(2rem, 4vw, 3.8rem) / 1 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+#flood-entry small,
+.f-rubric {
+  font: 700 10px/1.3 var(--sans, sans-serif);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #c8bf97;
+}
+#flood-entry > span > span {
+  font: 500 14px/1.4 var(--sans, sans-serif);
+  max-width: 31em;
+  color: #e1e7db;
+}
+#flood-entry i {
+  width: 30px;
+  height: 30px;
+}
+#flood-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #f3eedc;
+  z-index: 7;
+  --panel: linear-gradient(120deg, #10252bea, #152a2bd9);
+  font-family: var(--sans, sans-serif);
+  text-shadow: 0 1px 3px #071114;
+}
+#flood-ui[hidden],
+#flood-ui [hidden] {
+  display: none !important;
+}
+#play.on-flood > :not(#view):not(#flood-ui) {
+  display: none !important;
+}
+.f-reading,
+.f-chart-button,
+.f-cargo,
+.f-menu,
+.f-hint,
+.f-prompt {
+  background: var(--panel);
+  border: 1px solid #92aaa35c;
+  box-shadow: 0 3px 17px #07141840;
+  border-radius: 3px;
+}
+.f-reading,
+.f-cargo {
+  position: absolute;
+  left: max(17px, env(safe-area-inset-left));
+  padding: 12px 15px;
+}
+.f-reading {
+  top: 17px;
+  max-width: 55vw;
+  display: grid;
+  gap: 5px;
+}
+.f-reading strong {
+  font:
+    500 clamp(19px, 2.2vw, 32px) / 1.06 Georgia,
+    serif;
+}
+.f-reading .f-readout {
+  font-size: 13px;
+  color: #e8e7d6;
+}
+.f-rubric {
+  color: #dbc699;
+}
+.f-chart-button {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 135px;
+  padding: 4px 5px 6px;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  color: #eee4c4;
+  font-size: 11px;
+  pointer-events: auto;
+}
+#flood-minimap {
+  width: 100%;
+  height: 125px;
+  display: block;
+}
+.f-menu {
+  position: absolute;
+  right: 16px;
+  bottom: 17px;
+  padding: 8px 13px;
+  color: inherit;
+  pointer-events: auto;
+}
+.f-cargo {
+  bottom: 17px;
+  width: 230px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.f-numbers {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.f-meter {
+  height: 3px;
+  background: #a8ada449;
+  overflow: hidden;
+}
+.f-meter i {
+  height: 100%;
+  width: 100%;
+  display: block;
+  background: #81c6ae;
+  transform-origin: left center;
+}
+.f-meter i.damaged {
+  background: #ea9c70;
+}
+.f-hint,
+.f-prompt {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 20px;
+  padding: 8px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: #f0ebd9;
+}
+.f-prompt {
+  pointer-events: auto;
+  border-color: #ddc282;
+  background: #1a3639f2;
+  font-weight: 700;
+  font-size: 15px;
+}
+.f-prompt:disabled {
+  opacity: 1;
+  color: #e5c49c;
+  background: #392f2bec;
+}
+.f-speech {
+  position: absolute;
+  left: 50%;
+  bottom: 15%;
+  transform: translateX(-50%);
+  text-align: center;
+  max-width: min(70vw, 630px);
+  width: max-content;
+  background: #102127dd;
+  border-left: 2px solid #cfb97d;
+  padding: 9px 18px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.f-speech b {
+  display: block;
+  color: #e0c999;
+  font-size: 11px;
+  letter-spacing: 0.035em;
+}
+.f-warning {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  transform: translateX(-50%);
+  font-weight: 600;
+  background: #30231fe3;
+  border: 1px solid #bd9366;
+  padding: 7px 13px;
+  font-size: 13px;
+}
+.f-touch {
+  display: none;
+  pointer-events: auto;
+  touch-action: none;
+}
+.f-touch button {
+  touch-action: none;
+  background: #183338ce;
+  border: 1px solid #afc0af75;
+  color: #fff2ce;
+  border-radius: 6px;
+  font-size: 18px;
+  min-width: 46px;
+  min-height: 44px;
+}
+.f-touch button:active {
+  background: #436265;
+}
+.f-course-sheet {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.92fr) 1.15fr;
+  gap: 18px;
+  align-items: center;
+}
+.f-course-sheet > canvas {
+  display: block;
+  width: 100%;
+  max-height: 34vh;
+  object-fit: contain;
+  background: #223a37;
+  border: 1px solid #72867a;
+}
+.f-course-sheet p {
+  margin: 0 0 10px;
+}
+.f-waypoints {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.f-waypoints button {
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid #79847a;
+  padding: 6px 5px;
+  color: inherit;
+  background: transparent;
+}
+.f-waypoints button[aria-pressed='true'] {
+  border-color: #d2b076;
+  color: #f0d59b;
+  background: #91805827;
+}
+.f-report {
+  display: grid;
+  gap: 8px;
+  margin: 1em 0;
+}
+.f-report div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #8996844d;
+  padding-bottom: 5px;
+}
+@media (max-width: 700px) {
+  #flood-entry {
+    padding: 20px;
+    min-height: 155px;
+  }
+  .f-reading {
+    left: 8px;
+    top: 8px;
+    padding: 8px;
+    max-width: 61vw;
+  }
+  .f-reading strong {
+    font-size: 19px;
+  }
+  .f-reading .f-readout {
+    font-size: 11px;
+  }
+  .f-chart-button {
+    right: 8px;
+    top: 8px;
+    width: 86px;
+    font-size: 9px;
+  }
+  #flood-minimap {
+    height: 75px;
+  }
+  .f-cargo {
+    bottom: 7px;
+    left: 8px;
+    width: auto;
+    max-width: 55vw;
+    padding: 7px 9px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .f-menu {
+    bottom: 8px;
+    right: 8px;
+  }
+  .f-hint {
+    display: none;
+  }
+  .f-prompt {
+    bottom: 88px;
+    font-size: 12px;
+    max-width: 94%;
+    white-space: normal;
+  }
+  .f-speech {
+    bottom: 26%;
+    max-width: 86vw;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .f-warning {
+    top: 27%;
+    width: max-content;
+    max-width: 90vw;
+    font-size: 11px;
+  }
+  .f-course-sheet {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .f-course-sheet > canvas {
+    max-height: 28vh;
+  }
+  .f-waypoints button {
+    font-size: 11px;
+  }
+}
+@media (pointer: coarse) {
+  .f-touch {
+    position: absolute;
+    bottom: 73px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .f-touch > div {
+    display: flex;
+    gap: 4px;
+    pointer-events: auto;
+  }
+  .f-prompt {
+    bottom: 131px;
+  }
+  .f-hint {
+    display: none;
+  }
+}
+
+#dialog:has(.f-course-sheet) {
+  width: min(740px, 95vw);
+}
+#dialog:has(.f-course-sheet) .action {
+  min-height: 42px;
+}
+.f-course-sheet > canvas {
+  border-radius: 3px;
+  max-height: 37vh;
+}
+
+.f-tools {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: 12px;
+  display: flex;
+  gap: 5px;
+}
+.f-tools .f-menu {
+  position: static;
+}
+#flood-camera[aria-pressed='true'] {
+  border-color: #d8bc78;
+}
+@media (max-width: 700px) {
+  .f-tools {
+    right: 6px;
+    bottom: 7px;
+    gap: 3px;
+  }
+  .f-tools .f-menu {
+    font-size: 10px;
+    padding: 8px 6px;
+  }
+}

@@ -495,7 +495,7 @@ function storyTick() {
   if (gameTime > chapterUntil) $('chapter-toast').style.opacity = 0;
 }
 function journal(tab = game.journalTab || 'expeditions') {
-  if (!['expeditions', 'story', 'hunts', 'oath','relay'].includes(tab)) tab = game.journalTab || 'expeditions';
+  if (!['expeditions', 'story', 'hunts', 'oath','relay','flood'].includes(tab)) tab = game.journalTab || 'expeditions';
   game.journalTab = tab;
   const s = game.story,
     obj = goal();
@@ -507,6 +507,7 @@ function journal(tab = game.journalTab || 'expeditions') {
       ['story', 'История'],
       ['hunts', 'Охота'],
       ['relay', 'Соляной двор'],
+      ['flood', 'Большая вода'],
     ]
       .map(
         ([id, label]) =>
@@ -536,7 +537,7 @@ function journal(tab = game.journalTab || 'expeditions') {
         ? 'Соляной тракт'
         : tab === 'hunts'
           ? 'Охотничьи вести'
-          : tab === 'relay' ? 'Второй оттиск' : 'Записи путешественника',
+          : tab === 'relay' ? 'Второй оттиск' : tab === 'flood' ? 'Большая вода' : 'Записи путешественника',
     tabs +
       (tab === 'oath'
         ? oathJournal()
@@ -544,7 +545,7 @@ function journal(tab = game.journalTab || 'expeditions') {
           ? story
           : tab === 'hunts'
             ? huntJournal()
-            : tab === 'relay' ? relayJournal() : fieldQuestJournal()),
+            : tab === 'relay' ? relayJournal() : tab === 'flood' ? floodJournal() : fieldQuestJournal()),
   );
   for (const b of document.querySelectorAll('[data-journal-tab]'))
     b.onclick = () => journal(b.dataset.journalTab);
@@ -553,6 +554,7 @@ function journal(tab = game.journalTab || 'expeditions') {
     checkpoint();
     journal('relay');
   };
+  if (tab === 'flood' && $('flood-journal-launch')) $('flood-journal-launch').onclick = () => {closeModal();openFloodVoyage();};
   if (tab === 'oath') bindOathJournal();
   if (tab === 'hunts') bindHuntJournal();
   if (tab === 'expeditions') bindFieldJournal();
