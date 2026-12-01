@@ -50,6 +50,18 @@ const { chromium } = require('playwright'),
     }, html);
     assert.ok(sources.length > 10);
     for (const source of sources) assert.ok(new URL(source, url).href.startsWith(base.href), source);
+    await page.addInitScript(() => {
+      // The scripted pursuit assumes an able-bodied runner. Keep the opponents reproducible
+      // across this playthrough, including new games created after a reload.
+      const sample = crypto.getRandomValues.bind(crypto);
+      crypto.getRandomValues = (values) => {
+        if (values instanceof Uint32Array && values.length === 1) {
+          values[0] = 724115;
+          return values;
+        }
+        return sample(values);
+      };
+    });
     await page.goto(url);
     await page.click('[data-page="atlas"]');
     await page.click('.region:nth-child(4)');
