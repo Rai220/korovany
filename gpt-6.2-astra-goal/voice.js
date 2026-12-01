@@ -114,6 +114,7 @@ const realmVoice = (() => {
   let unlocked = false;
   let who = '';
   let words = '';
+  let clipKey = '';
 
   function resolve(speaker, text) {
     let rest = normalize(text);
@@ -146,6 +147,7 @@ const realmVoice = (() => {
     suspended = false;
     who = '';
     words = '';
+    clipKey = '';
     if (wasSpeaking) changed();
   }
   function startPlayer() {
@@ -189,6 +191,7 @@ const realmVoice = (() => {
         return;
       }
       const take = playlist[next++];
+      clipKey = take.url.replace(/^.*?assets\//, '');
       player.src = take.url + soundRevision;
       player.volume = volume();
       player.muted = false;
@@ -237,6 +240,9 @@ const realmVoice = (() => {
     },
     get words() {
       return words;
+    },
+    get clipKey() {
+      return clipKey;
     },
     get playhead() {
       return player.currentTime || 0;

@@ -82,9 +82,9 @@ class Realm extends County {
       uvs = [],
       ix = [];
     for (const [y, w, z] of [
-      [0, 0.06, 0.017],
-      [0.11, 0.077, 0.019],
-      [0.77, 0.047, 0.012],
+      [0, 0.038, 0.0068],
+      [0.11, 0.041, 0.0081],
+      [0.77, 0.024, 0.0048],
       [0.96, 0.001, 0.001],
     ]) {
       for (const [x, d] of [
@@ -108,11 +108,14 @@ class Realm extends County {
     this.blade = geometry(pos, uvs, ix);
     this.matCache.set(
       0xafb6b0,
-      new THREE.MeshStandardMaterial({
-        color: 0xfffdf2,
+      new THREE.MeshPhysicalMaterial({
+        color: 0xd6dbd8,
         map: polishedBlade(),
-        roughness: 0.33,
-        metalness: 0.52,
+        flatShading: true,
+        roughness: 0.32,
+        metalness: 0.9,
+        anisotropy: 0.48,
+        anisotropyRotation: Math.PI / 2,
         side: THREE.DoubleSide,
       }),
     );
@@ -146,7 +149,6 @@ class Realm extends County {
     this.camera.add(this.rightArm.group, this.leftArm.group);
     this.guardLift = { value: 0, speed: 0 };
     this.guardKick = { value: 0, speed: 0 };
-    this.cutPose = new Float32Array(6);
     this.camera.add(this.weapon);
     this.shield = this.makeShield();
     this.camera.add(this.shield);
@@ -441,7 +443,10 @@ class Realm extends County {
       const moving = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown'].some((key) => keys.has(key));
       const clip = gait ? footClip(body, gait.speed, (gait.bearing ?? s.yaw + Math.PI) - s.yaw) : null;
       const state = s.air > .16 ? 'jump' : clip?.state ?? (moving ? (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 'run' : 'walk') : 'idle');
+      restoreCapturedBody(body);
       poseCharacter(body, state, t, state === clip?.state ? clip.rate : 1);
+      if (attackAnim > 0 && s.weapon === 'sword')
+        capturedBody(body, playerSwordTake(s), 1 - attackAnim, body.userData.heroBladePose ||= [], 5, .43);
       const sockets = (body.userData.sockets ||= {
         right: new THREE.Vector3(),
         left: new THREE.Vector3(),
@@ -500,27 +505,27 @@ class Realm extends County {
       this.leftArm.place(this.bow, -1);
       return;
     }
-    const cut = this.cutPose,
-      peace = this.loweredBlade;
-    cutChannels(s.heavy ? fieldCuts.heavy : fieldCuts.light, 1 - attackAnim, cut);
+    const peace = this.loweredBlade;
     const oneHand = s.arm === 'lost';
     const exchange = oneHand ? THREE.MathUtils.smootherstep(lift, 0, 0.42) : 0;
     const stow = Math.max(exchange, holster);
     this.weapon.visible = true;
     this.weapon.scale.setScalar(0.78);
     this.weapon.position.set(
-      hand * (width + cut[0] - 0.033 * lift),
-      -0.213 + cut[1] - 0.09 * peace + bob * 0.23 - 0.04 * lift - 0.44 * stow,
-      -0.477 + cut[2] + 0.024 * peace + stow * 0.21,
+      hand * (width - 0.033 * lift),
+      -0.213 - 0.09 * peace + bob * 0.23 - 0.04 * lift - 0.44 * stow,
+      -0.477 + 0.024 * peace + stow * 0.21,
     );
-    const edge = -this.weapon.position.z * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect * 0.77;
-    this.weapon.position.x = THREE.MathUtils.clamp(this.weapon.position.x, -edge, edge);
     this.weapon.rotation.set(
-      -0.58 + cut[3] - 0.42 * peace - 0.18 * lift - stow * 1.15,
-      hand * (0.01 + cut[4]),
-      hand * (-0.16 + cut[5] - 0.16 * lift),
+      -0.58 - 0.42 * peace - 0.18 * lift - stow * 1.15,
+      hand * 0.01,
+      hand * (-0.16 - 0.16 * lift),
     );
-    this.rightArm.place(this.weapon, hand, Math.min(1, attackAnim * 3));
+    const phase = clamp(1 - attackAnim, 0, 1);
+    const elbow = attackAnim > 0 ? capturedView(this, s, phase, width, hand) : null;
+    const edge = -this.weapon.position.z * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect * .79;
+    this.weapon.position.x = THREE.MathUtils.clamp(this.weapon.position.x, -edge, edge);
+    this.rightArm.place(this.weapon, hand, Math.min(1, attackAnim * 3), elbow, swordWeight(phase));
     if (!oneHand || lift >= 0.42) {
       const shieldHand = -1;
       if (oneHand) {

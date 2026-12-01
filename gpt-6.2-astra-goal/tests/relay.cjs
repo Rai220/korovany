@@ -250,7 +250,7 @@ module.exports = async function checkRelay(
     });
     await p.keyboard.press('g');
     await p.evaluate(() => {
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 17; i++) {
         gameTime += 0.04;
         step(0.04);
       }
@@ -265,8 +265,7 @@ module.exports = async function checkRelay(
       });
       await p.keyboard.press('g');
       await p.evaluate(() => {
-        gameTime += 0.04;
-        step(0.04);
+        for (let i = 0; i < 17; i++) { gameTime += .04; step(.04); }
       });
     }
     assert.equal(await p.evaluate(() => game.relay.phase), 'parley');

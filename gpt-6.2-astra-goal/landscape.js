@@ -124,15 +124,17 @@ class FrontierLandscape extends RealmGeometry {
   prepareMaterials() {
     this.materialFamilies = new Map();
     const family = (hues, mat) => hues.forEach((h) => this.materialFamilies.set(h, mat));
-    family([0x969384, 0x716e60, 0x66685c, 0x585956, 0x777766], projectedMaterial('stone', 0xf1eee4, 0.63));
+    family([0x969384, 0x716e60, 0x66685c, 0x777766], gatehouseMaterial('ashlar', 0xf1eee5, 2.65));
+    family([0x364842], leadedWindowMaterial());
+    family([0x585956], gatehouseMaterial('field-slate', 0xbfc6bc, 2.5));
     family([0x4d5948, 0x654e3b, 0x43494a, 0x545e61], projectedMaterial('slate', 0xe7eae6, 0.58));
     family(
       [0x897454, 0x967856, 0x826445, 0x795f42, 0x87704d, 0x785537, 0x6f5239],
-      projectedMaterial('wood', 0xf2e7d4, 0.68),
+      gatehouseMaterial('timber', 0xe5c9a2, 1.8, true),
     );
     family(
       [0x534432, 0x594431, 0x665644, 0x5a4434, 0x553d26, 0x4a4b3d, 0x4a4236],
-      projectedMaterial('wood', 0xbeb3a1, 0.68),
+      gatehouseMaterial('timber', 0xada08e, 1.8, true),
     );
     family([0x534936], projectedMaterial('bark', 0xd2cec0, 0.64));
     family([0x746e63, 0x868577], projectedMaterial('scree', 0xb5b8a5, 1.36));

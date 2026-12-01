@@ -802,7 +802,7 @@ class RealmGeometry {
     for (let j = -11; j < 12; j += 2) this.block(x + j, 6.15, z - 15, 0.95, 0.85, 1, color);
     this.block(x, 4.3, z - 19, 9, 8.6, 7, color);
     this.bound(x, z - 19, 9, 7);
-    this.put(this.spire, roof, x, 10.1, z - 19, 6.1, 4.5, 5, 0.7);
+    innerHallRoof(this, x, z);
     for (const a of [-1, 1]) {
       this.block(x + a * 7.8, 2.3, z - 5, 7.6, 4.6, 0.96, color);
       this.bound(x + a * 7.8, z - 5, 7.6, 0.96);

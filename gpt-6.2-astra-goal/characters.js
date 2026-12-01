@@ -23,6 +23,80 @@ function castImage(key, linear = false) {
   }
   return castImages.get(key);
 }
+// Original eyebrow fibres in the coordinates of the photographic head atlases. The
+// changing direction of the hairs follows the ridge outward from the bridge of the nose.
+const eyebrowMaps = new Map();
+function eyebrowMap(sex) {
+  if (eyebrowMaps.has(sex)) return eyebrowMaps.get(sex);
+  const canvas = document.createElement('canvas');
+  canvas.width = 768;
+  canvas.height = 168;
+  const brush = canvas.getContext('2d');
+  brush.fillStyle = '#000';
+  brush.fillRect(0, 0, canvas.width, canvas.height);
+  brush.scale(3, 3);
+  brush.translate(-64, -112);
+  const female = sex === 'Female';
+  const arches = female ? [
+    [[160,140,2.0],[151,136.5,4.6],[135,132.7,4.0],[117,132.5,3.0],[101,136.9,1.9],[88,143.5,0.4]],
+    [[213,140.5,2.2],[223,136.4,4.6],[239,132.8,4.1],[256,132.4,2.8],[272,136.2,1.7],[283,141.1,0.3]],
+  ] : [
+    [[159,145.7,2.6],[148,141.2,5.0],[128,139.2,4.7],[109,138.1,3.6],[92,140.5,2.5],[77,145.9,0.4]],
+    [[220,145.9,2.6],[231,141.9,5.0],[249,139.3,4.9],[268,138.4,3.5],[284,141.1,2.2],[299,145.3,0.5]],
+  ];
+  let seed = female ? 40361 : 91013;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  for (const axis of arches) {
+    function ridge(t) {
+      const k = Math.min(4, Math.floor(t * 5)), f = t * 5 - k;
+      return axis[k].map((v, j) => v + (axis[k+1][j] - v) * f);
+    }
+    const count = female ? 177 : 211;
+    for (let n = 0; n < count; n++) {
+      // Jittered stratification retains skin gaps between roots, including at low LOD.
+      const t = (n + random()) / count;
+      const [x, y, half] = ridge(t);
+      const advance = (0.022 + 0.042 * t) * (0.62 + 0.94 * random());
+      const [tx, ty, th] = ridge(Math.min(1, t + advance));
+      const root = y + half * (0.12 + 0.97 * random());
+      const tip = ty - th * (0.09 + 0.92 * random()) + (random()-0.5) * 0.90;
+      const dx = tx - x, dy = tip - root;
+      const span = Math.max(0.001, Math.hypot(dx, dy));
+      const width = (female ? 0.57 : 0.67) * (0.55 + random() * 0.66);
+      const ox = -dy / span * width, oy = dx / span * width;
+      const cx = x + dx * (0.29 + random()*0.23), cy = root + dy * 0.57 - 0.75;
+      brush.fillStyle = 'rgba(255,255,255,' + (0.48 + 0.50 * random()) + ')';
+      brush.beginPath();
+      brush.moveTo(x, root);
+      brush.quadraticCurveTo(cx + ox, cy + oy, tx, tip);
+      brush.quadraticCurveTo(cx - ox, cy - oy, x, root);
+      brush.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.flipY = false;
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.anisotropy = 4;
+  eyebrowMaps.set(sex, tex);
+  return tex;
+}
+function finishEyebrows(material, style) {
+  const base = material.onBeforeCompile;
+  const pigment = new THREE.Color(style.hairColor || 0x594335);
+  const originalKey = material.customProgramCacheKey();
+  material.onBeforeCompile = function(shader, renderer) {
+    base.call(material, shader, renderer);
+    shader.uniforms.eyebrowAtlas = {value: eyebrowMap(style.sex)};
+    shader.uniforms.eyebrowPigment = {value: pigment};
+    shader.fragmentShader = 'uniform sampler2D eyebrowAtlas; uniform vec3 eyebrowPigment;\n' +
+      shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      vec2 browUv=(vMapUv*1024.-vec2(64.,112.))/vec2(256.,56.);
+      float strands=texture2D(eyebrowAtlas,browUv).r;
+      vec3 hair=mix(diffuseColor.rgb*vec3(.22,.19,.17),eyebrowPigment,.43);
+      diffuseColor.rgb=mix(diffuseColor.rgb,hair,strands*.88);`);
+  };
+  material.customProgramCacheKey = () => originalKey + '/brow-strands';
+}
 function castSurface(name, style) {
   if (style.person && name === 'arms') return fieldShield(style);
   if (name === 'field-cloth' || name === 'field-edge') return fieldTextile(style, name === 'field-edge');
@@ -32,7 +106,7 @@ function castSurface(name, style) {
   const id = [
     name,
     style.palette,
-    name.startsWith('MI_Hair') ? style.hairColor : '',
+    name.startsWith('MI_Hair') || name.startsWith('MI_Superhero') ? style.hairColor : '',
     style.closedHelm,
     skinIndex,
     dyed ? style.person?.dye : '',
@@ -187,6 +261,7 @@ function castSurface(name, style) {
       };
     }
   }
+  if (name.startsWith('MI_Superhero')) finishEyebrows(mat, style);
   castSurfaces.set(id, mat);
   return mat;
 }
@@ -611,7 +686,9 @@ function costumeGeometry(style) {
           add(d.m, a);
         }
   }
-  take('Superhero_' + style.sex + '_FullBody');
+  // The skin atlas already carries individual brow hairs. A second solid brow shell
+  // occludes them and reads as two thick plates in a conversation close-up.
+  take('Superhero_' + style.sex + '_FullBody', name => name !== 'Eyebrows');
   for (const hair of style.hair) take('Hair_' + hair);
   if (style.plate) {
     const wear = (name) => {
@@ -653,11 +730,7 @@ function costumeGeometry(style) {
       );
   }
   castArmor(style, add);
-  const kit = [...groups].map(([material, parts]) => {
-    const g = combineCast(parts);
-    if (style.witness) shapeWitnessFace(g, material, style);
-    return [g, material];
-  });
+  const kit = [...groups].map(([material, parts]) => [combineCast(parts), material]);
   castCostumes.set(key, kit);
   return kit;
 }
@@ -667,6 +740,12 @@ function appearance(kind, tag = '', unarmed = false, identity = null) {
   if (tag === 'hero' && !unarmed && !style.shield) {
     style.shield = true;
     style.id += '/shield';
+  }
+  if (unarmed && tag === 'hero' && style.closedHelm) {
+    style.closedHelm = false;
+    style.helmetModel = 'viking';
+    style.hair = ['Buzzed'];
+    style.id += '/open-helm';
   }
   if (unarmed) {
     style.blade = false;
@@ -696,6 +775,8 @@ function appearance(kind, tag = '', unarmed = false, identity = null) {
   actor.userData.actorStyle = style;
   actor.userData.mixer = new THREE.AnimationMixer(actor);
   actor.userData.skeleton = skel;
+  actor.userData.voiceNames = characterVoices(kind, tag);
+  if (style.witness) prepareSpeechFace(actor);
   if (style.person) actor.scale.set(style.person.breadth, style.person.height, style.person.depth);
   else actor.scale.setScalar(kind === 'regent' ? 1.1 : 1);
   poseCharacter(actor, style.plate && !unarmed ? 'watch' : 'idle', 0);
@@ -707,6 +788,7 @@ function releaseCharacter(actor) {
   data.mixer.stopAllAction();
   data.mixer.uncacheRoot(actor);
   data.skeleton.dispose();
+  data.mouthInterior?.material.dispose();
   delete data.skeleton;
   delete data.mixer;
   delete data.action;
@@ -715,7 +797,7 @@ function animationFor(sex, state) {
   const key = sex + '/' + state;
   if (castClips.has(key)) return castClips.get(key);
   const rig = borderCast.rigs[sex],
-    d = borderCast.clips[sex][state] || borderCast.clips[sex].idle,
+    d = capturedGaits[sex][state] || borderCast.clips[sex][state] || borderCast.clips[sex].idle,
     times = Float32Array.from({ length: d.n }, (_, i) => (d.t * i) / (d.n - 1));
   const tracks = d.q.map((bytes, i) => {
     const v = Float32Array.from(castValues(bytes, Int16Array), (x) => x / 32767);
@@ -762,7 +844,7 @@ function poseCharacter(actor, state, t, rate = 1) {
   const dt = u.previousTime === undefined ? 0 : Math.min(0.18, Math.max(0, t - u.previousTime));
   u.previousTime = t;
   mixer.update(dt);
-  if (u.actorStyle.witness) animateWitness(actor, t);
+  animateCharacterFace(actor, t);
 }
 function poseTwoBoneChain(upper, lower, tip, goal, hint) {
   const p = (b) => b.getWorldPosition(new THREE.Vector3());
@@ -803,7 +885,10 @@ function plantTurnFeet(actor, rate, t) {
   if (ankles.some((b) => !b)) return;
   const desired = ankles.map((b) => b.getWorldPosition(new THREE.Vector3()));
   if (!u.turnFeet || t - u.turnFeet.last > 0.2)
-    u.turnFeet = { feet: desired.map((p) => ({ anchor: p.clone() })), last: t };
+    u.turnFeet = {
+      feet: desired.map((p, i) => ({ anchor: p.clone(), orientation: ankles[i].getWorldQuaternion(new THREE.Quaternion()) })),
+      last: t,
+    };
   const step = u.turnFeet;
   step.last = t;
   const error = step.feet.map((f, i) => f.anchor.distanceTo(desired[i]));
@@ -815,6 +900,9 @@ function plantTurnFeet(actor, rate, t) {
     const delta = desired[i].clone().sub(actor.position);
     delta.applyAxisAngle(new THREE.Vector3(0, 1, 0), clamp(rate * 0.1, -0.29, 0.29));
     f.end = actor.position.clone().add(delta);
+    // During a pivot the boot keeps its heading until it actually leaves the floor.
+    const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), clamp(rate * .1, -.29, .29));
+    f.landingOrientation = yaw.multiply(ankles[i].getWorldQuaternion(new THREE.Quaternion()));
   }
   for (const [i, f] of step.feet.entries()) {
     const side = sides[i],
@@ -822,22 +910,23 @@ function plantTurnFeet(actor, rate, t) {
       upper = sk.getBoneByName('thigh_' + side),
       lower = sk.getBoneByName('calf_' + side);
     if (!upper || !lower) continue;
-    const goal = f.anchor.clone(),
-      sole = tip.getWorldQuaternion(new THREE.Quaternion());
+    const goal = f.anchor.clone();
+    const sole = f.orientation.clone();
     if (f.end) {
       const k = Math.min(1, (t - f.start) / 0.175),
         ease = k * k * (3 - 2 * k);
       goal.lerpVectors(f.from, f.end, ease);
+      sole.slerp(f.landingOrientation, ease);
       goal.y += Math.sin(Math.PI * k) * 0.065;
       if (k === 1) {
         f.anchor.copy(f.end);
+        f.orientation.copy(f.landingOrientation);
         f.end = null;
       }
     }
     for (const b of [upper, lower, tip]) u.turnBones.push([b, b.quaternion.clone()]);
-    const hint = actor.localToWorld(new THREE.Vector3(i ? 0.16 : -0.16, 0.46, 0.54));
-    poseTwoBoneChain(upper, lower, tip, goal, hint);
-    tip.quaternion.copy(lower.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(sole));
+    placeBoot(actor, upper, lower, tip, goal, side === 'l' ? 1 : -1);
+    tip.quaternion.copy(lower.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(sole)).normalize();
   }
 }
 // Preserve the loaded ball of the boot in world space. Keep the clip's heel roll and swing arc.
@@ -849,7 +938,7 @@ function plantTravelFeet(actor, t) {
       lower: u.skeleton.getBoneByName('calf_' + side),
       ankle: u.skeleton.getBoneByName('foot_' + side),
       toe: u.skeleton.getBoneByName('ball_' + side),
-      side: side === 'l' ? -1 : 1,
+      side: side === 'l' ? 1 : -1,
       offset: new THREE.Vector3(),
       anchor: new THREE.Vector3(),
     }));
@@ -880,20 +969,17 @@ function plantTravelFeet(actor, t) {
     else f.offset.multiplyScalar(Math.exp(-Math.max(0, dt) * 22));
     if (f.offset.lengthSq() < 0.000003) continue;
     const goal = f.ankle.getWorldPosition(new THREE.Vector3()).add(f.offset);
-    const sole = f.ankle.getWorldQuaternion(new THREE.Quaternion());
     for (const b of [f.upper, f.lower, f.ankle]) u.turnBones.push([b, b.quaternion.clone()]);
-    const pole = actor.localToWorld(new THREE.Vector3(f.side * 0.15, 0.49, 0.58));
-    poseTwoBoneChain(f.upper, f.lower, f.ankle, goal, pole);
-    f.ankle.quaternion.copy(f.lower.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(sole));
+    placeBoot(actor, f.upper, f.lower, f.ankle, goal, f.side);
   }
 }
 // On the march the shield is carried against the forearm and the blade points down.
 // The legs retain their measured walking clip. Keep the original arm rotations for
 // the next mixer sample, including frames on which a constant track is not written.
-function carryEscortArms(actor, dt, marching) {
+function carryTravelArms(actor, dt, moving) {
   const u = actor.userData;
   const ready = u.actorStyle.person ? frontierCuts[u.actorStyle.person.cut].carry : 0.68;
-  const amount = THREE.MathUtils.damp(u.carryAmount || 0, marching ? ready : 0, 12, dt);
+  const amount = THREE.MathUtils.damp(u.carryAmount || 0, moving ? ready : 0, 12, dt);
   u.carryAmount = amount;
   if (amount < 0.002) return;
   if (!u.carryBones) {
@@ -909,7 +995,7 @@ function carryEscortArms(actor, dt, marching) {
       'lowerarm_r',
       'hand_l',
       'hand_r',
-    ].map((name) => {
+    ].filter(name => name.endsWith('_l') ? u.actorStyle.shield : u.actorStyle.blade).map((name) => {
       const vals = castValues(clip.q[rig.bones.indexOf(name)], Int16Array);
       const at = Math.floor((vals.length / 4 - 1) * 0.47) * 4;
       return {
@@ -954,7 +1040,10 @@ function animateCastActor(m, a, t, fellBeforeLoad) {
   const release = managed
     ? u.strikeSerial !== undefined && serial > u.strikeSerial
     : (u.windup > 0 && !(a.windup > 0)) || (u.cool !== undefined && a.cd > u.cool + 0.24 && !a.windup);
-  if (a.windup > 0) u.attackType = a.mind?.attack || null;
+  if (a.windup > 0) {
+    u.attackType = a.mind?.attack || 'cut';
+    if (!(u.windup > 0)) u.cutTake = ((a.id + serial) & 1) ? 'returnCut' : 'cut';
+  }
   if (release && !(a.stagger > 0)) {
     u.strikeStart = t;
     u.strikeUntil = t + (fieldActions[u.attackType]?.duration || 0.61);
@@ -967,7 +1056,7 @@ function animateCastActor(m, a, t, fellBeforeLoad) {
     state = 'stagger';
     u.strikeUntil = t;
   } else if (a.windup > 0) {
-    state = 'block';
+    state = u.actorStyle.blade && u.attackType !== 'thrust' ? 'armed' : 'block';
     rate = 0.78;
   } else if (u.strikeUntil > t) {
     state = fieldActions[u.attackType] ? 'armed' : u.counter % 2 ? 'slash' : 'slashBack';
@@ -976,14 +1065,7 @@ function animateCastActor(m, a, t, fellBeforeLoad) {
   else if ((a.gaitSpeed || 0) > 0.13 || a.walk) {
     const speed = a.gaitSpeed ?? 1.45;
     state = speed > (u.state === 'run' ? 2.24 : 2.68) ? 'run' : 'walk';
-    // Native toe travel measured from the two supplied clips while the sole is loaded.
-    const female = u.actorStyle.sex === 'Female';
-    const groundSpeed = state === 'run' ? (female ? 5.78 : 6.0) : female ? 0.984 : 1.008;
-    rate = clamp(
-      speed / (groundSpeed * (u.actorStyle.person?.depth || 1)),
-      0.39,
-      state === 'run' ? 1.55 : 2.1,
-    );
+    rate = travelPlaybackRate(m, state, speed);
   }
 
   const elapsed = clamp(t - (u.previousTime ?? t), 0, 0.18);
@@ -994,8 +1076,8 @@ function animateCastActor(m, a, t, fellBeforeLoad) {
   poseCharacter(m, state, t, rate);
   if (u.skeleton) {
     u.turnBones ||= [];
-    if (a.tag === 'escort')
-      carryEscortArms(m, elapsed, (state === 'walk' || state === 'run') && a.team === 'escort');
+    if (u.actorStyle.blade || u.actorStyle.shield)
+      carryTravelArms(m, elapsed, walkingPose);
     if (walkingPose && stride) rotateTravelJoints(m, stride, elapsed, u.turnBones);
     fieldCarriage(m, state, a, t);
     if (state === 'block' && a.mind?.mode === 'guard' && !(a.windup > 0)) {

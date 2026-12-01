@@ -32,6 +32,7 @@ function applyGraphics() {
         : level === 'high'
           ? Math.min(2, devicePixelRatio)
           : Math.min(1.5, devicePixelRatio);
+  facadeDetail.value = level === 'light' ? 0 : level === 'high' ? 1 : .8;
   world.frameBudget = { native: ratio, fraction: 1, seconds: 0, frames: 0, good: 0 };
   world.renderer.setPixelRatio(ratio);
   world.renderer.shadowMap.enabled = level !== 'light';

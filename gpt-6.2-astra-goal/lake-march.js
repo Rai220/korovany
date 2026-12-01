@@ -435,7 +435,7 @@ function marchTick(dt) {
   g.vy -= 18 * dt;
   g.air = Math.max(0, g.air + g.vy * dt);
   if (!g.air) g.vy = 0;
-  swing = Math.max(0, swing - dt * (g.heavy ? 1.35 : 2));
+  advanceSwing(g, dt);
   if (g.bleed) {
     g.health = Math.max(0, g.health - g.bleed * dt);
     if (!g.health) death();

@@ -243,9 +243,13 @@ class Borderlands extends FrontierLandscape {
       this.block(x + side * 3.98, 5.43, z - 3.89, 1.48, 0.11, 0.1, 0x594431);
     }
     for (let j = 0; j < 6; j++) this.panel('window', x - 5.75 + j * 2.28, 7.73, z - 19.93, 1.13, 2.2);
-    this.panel('gate', x, 2.61, z - 14.46, 4.0, 5.21);
-    if (dark) this.fortKeep(x, z, stone);
-    else {
+    this.hallDoors ||= [];
+    this.hallDoors.push(hallDoors(this, x, z, dark));
+    if (dark) {
+      this.fortKeep(x, z, stone);
+      fortGallery(this, x, z);
+    } else {
+      this.imperialRose = imperialRose(this, x, z);
       this.palaceLantern(x, z, stone);
       this.panel('gate', x - 6.3, 1.4, z - 14.43, 1.55, 2.8);
       for (const side of [-1, 1]) this.block(x - 6.3 + side * 0.89, 1.38, z - 14.4, 0.18, 2.76, 0.2, stone);

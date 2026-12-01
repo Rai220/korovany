@@ -35,3 +35,17 @@ Quaternius создал исходные тела, головы, причёск�
 Precise texture edit for an existing licensed 3D game's mesh. Input is two side by side UV texture islands of faces, a woman on the left and man on the right. This must remain the same flat stretched unwrap image. Preserve exact position/scale/shape of every UV island, nostril, cheek, empty eye socket, lip line and silhouette. Do not add eyeballs or irises, hair on scalp, ears, outlines, necks or a background. Turn the low definition skin into a photo-scanned albedo: plausible warm neutral weathered North European skin tones, mottling in cheeks, subtle pores and fine expression creases around nose and eyes, authentic thin eyebrows, natural slightly chapped lip detail, restrained freckles, extremely fine stubble on man's jaw. Unmade-up adults. Soft diffuse orthographic flat color, no specular light, no cast shadows, use restrained soft microcontrast. Fill precisely the same atlas frame in the same aspect ratio. The model will supply eyes, lighting, shadow, dimensionality, hair. Photographic surface detail, middle-distance faces in natural daylight. Do not present character portraits or 3D models. Keep both face islands exactly aligned with original, particularly the lips and the empty eye sockets; the wide stretched cheeks are necessary for correct UV seam mapping.
 
 </details>
+
+## Удары мечом
+
+Три рубящих удара построены по оптической съёмке Carnegie Mellon Graphics Lab, включая траекторию самого клинка. [Исходные записи, условия использования и адаптация](./blade-captures.md)
+
+## Артикуляция
+
+Для 167 записей русской речи из кампании, трёх вступлений, Озёрной марки, Соляного двора, экспедиций и переправы рассчитаны фонетические позы. Режим `phonetic` программы Rhubarb Lip Sync 1.14.0 анализировал декодированные звуковые файлы. В издание включена полученная из наших реплик дорожка с шагом 20 мс. Во время игры её время задаёт проигрыватель текущей реплики. [Rhubarb Lip Sync 1.14.0, Daniel S. Wolf](https://github.com/DanielSWolf/rhubarb-lip-sync/releases/tag/v1.14.0)
+
+Морфы, зубные дуги, язык и материалы сделаны для этого издания. У мужской и женской головы разная топология губ. Вес нижней губы у шва измерен по кратчайшему пути по рёбрам каждой из двух поверхностей. Художественная текстура совмещена с красной каймой губ в состоянии покоя. Исходные головы и фотоальбедо описаны выше.
+
+Шаг и бег человеческих персонажей перенесены с оптических записей актёра CMU. [Записи, адаптация и условия](./travel-credits.md)
+
+Волоски бровей нарисованы отдельно для двух развёрток головы. У переносицы волоски поднимаются вверх, к вискам ложатся вдоль дуги. Их оттенок берётся из палитры волос персонажа.

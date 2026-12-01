@@ -455,15 +455,7 @@ function fieldCarriage(actor, state, a, t) {
   turn('lowerarm_r', 0, p.bearing * 0.068 + (move ? stride * (0.021 + 0.065 * p.gait) : 0), 0);
 }
 const fieldActions = {
-  cut: {
-    ready: [-0.39, 1.46, 0.03],
-    edge: [-0.18, 0.83, -0.52],
-    impact: [-0.1, 1.25, 0.54],
-    point: [0.48, -0.08, 0.87],
-    end: [0.24, 1.06, 0.35],
-    exit: [0.85, -0.37, 0.31],
-    duration: 0.45,
-  },
+  cut: { duration: .46 },
   thrust: {
     ready: [-0.29, 1.19, 0.05],
     edge: [0.05, 0.15, 0.98],
@@ -473,17 +465,9 @@ const fieldActions = {
     exit: [0.09, 0.12, 0.96],
     duration: 0.32,
   },
-  heavy: {
-    ready: [-0.22, 1.86, -0.015],
-    edge: [0.12, 0.65, -0.75],
-    impact: [-0.035, 1.37, 0.53],
-    point: [0.02, -0.3, 0.96],
-    end: [0.06, 0.94, 0.4],
-    exit: [0.12, -0.77, 0.63],
-    duration: 0.58,
-  },
+  heavy: { duration: .59 },
 };
-// IK directs the actual sword hand and its bound mesh. Targets live in the actor's frame, including stature.
+// The three recorded cuts use body tracks. The point attack still reaches its gameplay target through IK.
 function fieldAttackPose(actor, type, wind, recovery) {
   const u = actor.userData,
     move = fieldActions[type];
@@ -503,12 +487,19 @@ function fieldAttackPose(actor, type, wind, recovery) {
         .normalize(),
     };
   }
+  if (type !== 'thrust') {
+    const name = type === 'heavy' ? 'heavy' : u.cutTake || 'cut';
+    const contact = swordSample(name).contact;
+    const phase = recovery === null ? wind * contact : contact + recovery * (1 - contact);
+    capturedBody(actor, name, phase, u.turnBones);
+    return;
+  }
   const arm = u.strikingArm,
     release = recovery != null,
     ramp = THREE.MathUtils.smoothstep;
   const amount = release ? 1 - ramp(recovery, 0.47, 1) : ramp(wind, 0, 0.31);
   if (amount < 0.002) return;
-  const phase = release ? ramp(recovery, 0, 0.43) : ramp(wind, type === 'heavy' ? 0.72 : 0.61, 1);
+  const phase = release ? ramp(recovery, 0, 0.43) : ramp(wind, 0.61, 1);
   const point = new THREE.Vector3()
     .fromArray(release ? move.impact : move.ready)
     .lerp(new THREE.Vector3().fromArray(release ? move.end : move.impact), phase);
@@ -518,7 +509,7 @@ function fieldAttackPose(actor, type, wind, recovery) {
     .lerp(new THREE.Vector3().fromArray(release ? move.exit : move.point), phase)
     .normalize();
   const goal = arm.hand.getWorldPosition(new THREE.Vector3()).lerp(actor.localToWorld(point), amount);
-  const hint = actor.localToWorld(new THREE.Vector3(-0.7, type === 'heavy' ? 1.57 : 1.16, -0.07));
+  const hint = actor.localToWorld(new THREE.Vector3(-0.7, 1.16, -0.07));
   for (const bone of [arm.upper, arm.lower, arm.hand]) u.turnBones.push([bone, bone.quaternion.clone()]);
   poseTwoBoneChain(arm.upper, arm.lower, arm.hand, goal, hint);
   const q = arm.hand.getWorldQuaternion(new THREE.Quaternion()),

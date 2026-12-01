@@ -249,6 +249,10 @@ module.exports = async function checkLakeMarch(browser) {
       step(0.04);
       game.yaw = Math.atan2(p.x - foe.x, p.z - foe.z);
       attack(true);
+      for (let i = 0; i < 65 && foe.hp > 0; i++) {
+        gameTime += .01;
+        step(.01);
+      }
       const after = game.training.xp;
       marchHurt(foe, 100, true);
       return {

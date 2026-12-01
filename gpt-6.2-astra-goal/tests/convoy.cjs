@@ -212,6 +212,7 @@ async function run(browser, url = pathToFileURL(path.resolve(__dirname, '../inde
       game.weapon = 'sword';
       swing = 0;
       attack();
+      for (let i = 0; i < 45; i++) advanceSwing(game, .01);
       return { fired, hit, alarm: c.alarm, axle: c.axle };
     });
     assert.ok(weapons.fired && weapons.hit && weapons.alarm && weapons.axle < 82, JSON.stringify(weapons));

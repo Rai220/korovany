@@ -1488,10 +1488,8 @@ function renderMarch(realm, s, t, attackAnim, bob) {
     realm.updateHands(s, t, attackAnim, bob);
     poseGuardedHero(
       v.hero,
-      attackAnim > 0.01
-        ? s.heavy
-          ? 'heavy'
-          : 'slash'
+      attackAnim > 0.01 && !moving
+        ? 'armed'
         : s.air > 0.12
           ? 'jump'
           : moving
@@ -1503,6 +1501,8 @@ function renderMarch(realm, s, t, attackAnim, bob) {
       realm.guardKick.value,
       realm.guardLift.value,
     );
+    if (attackAnim > 0 && s.weapon === 'sword')
+      capturedBody(v.hero, playerSwordTake(s), 1 - attackAnim, v.hero.userData.heroBladePose ||= []);
     const dx = Math.sin(s.yaw) * 3.5 + Math.cos(s.yaw) * 0.69,
       dz = Math.cos(s.yaw) * 3.5 - Math.sin(s.yaw) * 0.69;
     let fraction = 1;

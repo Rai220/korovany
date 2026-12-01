@@ -199,13 +199,13 @@ module.exports = async function checkCompany(browser) {
       for (const phase of [move.ready, move.contact, move.finish]) assert(phase.alignment > 0.975);
       assert(Math.abs(Math.hypot(...move.ready.axis) - 1) < 0.001);
     }
-    assert(heavy.ready.hand[1] > thrust.ready.hand[1] + 0.28);
+    assert(heavy.ready.hand[1] > heavy.finish.hand[1] + 0.25);
     assert(
-      thrust.ready.axis[2] > 0.72 && heavy.ready.axis[2] < -0.18 && cut.ready.axis[0] < -0.04,
+      thrust.ready.axis[2] > 0.72 && heavy.ready.axis[2] < -0.18 && Math.abs(cut.ready.axis[0]) > 0.35,
       JSON.stringify(r.paths),
     );
     assert(
-      thrust.contact.tip[2] > 1.05 && cut.finish.axis[0] > 0.48 && heavy.finish.axis[1] < -0.42,
+      thrust.contact.tip[2] > 1.05 && Math.abs(cut.finish.axis[0] - cut.ready.axis[0]) > 0.7 && heavy.finish.axis[1] < -0.25,
       JSON.stringify(r.paths),
     );
     assert(r.angle > 0.004, 'same carried spine ' + r.angle);

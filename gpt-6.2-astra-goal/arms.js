@@ -144,7 +144,7 @@ class ViewArm {
     this.turn.setFromUnitVectors(this.axisFrom, targetDirection);
     result.premultiply(this.turn);
   }
-  place(item, hand, lift = 0) {
+  place(item, hand, lift = 0, elbowDirection = null, captureWeight = 0) {
     // Work in camera space mirrored to a single right-handed armature.
     this.group.visible = true;
     this.group.scale.x = hand;
@@ -175,11 +175,20 @@ class ViewArm {
     this.wristGoal.copy(this.shoulder).addScaledVector(this.direction, reach);
     const along = (reach * reach + a * a - b * b) / (2 * reach);
     this.plane.set(0.42, -0.65, 0.12);
+    // The first-person camera sits inside the shoulder line. Keep the pole outside the
+    // lens while retaining the captured change in elbow direction through the arc.
+    if (elbowDirection) this.plane.normalize().lerp(elbowDirection, .38 * captureWeight);
     this.plane.addScaledVector(this.direction, -this.plane.dot(this.direction)).normalize();
+    const elbowOffset = Math.sqrt(Math.max(0, a * a - along * along));
+    if (elbowDirection && this.shoulder.z + this.direction.z * along + this.plane.z * elbowOffset > -.10) {
+      this.tmp.set(0, 0, -1);
+      this.tmp.addScaledVector(this.direction, -this.tmp.dot(this.direction)).normalize();
+      this.plane.lerp(this.tmp, .78 * captureWeight).normalize();
+    }
     this.elbow
       .copy(this.shoulder)
       .addScaledVector(this.direction, along)
-      .addScaledVector(this.plane, Math.sqrt(Math.max(0, a * a - along * along)));
+      .addScaledVector(this.plane, elbowOffset);
     this.aim(this.upperQ, this.rest[0], this.tmp.copy(this.elbow).sub(this.shoulder).normalize());
     this.aim(this.lowerQ, this.rest[1], this.tmp.copy(this.wristGoal).sub(this.elbow).normalize());
     this.handQ.copy(this.rotation).multiply(this.rest[2]);
@@ -258,32 +267,83 @@ function createViewBody(side) {
   return body;
 }
 
-// Hand targets are in metres from the camera. Rotations describe grip travel, then blade follow-through.
-const fieldCuts = {
-  light: [
-    [0, 0, 0, 0, 0, 0, 0],
-    [0.16, 0.014, 0.07, 0.075, 0.55, -0.25, -0.58],
-    [0.4, -0.135, 0.12, -0.1, -0.2, 0.14, 0.9],
-    [0.64, -0.215, 0.053, -0.078, -0.5, 0.32, 1.32],
-    [1, 0, 0, 0, 0, 0, 0],
-  ],
-  heavy: [
-    [0, 0, 0, 0, 0, 0, 0],
-    [0.25, 0.04, 0.154, 0.105, 0.93, -0.23, -0.84],
-    [0.43, -0.074, 0.123, -0.14, -0.32, 0.2, 0.42],
-    [0.64, -0.233, -0.028, -0.107, -0.63, 0.4, 1.57],
-    [0.8, -0.16, -0.041, -0.019, -0.32, 0.25, 0.9],
-    [1, 0, 0, 0, 0, 0, 0],
-  ],
-};
-function cutChannels(table, phase, out) {
-  let i = 1;
-  while (i < table.length - 1 && phase > table[i][0]) i++;
-  const a = table[i - 1],
-    b = table[i];
-  const k = THREE.MathUtils.smoothstep(phase, a[0], b[0]);
-  for (let j = 0; j < 6; j++) out[j] = a[j + 1] + (b[j + 1] - a[j + 1]) * k;
+// Captured wrist, elbow and prop share a clock with the retargeted body clips.
+const swordSamples = new Map();
+function swordSample(name) {
+  if (swordSamples.has(name)) return swordSamples.get(name);
+  const clip = bladeCaptures.clips[name];
+  const unpack = (bytes, scale) => Float32Array.from(castValues(bytes, Int16Array), v => v / scale);
+  const sample = {
+    frames: clip.n,
+    contact: clip.contact,
+    view: unpack(clip.view, 10000),
+    Male: clip.Male.map(track => unpack(track, 32767)),
+    Female: clip.Female.map(track => unpack(track, 32767)),
+  };
+  swordSamples.set(name, sample);
+  return sample;
 }
+function swordWeight(phase) {
+  return THREE.MathUtils.smootherstep(phase, 0, .18) * (1 - THREE.MathUtils.smootherstep(phase, .82, 1));
+}
+function restoreCapturedBody(actor) {
+  const saved = actor.userData.heroBladePose;
+  if (!saved) return;
+  for (let i = saved.length - 1; i >= 0; i--) saved[i][0].quaternion.copy(saved[i][1]);
+  saved.length = 0;
+}
+function capturedBody(actor, name, phase, restore, jointsToApply = bladeCaptures.bones.length, strength = 1) {
+  const u = actor.userData;
+  const weight = strength * swordWeight(phase);
+  if (!weight || !u.skeleton) return;
+  const clip = swordSample(name);
+  const joints = (u.captureJoints ||= bladeCaptures.bones.map(k => u.skeleton.getBoneByName(k)));
+  const tracks = clip[u.actorStyle.sex];
+  const frame = phase * (clip.frames - 1), left = Math.floor(frame), right = Math.min(left + 1, clip.frames - 1);
+  const a = new THREE.Quaternion(), b = new THREE.Quaternion();
+  for (let i = 0; i < jointsToApply; i++) {
+    const bone = joints[i], values = tracks[i];
+    restore.push([bone, bone.quaternion.clone()]);
+    a.fromArray(values, left * 4).normalize();
+    b.fromArray(values, right * 4).normalize();
+    bone.quaternion.slerp(a.slerp(b, frame - left), weight);
+  }
+}
+function capturedView(realm, state, phase, width, hand) {
+  const clip = swordSample(playerSwordTake(state));
+  const frame = phase * (clip.frames - 1), i = Math.floor(frame), j = Math.min(i + 1, clip.frames - 1);
+  const weight = swordWeight(phase), f = frame - i, values = clip.view;
+  const component = k => THREE.MathUtils.lerp(values[i * 10 + k], values[j * 10 + k], f);
+  const view = realm.bladeView ||= {
+    goal: new THREE.Vector3(), elbow: new THREE.Vector3(), a: new THREE.Quaternion(), b: new THREE.Quaternion(),
+  };
+  // Scale the stage performance into the camera's shorter near field, preserving the arc and timing.
+  view.goal.set(
+    hand * (width * .70 - component(0) * .63),
+    -.205 + component(1) * .73,
+    -.405 - component(2) * .48,
+  );
+  // Frame the actual grip in portrait as well as landscape. A literal shoulder-space
+  // translation can put both hand and elbow below the near field during a low cut.
+  const halfHeight = Math.tan(THREE.MathUtils.degToRad(realm.camera.fov / 2));
+  view.goal.z = Math.min(view.goal.z, -.43);
+  const height = -view.goal.z * halfHeight, horizontal = height * realm.camera.aspect;
+  const lookingDown = THREE.MathUtils.smoothstep(-state.pitch, .35, .95);
+  const insideEdge = THREE.MathUtils.lerp(-horizontal * .56, Math.min(width * .66, horizontal * .48), lookingDown);
+  view.goal.x = hand * clamp(hand * view.goal.x, insideEdge, horizontal * .56);
+  const lookingUp = THREE.MathUtils.smoothstep(state.pitch, .18, .82);
+  view.goal.y = clamp(view.goal.y, -height * (.57 - .40 * lookingUp), height * .65);
+  realm.weapon.position.lerp(view.goal, weight);
+  view.a.fromArray(values, i * 10 + 6).normalize();
+  view.b.fromArray(values, j * 10 + 6).normalize();
+  view.a.slerp(view.b, f);
+  view.a.y *= hand;
+  view.a.z *= hand;
+  realm.weapon.quaternion.slerp(view.a, weight);
+  view.elbow.set(-component(3), component(4), -component(5)).normalize();
+  return view.elbow;
+}
+
 function stepViewSpring(s, target, freq, dt) {
   const x = s.value - target,
     d = (s.speed + freq * x) * dt,
@@ -295,6 +355,7 @@ function stepViewSpring(s, target, freq, dt) {
 // Blend only the upper body into guard. The same lift curve drives both cameras,
 // and the walking cycle keeps running underneath the strapped shield.
 function poseGuardedHero(hero, state, t, impact, lift, rate = 1) {
+  restoreCapturedBody(hero);
   let pose = hero.userData.guardPose;
   if (!pose) {
     const sex = hero.userData.actorStyle.sex,

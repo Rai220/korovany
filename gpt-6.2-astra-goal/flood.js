@@ -7,6 +7,7 @@ const floodPlaces = {
   roof: { name: 'Аглая, красильщица', x: -84.8, z: -16.7 },
   loft: { name: 'Тимофей, сенокосец', x: -78.2, z: -16.0 },
 };
+for (const [id, person] of Object.entries(floodPlaces)) dialogueCast[person.name] = ['merchant', 'flood-' + id];
 const floodEnds = { full: 'Все на берегу', partial: 'Успели до гребня', failed: 'Рейс прерван' };
 function floodCostume(id) {
   const style = roleCostume('villager', id === 'home' ? 'healer' : id === 'loft' ? 'carter' : 'village');
@@ -66,7 +67,8 @@ function floodShoreTalk(id) {
   modal(
     'Старая переправа',
     floodPlaces[id].name,
-    '<p class="story-text"></p>' +
+    '<section class="story-scene interview"><div class="scene-plate" id="portrait-stage"></div>' +
+      '<div class="scene-words"><p class="story-text"></p></div></section>' +
       actions([
         ...(id === 'home' ? [['flood-launch-shore', 'Спустить лодку']] : []),
         ['flood-rehear', 'Услышать ещё раз'],
@@ -75,6 +77,7 @@ function floodShoreTalk(id) {
     () => FloodSound.stop(),
   );
   document.querySelector('#dialog-body .story-text').textContent = line.text;
+  openStage(floodPlaces[id].name);
   FloodSound.say(key);
   $('flood-rehear').onclick = () => FloodSound.say(key);
   $('flood-shore-end').onclick = () => {

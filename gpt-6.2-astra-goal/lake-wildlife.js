@@ -99,12 +99,12 @@ function marchAttack(heavy) {
       aimed: keys.has('KeyR'),
     };
   } else {
-    const target = marchTarget(heavy ? 3.18 : 3.02, 0.82);
-    fieldStrike('swish', 0.75, heavy);
-    if (target) marchHurt(target, (heavy ? 45 : 26) + (g.upgrade || 0) * 4, true, heavy ? 'heavy' : 'melee');
+    startSwordSwing(g, heavy);
   }
-  swing = 1;
-  g.heavy = !!heavy;
+  if (bow) {
+    swing = 1;
+    g.heavy = false;
+  }
   g.stamina -= cost;
 }
 function marchHuntTick(dt) {

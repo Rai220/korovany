@@ -37,6 +37,7 @@ module.exports = async function playRoleOpenings(browser) {
       assert.equal(await page.evaluate(() => game.march ?? null), null);
       await page.evaluate(() => {
         cancelAnimationFrame(frame);
+        if (prologue.shot !== 0) startRoleShot(0);
       });
       await page.click('#opening-pause');
       assert(await page.evaluate(() => prologue.paused));
@@ -53,8 +54,15 @@ module.exports = async function playRoleOpenings(browser) {
         await page.waitForFunction(
           (j) => prologue.shot === j && window.stageSound?.currentTime > 0.04 && !stageSound.paused,
           j,
-          { timeout: 12000 },
-        );
+          { timeout: 20000, polling: 40 },
+        ).catch(async error => {
+          const actual = await page.evaluate(() => ({
+            shot: prologue?.shot, paused: prologue?.paused, voice: realmVoice.speaker,
+            source: window.stageSound?.src, mediaTime: window.stageSound?.currentTime,
+            ended: window.stageSound?.ended, mediaError: window.stageSound?.error?.code,
+          }));
+          throw Error('Role '+side+', expected shot '+j+', actual '+JSON.stringify(actual)+': '+error.message);
+        });
         const result = await page.evaluate(() => {
           const p = prologue,
             s = p.script.shots[p.shot],

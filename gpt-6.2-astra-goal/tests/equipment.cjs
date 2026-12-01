@@ -26,11 +26,20 @@ async function checkEquipment(
       prefs.camera = 'first';
       Object.assign(game, { x: -21, z: -50, yaw: 0, pitch: 0, weapon: 'sword', stamina: 100, actors: [] });
       const g = actor('guard', 'hostile', game.x, game.z - 2, 'patrol');
+      // Isolate the equipment impact from independent AI sidesteps and raised shields.
+      g.stagger = .9;
       window.duelGuard = g;
       world.display(game, 10, 0, 0, null);
     });
     await page.keyboard.press('f');
-    assert.ok(await page.evaluate(() => swing > 0 && duelGuard.hp < 58));
+    assert.ok(await page.evaluate(() => {
+      if (duelGuard.hp !== 58 || swing <= 0) return false;
+      for (let i = 0; i < 38 && duelGuard.hp === 58; i++) {
+        gameTime += 1 / 100;
+        step(.01);
+      }
+      return swing > 0 && duelGuard.hp < 58;
+    }));
     const pictures = await page.evaluate(() => {
       const r = world.renderer,
         c = world.camera,

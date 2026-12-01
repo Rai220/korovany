@@ -1227,6 +1227,44 @@ function aimedEnemy(range, cone) {
   }
   return target;
 }
+// A swing belongs to the running encounter. Save slots store settled damage only.
+const swordRhythm = new WeakMap();
+let activeSword = null;
+function playerSwordTake(g) {
+  return activeSword?.owner === g && activeSword.heavy === g.heavy ? activeSword.name : g.heavy ? 'heavy' : 'cut';
+}
+function startSwordSwing(g, heavy) {
+  const next = swordRhythm.get(g) || 0;
+  const name = heavy ? 'heavy' : next % 2 ? 'returnCut' : 'cut';
+  if (!heavy) swordRhythm.set(g, next + 1);
+  activeSword = {
+    owner: g, name, heavy, duration: heavy ? .94 : .65,
+    contact: swordSample(name).contact, pending: true,
+    march: g.march, dungeon: g.dungeon, inside: g.inside,
+  };
+  swing = 1;
+  g.heavy = heavy;
+}
+function advanceSwing(g, dt) {
+  const stroke = activeSword;
+  if (stroke && (stroke.owner !== g || swing <= 0 || g.weapon !== 'sword' || g.health <= 0 ||
+      stroke.march !== g.march || stroke.dungeon !== g.dungeon || stroke.inside !== g.inside)) activeSword = null;
+  if (!activeSword) {
+    swing = Math.max(0, swing - dt * (g.weapon === 'bow' && hasTalent('quiver') ? 3 : g.heavy ? 1.35 : 2));
+    return;
+  }
+  swing = Math.max(0, swing - dt / stroke.duration);
+  if (stroke.pending && 1 - swing >= stroke.contact) {
+    stroke.pending = false;
+    fieldStrike('swish', .76, stroke.heavy);
+    if (g.march) {
+      const target = marchTarget(stroke.heavy ? 3.18 : 3.02, .82);
+      if (target) marchHurt(target, (stroke.heavy ? 45 : 26) + (g.upgrade || 0) * 4,
+        true, stroke.heavy ? 'heavy' : 'melee');
+    } else resolveSwordContact(g, stroke.heavy);
+  }
+  if (!swing) activeSword = null;
+}
 function attack(heavy = false) {
   if ((game?.inside && !game.dungeon) || game?.delivery) return;
   if (!active || $('dialog').open || game.health <= 0 || swing > 0) return;
@@ -1289,9 +1327,9 @@ function attack(heavy = false) {
     return;
   }
   g.stamina -= cost;
-  g.heavy = heavy;
-  swing = 1;
-  fieldStrike('swish', 0.76, heavy);
+  startSwordSwing(g, heavy);
+}
+function resolveSwordContact(g, heavy) {
   const target = (g.dungeon ? dungeonTarget : aimedEnemy)(heavy ? 3.18 : 3.02, 0.82);
   if (!g.dungeon && freight?.owner === g && freight.strike(g, heavy, target)) return;
   if (target) {
@@ -1554,7 +1592,8 @@ function campaignTick(dt) {
 }
 function tickGuard(dt) {
   const g = game;
-  const block = keys.has('KeyR') && g.weapon === 'sword' && g.stamina > 5 && !(freight?.owner === g && freight.held);
+  const block = keys.has('KeyR') && g.weapon === 'sword' && g.stamina > 5 &&
+    !(activeSword?.owner === g && activeSword.pending && swing > 0) && !(freight?.owner === g && freight.held);
   if (block && !g.blockTime) g.parryWindow = 0.3;
   g.blockTime = block ? g.blockTime + dt : 0;
   g.parryWindow = Math.max(0, g.parryWindow - dt);
@@ -1633,7 +1672,7 @@ function step(dt) {
     g.air = g.vy = 0;
   }
   bob -= gait.land * .42;
-  swing = Math.max(0, swing - dt * (g.weapon === 'bow' && hasTalent('quiver') ? 3 : g.heavy ? 1.35 : 2));
+  advanceSwing(g, dt);
   if (g.bleed) {
     g.health -= g.bleed * dt;
     if (g.health <= 0) {
@@ -1815,6 +1854,7 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyP') trainingDialog();
   if (e.code === 'Digit1' || e.code === 'Digit2') {
     game.weapon = e.code === 'Digit1' || (e.code === 'Digit2' && game.weapon === 'bow') ? 'sword' : 'bow';
+    if (game.weapon !== 'sword') activeSword = null;
     game.blockTime = 0;
     drawHud();
     notify(game.weapon === 'bow' ? 'Охотничий лук' : 'Дорожный меч', 1);

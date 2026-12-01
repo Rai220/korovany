@@ -59,8 +59,10 @@ function frameHeroCamera(realm, s, t, attackAnim) {
   hero.rotation.set(0, hero.userData.facing, 0);
   restoreTravelPose(hero.userData);
   const clip = footClip(hero, speed, travelBearing);
-  const state = attackAnim > .01 ? (s.heavy ? 'heavy' : 'slash') : airborne ? 'jump' : clip.state;
+  const state = attackAnim > .01 && s.weapon === 'sword' && speed < .15 ? 'armed' : airborne ? 'jump' : clip.state;
   poseGuardedHero(hero, state, t, realm.guardKick.value, realm.guardLift.value, state === clip.state ? clip.rate : 1);
+  if (attackAnim > 0 && s.weapon === 'sword')
+    capturedBody(hero, playerSwordTake(s), 1 - attackAnim, hero.userData.heroBladePose ||= []);
   if (stride) {
     hero.position.y -= stride.land;
     weightBearingPose(hero, stride, dt, t, airborne);
@@ -157,6 +159,8 @@ function openStage(speaker) {
   const { scene, camera, renderer } = studio;
   const local = game?.actors.find(a => a.relayId && relayCast[a.relayId]?.name === speaker);
   const actor = world.person(...role, true, local);
+  actor.userData.voiceNames = [speaker];
+  prepareSpeechFace(actor);
   scene.add(actor);
   scene.environment = world.scene.environment;
   studio.subject = actor;
@@ -189,10 +193,12 @@ function openStage(speaker) {
       }
       const t = prefs.motion ? (stamp - began) * 0.001 : 0;
       poseCharacter(actor, realmVoice.active ? 'talk' : 'idle', t);
-      const distance = 1.57,
+      const faceHeight = actor.userData.actorStyle.sex === 'Female' ? 1.58 : 1.62;
+      const distance = 1.05,
         slide = prefs.motion ? 0.025 * Math.sin(t * 0.22) : 0;
-      camera.position.set(0.19 + slide, 1.61, distance);
-      camera.lookAt(0, 1.49, 0);
+      const scale = actor.scale.y;
+      camera.position.set(0.12 + slide, (faceHeight + 0.047) * scale, distance * scale);
+      camera.lookAt(0, (faceHeight - 0.038) * scale, 0);
       renderer.render(scene, camera);
     }
     portraitFrame = requestAnimationFrame(render);

@@ -45,16 +45,54 @@ function advanceFootwork(s, forward, right, targetSpeed, dt) {
   return gait;
 }
 
+function travelPlaybackRate(actor, state, speed) {
+  const style = actor.userData.actorStyle;
+  const measured = capturedGaits[style.sex][state].speed * (style.person?.depth || 1);
+  return clamp(speed / measured, 0.32, state === 'run' ? 2.25 : 2.1);
+}
+
 function footClip(actor, speed, bearing) {
   const run = speed > (actor.userData.state === 'run' ? 2.4 : 2.95);
   const state = speed < 0.19 ? 'idle' : run ? 'run' : 'walk';
-  const female = actor.userData.actorStyle.sex === 'Female';
-  const reference = run ? (female ? 5.78 : 6) : female ? 0.984 : 1.008;
   const reverse = Math.cos(angles(bearing - actor.rotation.y)) < -0.48;
   return {
     state,
-    rate: state === 'idle' ? 1 : clamp(speed / reference, 0.32, run ? 1.65 : 2.5) * (reverse ? -1 : 1),
+    rate: state === 'idle' ? 1 : travelPlaybackRate(actor, state, speed) * (reverse ? -1 : 1),
   };
+}
+
+// Work in the rig's space. An actor can be taller and narrower than its bind figure.
+function placeBoot(actor, thigh, shin, foot, worldGoal, side) {
+  const position = bone => actor.worldToLocal(bone.getWorldPosition(new THREE.Vector3()));
+  const hip = position(thigh), knee = position(shin), ankle = position(foot);
+  const goal = actor.worldToLocal(worldGoal.clone());
+  const upperLength = knee.distanceTo(hip), lowerLength = ankle.distanceTo(knee);
+  const axis = goal.clone().sub(hip);
+  const distance = clamp(axis.length(), Math.abs(upperLength - lowerLength) + .0005, upperLength + lowerLength - .0005);
+  axis.normalize();
+  const perpendicular = (v, normal) => v.addScaledVector(normal, -v.dot(normal));
+  // Preserve the measured knee plane. As the leg straightens it becomes ill-defined;
+  // favour a small outward bias on the anatomical side of this hip in that case.
+  const oldAxis = ankle.clone().sub(hip).normalize();
+  const bend = perpendicular(knee.clone().sub(hip), oldAxis);
+  const anatomical = perpendicular(new THREE.Vector3(side * .07, 0, 1), axis).normalize();
+  const weight = THREE.MathUtils.smoothstep(bend.length(), .015, .095) * .86;
+  const pole = perpendicular(bend, axis).normalize();
+  if (pole.dot(anatomical) > .15) anatomical.lerp(pole, weight).normalize();
+  const along = (upperLength ** 2 - lowerLength ** 2 + distance ** 2) / (2 * distance);
+  const newKnee = hip.clone().addScaledVector(axis, along)
+    .addScaledVector(anatomical, Math.sqrt(Math.max(0, upperLength ** 2 - along ** 2)));
+  // Preserve the original boot orientation relative to the parent of the entire leg.
+  const sole = thigh.quaternion.clone().multiply(shin.quaternion).multiply(foot.quaternion);
+  function aim(bone, child, at) {
+    const direction = bone.parent.worldToLocal(actor.localToWorld(at.clone())).sub(bone.position).normalize();
+    const old = child.position.clone().applyQuaternion(bone.quaternion).normalize();
+    bone.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(old, direction));
+    bone.updateWorldMatrix(false, true);
+  }
+  aim(thigh, shin, newKnee);
+  aim(shin, foot, goal);
+  foot.quaternion.copy(thigh.quaternion.clone().multiply(shin.quaternion).invert().multiply(sole));
 }
 
 function restoreTravelPose(u) {

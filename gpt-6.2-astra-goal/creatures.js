@@ -1326,6 +1326,30 @@ function settleCryptBody(root, body) {
   const scaleY=Math.hypot(transform[4],transform[5],transform[6]);
   body.position.y+=(transform[13]+.004-lowest)/scaleY;
 }
+// The wardens' cloven boots are part of their shins. Retarget the measured thigh and
+// shank pitches, then lower the body onto the supporting heel or toe.
+function poseWardenLegs(body, limbs, phase, energy) {
+  const cycle = capturedWardenStep.length - 1;
+  const sample = THREE.MathUtils.euclideanModulo(phase / (Math.PI * 2), 1) * cycle;
+  const i = Math.floor(sample), fraction = sample - i;
+  const at = column => THREE.MathUtils.lerp(capturedWardenStep[i][column], capturedWardenStep[i + 1][column], fraction);
+  let floor = Infinity;
+  const sole = new THREE.Vector3();
+  for (const limb of limbs) {
+    const column = limb.side < 0 ? 0 : 2;
+    const upper = at(column), lower = at(column + 1);
+    limb.leg.rotation.x = upper * energy;
+    limb.ankle.rotation.x = (lower - upper) * energy;
+    for (const [height, forward] of [[-.439, -.045], [-.476, .135]]) {
+      sole.set(limb.side * .02, height, forward)
+        .applyQuaternion(limb.ankle.quaternion).add(limb.ankle.position)
+        .applyQuaternion(limb.leg.quaternion).add(limb.leg.position).applyQuaternion(body.quaternion);
+      floor = Math.min(floor, sole.y + body.position.y);
+    }
+  }
+  body.position.y += (.015 - floor) * energy;
+}
+
 function poseCreature(root, m, t) {
   const { body, head, tail, jaw, limbs, hands, eyes } = root.userData.parts,
     spec = bestiary[m.kind];
@@ -1339,8 +1363,12 @@ function poseCreature(root, m, t) {
   const tall = m.kind === 'sentinel',
     spider = m.kind === 'weaver';
   const energy = life * (u.energy = THREE.MathUtils.damp(u.energy || 0, m.hp > 0 && m.walk ? 1 : 0, 12, dt));
-  const phase = (u.phase =
-    (u.phase ?? m.id * 1.9) + dt * spec.speed * (spider ? 8 : tall ? 3.8 : 5) * energy);
+  let stepAngle = dt * spec.speed * (spider ? 8 : 5) * energy;
+  if (tall) {
+    const distance = Math.hypot(m.x - root.position.x, m.z - root.position.z);
+    stepAngle = m.walk && distance < .65 ? (2 * Math.PI * distance) / 1.36 : 0;
+  }
+  const phase = (u.phase = (u.phase ?? m.id * 1.9) + stepAngle);
   const attack = m.hp > 0 && m.windup > 0 ? 1 - m.windup / spec.wind : 0,
     age = m.struckAt == null ? 1 : t - m.struckAt;
   const strike = m.hp > 0 && age >= 0 && age < 0.31 ? Math.sin((Math.PI * age) / 0.31) : 0;
@@ -1385,6 +1413,7 @@ function poseCreature(root, m, t) {
       -Math.max(0, w) * energy * (spider ? 0.13 : 0.36) + death * (tall ? -0.69 : spider ? -0.12 : -0.24);
     if (spider) l.ankle.rotation.z = l.side * (Math.max(0, w) * energy * 0.097 - death * 1.52);
   }
+  if (tall && m.hp > 0 && energy > .002) poseWardenLegs(body, limbs, phase, energy);
   for (const { arm, fore, side } of hands) {
     arm.rotation.set(
       Math.sin(phase) * side * 0.23 * energy - attack * 1.25 + strike * 0.82 - 0.12 * death,

@@ -345,22 +345,9 @@ function beginRoleOpening() {
     shade.position.copy(person.position);
     shade.position.y += 0.022;
     shade.scale.set(size * 0.84, 1, size);
-    const face = [];
-    if (script.shots.some((shot) => shot.who === id)) {
-      for (const mesh of person.children) {
-        if (!mesh.isSkinnedMesh || !/^(MI_Superhero|MI_Regular|MI_Hair|MI_Eyes)/.test(mesh.name)) continue;
-        const geometry = mesh.geometry.clone();
-        shapeWitnessFace(
-          geometry,
-          mesh.name.replace('MI_Regular', 'MI_Superhero'),
-          person.userData.actorStyle,
-        );
-        mesh.geometry = geometry;
-        mesh.updateMorphTargets();
-        face.push(mesh);
-        p.disposable.push(geometry);
-      }
-    }
+    const dialogue = script.shots.filter(shot => shot.who === id);
+    person.userData.voiceNames = [...new Set(dialogue.map(shot => roleSpeech[shot.line][0]))];
+    const face = dialogue.length ? prepareSpeechFace(person) : [];
     p.cast.set(id, { person, shade, x, z, yaw, face, source });
   }
   stageRoleProps(p);
@@ -476,22 +463,7 @@ function drawRoleOpening(dt) {
     shade.position.copy(person.position);
     shade.position.y += 0.024;
     poseCharacter(person, state, t + figure.x * 0.11, state === 'run' ? 0.84 : 1);
-    const row = roleSpeech[shot.line],
-      talking = id === shot.who && row && realmVoice.speaker === row[0] && realmVoice.active;
-    const at = talking ? realmVoice.playhead * 25 : 0,
-      syllable = talking ? roleMouth[shot.line] : '';
-    const i = Math.floor(at),
-      mouth = syllable[i]
-        ? (syllable.charCodeAt(i) -
-            65 +
-            (syllable[i + 1] ? (syllable.charCodeAt(i + 1) - syllable.charCodeAt(i)) * (at - i) : 0)) /
-          25
-        : 0;
-    const blink = (t + figure.x + 6) % 3.84;
-    for (const mesh of figure.face) {
-      mesh.morphTargetInfluences[0] = mouth;
-      mesh.morphTargetInfluences[1] = blink < 0.16 ? Math.sin((blink * Math.PI) / 0.16) ** 2 : 0;
-    }
+
   }
   if (p.lamp) {
     const lift = p.shot < 1 ? 0 : p.shot > 1 ? 1 : THREE.MathUtils.smootherstep(p.elapsed, 1.0, 2.6);

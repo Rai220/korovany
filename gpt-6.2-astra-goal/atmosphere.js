@@ -472,6 +472,7 @@ function updateCountryAir(realm, s, t) {
   u.keyTint.value.copy(realm.sun.color);
   u.dim.value = night;
   u.wet.value = storm;
+  facadeWeather.value = storm;
   u.daylight.value = daylight;
   u.twilight.value = bright;
   u.aurora.value = a.aurora;
