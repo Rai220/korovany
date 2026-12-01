@@ -191,6 +191,7 @@ function castSurface(name, style) {
   return mat;
 }
 function roleCostume(kind, tag) {
+  if (tag?.startsWith('relay-')) return relayCostume(tag.slice(6));
   if (kind === 'witness') return lakeWitnessStyle(tag);
   if (tag === 'carter') kind = 'merchant';
   if (tag === 'vigil') kind = 'vigil';
@@ -985,11 +986,16 @@ function animateCastActor(m, a, t, fellBeforeLoad) {
   }
 
   const elapsed = clamp(t - (u.previousTime ?? t), 0, 0.18);
+  const nearby = m.position.distanceToSquared(world.camera.position) < 22 ** 2;
+  const stride = nearby ? measurePedestrianStride(m, t) : null;
+  const walkingPose = state === 'walk' || state === 'run';
+  if (walkingPose && stride?.reverse) rate = -rate;
   poseCharacter(m, state, t, rate);
   if (u.skeleton) {
     u.turnBones ||= [];
     if (a.tag === 'escort')
       carryEscortArms(m, elapsed, (state === 'walk' || state === 'run') && a.team === 'escort');
+    if (walkingPose && stride) rotateTravelJoints(m, stride, elapsed, u.turnBones);
     fieldCarriage(m, state, a, t);
     if (state === 'block' && a.mind?.mode === 'guard' && !(a.windup > 0)) {
       // In the supplied block clip the shield is fully raised between 16 and 54 percent.

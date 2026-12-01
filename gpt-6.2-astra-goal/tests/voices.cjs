@@ -26,8 +26,8 @@ async function main() {
       window.voiceElement = () => mediaCreated.find((m) => m.currentSrc.includes('/assets/voice/'));
     });
     await page.goto(process.env.GAME_URL || pathToFileURL(resolve(__dirname, '../index.html')).href);
-    await page.click('#begin');
-    await page.waitForFunction(() => active && game && world);
+    await page.click('#begin:enabled');
+    await page.waitForFunction(() => active && game && world, null, { timeout: 120000 });
     await page.evaluate(() => {
       cancelAnimationFrame(frame);
       game.story.phase = 'miller';

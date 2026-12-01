@@ -707,6 +707,7 @@ class RealmGeometry {
       }
     }
     this.dressSettlements();
+    buildRelayYard(this);
     placeMarchEntrance(this);
     this.pastures();
     for (const b of this.buckets.values()) {
@@ -845,6 +846,7 @@ class RealmGeometry {
     this.scene.add(this.marker);
   }
   display(s, t, attackAnim, bob, target) {
+    moveWoodlandGrass(s, t);
     drawRoadLamp(this, s);
     if (s.march) return renderMarch(this, s, t, attackAnim, bob);
     if (s.dungeon) {
@@ -860,6 +862,7 @@ class RealmGeometry {
     const c = this.camera;
     this.placeScenery(s.x, s.z);
     drawOathRoadside(this, s, t);
+    drawRelayBlades(this, s);
     c.position.set(
       s.x,
       walkingSurface(s.x, s.z) + (s.leg === 'lost' ? 0.78 : s.leg === 'chair' ? 1.32 : 1.71) + s.air + bob,
@@ -875,9 +878,17 @@ class RealmGeometry {
     s.actors.forEach((a) => {
       let m = this.actors.get(a.id);
       const range = distance(a, s);
+      if (m && a.laidDown && !m.userData.disarmed) {
+        this.scene.remove(m, m.userData.groundShadow);
+        releaseCharacter(m);
+        this.actors.delete(a.id);
+        m = null;
+      }
       if (!m && range >= 85) return;
       if (!m) {
-        m = this.person(a.kind, a.tag, false, a);
+        m = this.person(a.kind, a.tag, !!a.laidDown, a);
+        m.userData.disarmed = !!a.laidDown;
+        if (a.relayId === 'runner') dressRelayRunner(m);
         m.userData.groundShadow = footShade();
         this.scene.add(m.userData.groundShadow);
         if (a.hp <= 0) m.userData.fellAt = t - 3;
@@ -902,6 +913,8 @@ class RealmGeometry {
       m.rotation.set(0, a.angle || 0, 0);
       if (m.visible) {
         animateCastActor(m, a, t, a.hp <= 0 && t - m.userData.fellAt > 2.5);
+        if (m.userData.fordParcel) m.userData.fordParcel.visible = !!a.fordLeg && !s.relay?.delivered;
+        if (a.relayId) relayWorkingPose(m, a, t);
         drawEnemyFlinch(m, a, t);
       }
     });
@@ -933,7 +946,7 @@ class RealmGeometry {
     drawExploration(this,s,t);
     drawHunts(this,s,t);
     drawDragon(this,s,t);
-    this.renderer.render(this.scene, c);
+    drawCountryFrame(this, c);
   }
   clearPeople() {
     for (const m of this.actors.values()) {

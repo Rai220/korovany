@@ -150,7 +150,10 @@ async function checkEquipment(
       const torso = mask().reduce((a, v) => a + v, 0);
       const motionStart = legs.quaternion.clone();
       keys.add('KeyW');
-      for (let i = 0; i < 15; i++) paint(1.6, -1.15, false, 0);
+      for (let i = 0; i < 15; i++) {
+        advanceFootwork(game, 1, 0, 1.45, 1 / 60);
+        paint(1.6, -1.15, false, 0);
+      }
       keys.delete('KeyW');
       const gait = motionStart.angleTo(legs.quaternion);
       world.scene.add(c);
@@ -220,6 +223,7 @@ async function checkEquipment(
       prefs.camera = 'shoulder';
       const results = [];
       for (const side of [0, 1, 2]) {
+        riderStride.delete(game);
         game.side = side;
         game.blockTime = 0;
         world.guardLift = { value: 0, speed: 0 };
@@ -237,6 +241,7 @@ async function checkEquipment(
           if ([0, 7, 35].includes(i)) record.push(target.quaternion.angleTo(origin));
         }
         keys.add('KeyW');
+        advanceFootwork(game, 1, 0, 1.45, 1 / 60);
         frameHeroCamera(world, game, t + 0.016, 0);
         keys.clear();
         results.push({ record, visible: hero.visible, walk: hero.userData.state === 'walk' });

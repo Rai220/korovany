@@ -409,6 +409,7 @@ class Realm extends County {
     });
   }
   hideHands() {
+    if (this.freightRig) this.freightRig.group.visible = false;
     for (const o of [this.weapon, this.bow, this.shield, this.rightArm.group, this.leftArm.group])
       o.visible = false;
     if (this.viewBody) this.viewBody.visible = false;
@@ -436,18 +437,11 @@ class Realm extends County {
       const torsoPitch = Math.min(s.pitch, 0.31);
       body.rotation.set(-torsoPitch, Math.PI, 0, 'XYZ');
       body.position.set(0, -1.71 - bob, -0.028).applyAxisAngle(this.rightArm.pitchAxis, -torsoPitch);
+      const gait = !s.march && !s.inside && !s.dungeon ? riderStride.get(s) : null;
       const moving = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown'].some((key) => keys.has(key));
-      poseCharacter(
-        body,
-        s.air > 0.16
-          ? 'jump'
-          : moving
-            ? keys.has('ShiftLeft') || keys.has('ShiftRight')
-              ? 'run'
-              : 'walk'
-            : 'idle',
-        t,
-      );
+      const clip = gait ? footClip(body, gait.speed, (gait.bearing ?? s.yaw + Math.PI) - s.yaw) : null;
+      const state = s.air > .16 ? 'jump' : clip?.state ?? (moving ? (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 'run' : 'walk') : 'idle');
+      poseCharacter(body, state, t, state === clip?.state ? clip.rate : 1);
       const sockets = (body.userData.sockets ||= {
         right: new THREE.Vector3(),
         left: new THREE.Vector3(),
@@ -457,6 +451,10 @@ class Realm extends County {
       this.camera.worldToLocal(sockets.r.getWorldPosition(sockets.right));
       this.camera.worldToLocal(sockets.l.getWorldPosition(sockets.left));
       this.leftArm.sockets = this.rightArm.sockets = sockets;
+    }
+    if (freight?.owner === s && freight.held && !s.inside && !s.march && !s.dungeon) {
+      poseFreightHands(this, s, freight.held, bob);
+      return;
     }
     if (s.weapon !== this.drawnWeapon) {
       this.drawDepth = Math.min(1, this.drawDepth + dt * 6.4);

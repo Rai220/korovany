@@ -13,8 +13,10 @@ async function main() {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(process.env.GAME_URL || pathToFileURL(resolve(__dirname, '../index.html')).href);
-    await page.click('#begin');
-    await page.waitForFunction(() => active && world.renderer.info.render.frame > 0);
+    await page.click('#begin:enabled');
+    await page.waitForFunction(() => active && world?.renderer.info.render.frame > 0, null, { timeout: 120000 }).catch((err) => {
+      throw new Error([...errors, err.message].join('\n'));
+    });
 
     const movement = await page.evaluate(() => {
       cancelAnimationFrame(frame);

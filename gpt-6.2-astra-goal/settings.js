@@ -32,6 +32,7 @@ function applyGraphics() {
         : level === 'high'
           ? Math.min(2, devicePixelRatio)
           : Math.min(1.5, devicePixelRatio);
+  world.frameBudget = { native: ratio, fraction: 1, seconds: 0, frames: 0, good: 0 };
   world.renderer.setPixelRatio(ratio);
   world.renderer.shadowMap.enabled = level !== 'light';
   if (world.sun.shadow.mapSize.x !== size) {
@@ -42,11 +43,33 @@ function applyGraphics() {
   world.renderer.shadowMap.needsUpdate = true;
   world.resize();
 }
+// Sample whole windows of visible gameplay so one shader compilation never changes the picture.
+function budgetCountryFrame(realm, seconds) {
+  const b = realm.frameBudget;
+  if (!b || prefs.quality !== 'balanced' || document.hidden || !Number.isFinite(seconds) || seconds <= 0)
+    return;
+  b.seconds += Math.min(seconds, .25);
+  b.frames++;
+  if (b.seconds < 1.6 || b.frames < 10) return;
+  const mean = b.seconds / b.frames;
+  b.seconds = 0;
+  b.frames = 0;
+  b.good = mean < .021 ? b.good + 1 : 0;
+  let next = b.fraction;
+  if (mean > .042) next = Math.max(.67, next - .11);
+  else if (b.good >= 3) {
+    next = Math.min(1, next + .11);
+    b.good = 0;
+  }
+  if (Math.abs(next - b.fraction) < .005) return;
+  b.fraction = next;
+  realm.renderer.setPixelRatio(b.native * next);
+}
 function settings() {
   modal(
     'Параметры игры',
     'Настройки',
-    '<div class="preferences"><label>Камера героя<select id="camera"><option value="first">От первого лица</option><option value="shoulder">За плечом</option></select></label><label>Графика<select id="quality"><option value="light">Экономная</option><option value="balanced">Сбалансированная</option><option value="high">Высокая</option></select></label>' +
+    '<div class="preferences"><label>Камера героя<select id="camera"><option value="first">От первого лица</option><option value="shoulder">За плечом</option></select></label><label>Графика<select id="quality"><option value="light">Экономная</option><option value="balanced">Сбалансированная · авто</option><option value="high">Высокая</option></select></label>' +
       [
         ['sensitivity', 'Чувствительность', 0.35, 2.4],
         ['music', 'Музыка', 0, 1],

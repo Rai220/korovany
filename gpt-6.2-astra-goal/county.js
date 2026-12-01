@@ -59,6 +59,7 @@ function trailFoliage(name, sway, threshold) {
   const fill = name.startsWith('fir') ? '.51' : '.79';
   mat.onBeforeCompile = (shader) => {
     wind(shader);
+    if (name === 'grass_medium_01' || name === 'fern_02') bendWoodlandBlades(shader);
     shader.uniforms.leafBounce = countryLeafBounce;
     shader.fragmentShader = 'uniform vec3 leafBounce;\n' + shader.fragmentShader;
     if (name.startsWith('fir')) fadeNearbyCrown(shader);
@@ -178,6 +179,9 @@ function meadowHash(x, z, salt) {
 }
 
 class County extends InteriorRealm {
+  birchBark() {
+    return silverBirchBark();
+  }
   tileGround(mesh) {
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++) {
@@ -453,6 +457,10 @@ class County extends InteriorRealm {
       pen.stroke();
     };
     for (const track of highTracks) paint(track, 1.66);
+    // Centuries of porters' boots have worn fans into the packed earth between the road and the scales.
+    paint([[-18,-50.7],[-16.5,-53.8],[-16.8,-56.2]], 1.78);
+    paint([[-8.2,-50.6],[-9.1,-53.4],[-10.7,-55.6],[-13.8,-56.6],[-17.1,-56.4]], 2.65);
+    paint([[-16.6,-55.1],[-13.1,-54.8],[-8.4,-55.8]], 2.25);
     for (const center of [-50, 50]) {
       const paved = center < 0;
       paint(
@@ -546,7 +554,7 @@ class County extends InteriorRealm {
       batch(trailGeometry('fir_sapling', 'near'), young),
       batch(nearBirch.wood, branches),
       batch(farBirch.wood, branches),
-      batch(new THREE.CylinderGeometry(0.22, 0.74, 1, 9), this.birchBark()),
+      batch(birchTrunkGeometry(), this.birchBark()),
       batch(trailGeometry('fir_sapling', 'far'), young),
       batch(trailGeometry('fir_sapling', 'wood'), wood),
     ];
@@ -570,56 +578,6 @@ class County extends InteriorRealm {
       this.scene.add(m);
     });
     this.lod(0, 0);
-  }
-  birchBark() {
-    const c = document.createElement('canvas');
-    c.width = 256;
-    c.height = 512;
-    const q = c.getContext('2d');
-    q.fillStyle = '#bdb5a0';
-    q.fillRect(0, 0, 256, 512);
-    for (let i = 0; i < 12000; i++) {
-      const x = meadowHash(i, 1, 2) * 256,
-        y = meadowHash(i, 3, 2) * 512;
-      q.fillStyle = ['#c6c2ac', '#d9cfb4', '#acaa99', '#9a9d8c'][i % 4];
-      q.fillRect(x, y, meadowHash(i, 4, 1) * 9 + 1, 1);
-    }
-    for (let i = 0; i < 190; i++) {
-      const x = meadowHash(i, 11, 3) * 256,
-        y = meadowHash(i, 7, 1) * 512,
-        w = 4 + meadowHash(i, 2, 5) * 34;
-      q.fillStyle = '#655f54';
-      q.beginPath();
-      q.moveTo(x, y);
-      q.quadraticCurveTo(x + w * 0.3, y + 2.7, x + w, y + 1);
-      q.quadraticCurveTo(x + w * 0.75, y + 3, x, y + 2);
-      q.fill();
-    }
-    for (let k = 0; k < 24; k++) {
-      const x = meadowHash(k, 41, 3) * 256,
-        y = meadowHash(k, 91, 7) * 470,
-        w = 6 + meadowHash(k, 65, 1) * 17;
-      q.fillStyle = '#746b5e';
-      q.beginPath();
-      q.moveTo(x - w, y);
-      q.quadraticCurveTo(x, y - 7, x + w, y + 1);
-      q.quadraticCurveTo(x + 2, y + 11, x - w, y);
-      q.fill();
-      q.fillStyle = '#3d3934';
-      q.beginPath();
-      q.ellipse(x, y, w * 0.42, 3.2, 0.04, 0, Math.PI * 2);
-      q.fill();
-    }
-    const moss = q.createLinearGradient(0, 490, 0, 510);
-    moss.addColorStop(0, 'rgba(95,89,65,0)');
-    moss.addColorStop(1, 'rgba(78,73,50,.4)');
-    q.fillStyle = moss;
-    q.fillRect(0, 490, 256, 22);
-    const tex = new THREE.CanvasTexture(c);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(1, 1.7);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 });
   }
   meadow(px, pz) {
     const groups = this.meadowGroups,
@@ -650,20 +608,22 @@ class County extends InteriorRealm {
             continue;
           const water = Math.abs(canonicalZ - streamZ(canonicalX)),
             rx = meadowHash(ix, iz, 3 + j * 4);
-          if (water < 2.35 || !this.free(x, z, 0.07)) continue;
+          const saltYard = canonicalX > -46 && canonicalX < -38.7 && canonicalZ > 55.65 && canonicalZ < 60.1;
+          if (water < 2.35 || saltYard || relayReserve(canonicalX,canonicalZ) || !this.free(x, z, 0.07)) continue;
           const patch =
             Math.cos(canonicalX * 0.26 + canonicalZ * 0.09) +
             0.75 * Math.sin(canonicalZ * 0.33 - canonicalX * 0.12);
           const woods = zoneAt(x, z) === 2,
             scree = zoneAt(x, z) === 3;
-          if ((scree && rx > 0.3) || rx > (woods ? 0.79 : 0.93)) continue;
+          if ((scree && rx > (.10 + .105 * Math.max(0, patch))) || rx > (woods ? 0.79 : 0.93)) continue;
           const incline = this.terrainIncline(x, z);
           if (incline > 0.6 || (incline > 0.39 && rx > 0.1)) continue;
           if (scree) {
             // A whole clump must fit on the shelf; the centre can sit immediately above a rock face.
             if (
               !highTrackClear(canonicalX, canonicalZ, 1.12) ||
-              ground(x, z) > 15.5 ||
+              this.chipSurface(canonicalX, canonicalZ) > 11.8 ||
+              (incline > .38 && rx > .055) ||
               this.terrainIncline(x - 0.52, z) > 0.72 ||
               this.terrainIncline(x + 0.52, z) > 0.72 ||
               this.terrainIncline(x, z - 0.52) > 0.72 ||
@@ -671,10 +631,10 @@ class County extends InteriorRealm {
             )
               continue;
           }
-          const kind = woods && patch > 0.3 && rx < 0.31 ? 2 : patch > 1.02 && rx > 0.54 ? 1 : 0;
+          const kind = woods && patch > 0.3 && rx < 0.31 ? 2 : !scree && patch > 1.02 && rx > 0.54 ? 1 : 0;
           const fade = Math.min(1, (rad * step - d) / 4);
           const h =
-            (kind === 2 ? 0.51 : kind === 1 ? 0.42 : 0.39) *
+            (scree ? .24 : kind === 2 ? 0.51 : kind === 1 ? 0.42 : 0.39) *
             (0.55 + 0.92 * meadowHash(ix, iz, j + 19)) *
             Math.min(1, Math.max(0.11, fade));
           if (counts[kind] >= groups[kind].instanceMatrix.count) continue;
@@ -705,7 +665,7 @@ class County extends InteriorRealm {
         d = Math.hypot(x - px, z - pz);
       v.near = d < 44;
       if (d > 176) continue;
-      const broad = i % 5 === 1 || (zoneAt(v.x, v.z) === 2 && i % 5 === 2);
+      const broad = v.broadleaf;
       if (broad) {
         const leaves = v.near ? 3 : 4,
           limbs = v.near ? 6 : 7;
@@ -713,12 +673,12 @@ class County extends InteriorRealm {
           counts[8]++,
           this.matrix(x, v.y + h * 0.36, z, 0.023 * h, h * 0.72, 0.023 * h),
         );
-        const w = h * (0.84 + 0.2 * Math.sin(i));
+        const w = h * (0.84 + 0.2 * Math.sin(v.speciesIndex));
         const pose = this.matrix(x, v.y, z, w, h, w, v.a);
         this.treeGroups[leaves].setMatrixAt(counts[leaves]++, pose);
         this.treeGroups[limbs].setMatrixAt(counts[limbs]++, pose);
       } else {
-        const young = i % 5 === 0 || i % 7 === 3;
+        const young = v.youngConifer;
         const near = d < (prefs.quality === 'light' ? 25 : 39);
         const crown = young ? (near ? 5 : 9) : near ? 1 : 2;
         const height = young

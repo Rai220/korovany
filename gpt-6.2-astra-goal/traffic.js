@@ -26,6 +26,7 @@ const bodyRadius = (a) =>
   a === game ? (a.leg === 'chair' ? 0.49 : 0.37) : a.kind === 'regent' ? 0.46 : 0.37;
 function livingFree(x, z, r, who, ignoreWagon = false) {
   if (!world.free(x, z, r) || huntSolid(x, z, r, who)) return false;
+  if (freight?.owner === game && !game.delivery && !game.inside && !game.march && freight.blocking(x, z, r, who)) return false;
   if (!ignoreWagon && game.wagon && hitchDistance(x, z, game.wagon) < r) return false;
   const overlaps = (b) => {
     if (b === who || (b === game ? game.inside || game.delivery : b.hp <= 0)) return false;
@@ -39,11 +40,14 @@ function livingFree(x, z, r, who, ignoreWagon = false) {
 }
 function makeWay(x, z, dx, dz) {
   const len = Math.hypot(dx, dz);
-  if (!len || game.order === 'hold') return;
+  if (!len) return;
   const ux = dx / len,
     uz = dz / len;
   for (const a of game.actors) {
-    if (a.hp <= 0 || a.team !== 'friend') continue;
+    // A clerk listening to the player leaves space to reach a load behind them.
+    // Troops under a hold order and armed participants in a confrontation keep their post.
+    const worker = a.team === 'yard' && !['alarm','parley'].includes(game.relay?.phase);
+    if (a.hp <= 0 || (!worker && (a.team !== 'friend' || game.order === 'hold'))) continue;
     const ax = wrapped(a.x - x),
       az = wrapped(a.z - z),
       ahead = ax * ux + az * uz;
@@ -71,7 +75,10 @@ function move(ent, dx, dz, r = bodyRadius(ent)) {
   for (let i = 0; i < n; i++) {
     const x = ent.x,
       z = ent.z;
-    if (ent === game) makeWay(x, z, dx, dz);
+    if (ent === game) {
+      makeWay(x, z, dx, dz);
+      if (freight?.owner === game) freight.shove(x, z, dx, dz, ent);
+    }
     if (canClimbStep(x, z, x + dx, z + dz) && livingFree(x + dx, z + dz, r, ent)) {
       ent.x = wrapped(x + dx);
       ent.z = wrapped(z + dz);
@@ -397,7 +404,7 @@ function releaseFieldStrike(a, t) {
     if (game.air < 1.35) hitPlayer((a.kind === 'regent' ? 14 : 6) + (heavy ? 4 : thrust ? 1 : 2), a);
   } else hurtActor(t, (a.team === 'friend' ? 15 : 10) + (heavy ? 5 : thrust ? 1 : 2), false);
 }
-function fieldCombat(a, dt) {
+function fieldCombat(a, dt, observed) {
   const m = fieldMind(a);
   m.ready = Math.max(0, m.ready - dt);
   m.think = Math.max(0, m.think - dt);
@@ -416,7 +423,7 @@ function fieldCombat(a, dt) {
     if (!a.windup) releaseFieldStrike(a, target);
     return true;
   }
-  const target = nearestFieldEnemy(a);
+  const target = observed === undefined ? nearestFieldEnemy(a) : observed;
   if (!target) {
     m.target = null;
     m.mode = 'watch';

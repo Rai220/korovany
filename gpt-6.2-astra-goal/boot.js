@@ -26,7 +26,7 @@ const editionBoot = (() => {
     if (script.hasAttribute('data-pack') && !failed) {
       packs++;
       const label = el('start-label');
-      if (label) label.textContent = 'Подготовка мира · ' + packs + ' / 5';
+      if (label) label.textContent = 'Подготовка мира · ' + packs + ' / 6';
     }
   }
   document.addEventListener('load', onResource, true);
@@ -35,7 +35,7 @@ const editionBoot = (() => {
     if (failed) return false;
     el('start-label').textContent = 'Начать игру';
     el('begin').disabled = false;
-    for (const id of ['role-begin', 'oath-begin', 'post-race', 'explore-entry', 'resume', 'audio', 'settings'])
+    for (const id of ['role-begin', 'relay-entry', 'oath-begin', 'post-race', 'explore-entry', 'resume', 'audio', 'settings'])
       el(id).disabled = false;
     return true;
   }

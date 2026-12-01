@@ -97,6 +97,7 @@ function foliageMaterial(name) {
   const amplitude = name === 'bough' || name === 'pine' ? '.0023' : '.046';
   mat.onBeforeCompile = (s) => {
     if (name === 'birch-spray') fadeNearbyCrown(s);
+    if (name === 'daisies') bendWoodlandBlades(s);
     s.uniforms.windClock = windClock;
     s.vertexShader =
       'uniform float windClock;\n' +
@@ -191,12 +192,15 @@ class FrontierLandscape extends RealmGeometry {
     this.landGrid = { positions: p, surveyedHeights, xSteps, zSteps };
     playableHeightGrid = this.landGrid;
     const mat = new THREE.MeshStandardMaterial({
-      map: texture('soil'),
-      normalMap: texture('land-normal'),
+      map: texture('albedo', groundSurfaceImages),
+      normalMap: texture('structure', groundSurfaceImages),
       roughness: 0.97,
       envMapIntensity: 0.43,
       vertexColors: true,
     });
+    mat.name = 'Surveyed earth and stone';
+    mat.normalMap.colorSpace = THREE.NoColorSpace;
+    mat.normalMap.needsUpdate = true;
     const outcrop = texture('outcrop-atlas', mountainImages);
     outcrop.colorSpace = THREE.NoColorSpace;
     // The two atlas halves encode different data. Never let a wrapping derivative sample the other half.
@@ -208,8 +212,7 @@ class FrontierLandscape extends RealmGeometry {
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.outcrop = { value: outcrop };
       shader.uniforms.landShadow = { value: this.landShadow };
-      shader.uniforms.trackMap = { value: texture('road') };
-      for (const name of ['meadow', 'scree', 'moss', 'cobbles', 'grit'])
+      for (const name of ['cobbles', 'grit'])
         shader.uniforms[name] = { value: texture(name) };
       shader.vertexShader =
         'varying vec3 terrainPoint;varying vec3 terrainAxis;\n' +
@@ -218,7 +221,7 @@ class FrontierLandscape extends RealmGeometry {
           '#include <begin_vertex>\nterrainPoint=position;terrainAxis=normal;',
         );
       shader.fragmentShader =
-        'uniform sampler2D trackMap,meadow,scree,moss,cobbles,grit,landShadow,outcrop;varying vec3 terrainPoint;varying vec3 terrainAxis;\n' +
+        'uniform sampler2D cobbles,grit,landShadow,outcrop;varying vec3 terrainPoint;varying vec3 terrainAxis;\n' +
         shader.fragmentShader.replace(
           '#include <map_fragment>',
           `
@@ -234,21 +237,27 @@ class FrontierLandscape extends RealmGeometry {
       float mountain=smoothstep(6.,30.,pos.x)*smoothstep(6.,29.,pos.y);
       float rim=smoothstep(95.,137.,max(abs(pos.x),abs(pos.y))); forest*=1.-rim;mountain*=1.-rim;palace*=1.-rim;
       float grassCover=.5+.26*sin(pos.x*.23+pos.y*.17)+.14*sin(pos.x*.41-pos.y*.3)+.09*sin(pos.y*.83);
-      vec2 guv=pos*.46, ruv=pos*.48, suv=pos*.42, cuv=pos*.54;
-      vec3 earth=texture2D(map,pos*.51).rgb;
-      vec3 grass=texture2D(meadow,guv).rgb;
-      vec3 duff=texture2D(moss,pos*.44).rgb;
+      // Each periodic photograph contains a 2 to 3 metre patch of real-scale surface detail.
+      // A second oblique octave breaks alignment across long roads and grassy slopes.
+      vec2 cellLeaf=vec2(0.,.5),cellRock=vec2(.5),cellRoad=vec2(0.),cellGrass=vec2(.5,0.);
+      vec2 reliefUV=pos*.38+vec2(.086*sin(pos.y*.177),.092*cos(pos.x*.119));
+      vec2 ru=reliefUV*.86, cuv=pos*.54;
+      float groundBlend=.27+.16*sin(pos.x*.29+pos.y*.154)+.11*cos(pos.y*.196-pos.x*.075);
+      vec2 detailUV=rotatedSoil(reliefUV)*.71+vec2(.17,.36);
+      vec3 grass=mix(surveyTile(map,reliefUV,cellGrass).rgb,surveyTile(map,detailUV,cellGrass).rgb,groundBlend);
+      vec3 duff=mix(surveyTile(map,reliefUV,cellLeaf).rgb,surveyTile(map,detailUV,cellLeaf).rgb,groundBlend);
+      vec3 packedDirt=mix(surveyTile(map,ru,cellRoad).rgb,surveyTile(map,detailUV,cellRoad).rgb,groundBlend);
+      vec3 earth=packedDirt*vec3(.87,.85,.80);
       vec3 cobble=texture2D(cobbles,cuv).rgb;
-      vec3 packedDirt=texture2D(trackMap,ruv).rgb;
       vec3 gravel=texture2D(grit,pos*.285).rgb;
-      vec3 rock=texture2D(scree,suv).rgb;
+      vec3 rock=surveyTile(map,reliefUV*.82,cellRock).rgb;
       vec3 landAxis=abs(normalize(cross(dFdx(terrainPoint),dFdy(terrainPoint))));
       float cliff=(1.-smoothstep(.59,.94,landAxis.y))*smoothstep(2.,9.,terrainPoint.y);
       vec2 faceUV=(landAxis.x>landAxis.z ? terrainPoint.zy : terrainPoint.xy)*vec2(.36,.66);
-      vec3 bedrock=texture2D(scree,faceUV).rgb;
+      vec3 bedrock=surveyTile(map,faceUV,cellRock).rgb;
       float bedding=sin(terrainPoint.y*2.26+pos.x*.18-pos.y*.11+1.2*sin(pos.x*.21)+.8*sin(pos.y*.14));
-      vec3 wild=mix(earth,grass*(.89+.16*grassCover),.52+.45*grassCover);
-      wild=mix(wild,mix(earth,duff,.48+.34*grassCover),forest*.88);
+      vec3 wild=mix(earth,grass*(.91+.14*grassCover),.79+.20*grassCover);
+      wild=mix(wild,mix(grass,duff,.40+.56*grassCover),forest);
       wild=mix(wild,rock,mountain*(.48+.43*grassCover));
       float creek=sin(pos.x*.08726646)*2.8+sin(pos.x*.10908308)*.7;
       float bank=(1.-smoothstep(1.6,3.18,abs(pos.y-creek)+wav*.17))*smoothstep(2.8,3.6,dist.x);
@@ -261,11 +270,35 @@ class FrontierLandscape extends RealmGeometry {
       faultUV+=vec2(.039*sin(dot(pos,vec2(.053,.17))),.044*sin(pos.y*.13));
       vec2 localFace=fract(faultUV)*.997+.0015;
       vec3 gneiss=pow(texture2D(outcrop,vec2(localFace.x,.5+.5*localFace.y)).rgb,vec3(2.2));
-      float joint=abs(sin(altitude*.81+pos.x*.33-pos.y*.14+1.56*sin(pos.y*.23+pos.x*.11)+gneiss.r*3.2));
-      float warmth=.5+.5*sin(altitude*.19+pos.x*.067+pos.y*.079+.9*gneiss.g);
-      vec3 schist=gneiss*mix(vec3(.88,.95,1.02),vec3(1.19,1.10,.90),warmth)*(.93+.09*smoothstep(.04,.55,joint));
-      float rockFace=max(upper,cliff*smoothstep(5.,18.,altitude));
-      wild=mix(wild,schist,rockFace*.96);
+      float exposedSlope=(1.-smoothstep(.70,.945,upAxis.y))*smoothstep(2.9,7.7,altitude);
+      float rockFace=max(upper,max(cliff*.76,exposedSlope));
+      float seamRelief=0.;
+      if(rockFace>.009){
+        // A common dipping bed runs through the pass. Trace its torn mica bands with the
+        // actual grey outcrop and let the oxidised brown stone show through between beds.
+        float mineral=dot(bedrock,vec3(.24,.61,.15));
+        float mottling=dot(gneiss,vec3(.28,.55,.17));
+        float fold=altitude+.31*pos.x-.25*pos.y+.64*sin(pos.x*.33+pos.y*.09)
+          +1.24*sin(pos.y*.16+.07*pos.x)+.09*(mineral-.19);
+        float seamPhase=fold*.151+.17*sin(fold*.49+.17*pos.x)+.14*sin(pos.y*.42);
+        float seamDist=abs(fract(seamPhase+.5)-.5);
+        float band=1.-smoothstep(.045,.228,seamDist);
+        float weathered=.43+.25*sin(pos.x*.37+pos.y*.17-altitude*.27)
+          +.27*sin(pos.y*.29+altitude*.53)+.08*cos(pos.x*.72+altitude*.25);
+        float opening=smoothstep(.28,.75,weathered);
+        float intrusion=(1.-smoothstep(.006,.045+opening*.025,seamDist))*opening;
+        float foliation=(1.-smoothstep(.015,.094,abs(seamDist-.105)))*band*opening;
+        float crossBed=.13*pos.x+.077*pos.y+.022*altitude+.033*sin(altitude*.75)+.045*mottling;
+        float cleavage=(1.-smoothstep(.006,.032,abs(fract(crossBed+.5)-.5)))
+          *smoothstep(.18,.85,band+mineral)*(1.-.69*opening);
+        float warmth=.5+.5*sin(altitude*.19+pos.x*.067+pos.y*.079+.9*gneiss.g);
+        vec3 layeredStone=mix(gneiss,bedrock*vec3(.87,.96,1.03),.37+.36*band);
+        vec3 schist=layeredStone*mix(vec3(.79,.91,1.05),vec3(1.14,1.03,.88),warmth)
+          *(1.-.22*foliation-.33*cleavage);
+        schist+=intrusion*vec3(.069,.074,.070)*(.5+1.2*mineral);
+        wild=mix(wild,schist,rockFace*.97);
+        seamRelief=(.064*intrusion-.042*foliation-.059*cleavage)*rockFace;
+      }
       float grainSnow=texture2D(grit,pos*.169).r+.27*sin(pos.x*.54+pos.y*.41);
       float snow=smoothstep(26.,41.,altitude+3.8*upAxis.z+4.5*grainSnow)*smoothstep(.23,.82,upAxis.y+.19*grainSnow);
       snow*=.61+.39*smoothstep(.08,.36,gneiss.r+.08*sin(pos.x*.43+pos.y*.71));
@@ -274,34 +307,65 @@ class FrontierLandscape extends RealmGeometry {
       vec3 worn=mix(mix(gravel,packedDirt,.48),cobble,survey.b);
       wild=mix(wild,worn, .86*smoothstep(.03,.87,survey.g+wav*.21));
       float grassStrip=(1.-smoothstep(.09,.62,crossroad+.18*wav))*(.09+.13*grassCover);
-      vec3 roadColor=mix(packedDirt,gravel,.46+.32*grassCover-.22*rut);
+      vec3 roadColor=mix(packedDirt,gravel,.13+.15*grassCover-.08*rut);
       roadColor=mix(roadColor*(1.-rut*.28),grass,grassStrip);
       roadColor=mix(roadColor,cobble*(1.-.09*rut),palace*.96);
       float macro=.965+.055*sin(dot(pos,vec2(.041,-.063)))+.043*sin(dot(pos,vec2(.115,.097)));
       float exposure=survey.r;
-      diffuseColor.rgb*=mix(wild,roadColor,road)*macro*mix(.34,1.,exposure);`,
+      float localRain=max(soilRain,.28*bank);
+      float waterFilm=localRain*(.25+.61*road+.19*forest+.48*bank);
+      float pool=soilRain*road*smoothstep(.06,.55,rut)*smoothstep(-.25,.76,
+        sin(pos.x*1.38+pos.y*.51)+.54*sin(pos.y*1.21-pos.x*.28))*smoothstep(.78,.99,landAxis.y);
+      float wetness=clamp(waterFilm+.78*pool,0.,1.);
+      vec3 reliefVisibility=azimuthShadow(terrainPoint);
+      diffuseColor.rgb*=mix(wild,roadColor,road)*macro*mix(.31,1.,exposure)*(1.-.32*wetness);`,
         );
       // Four normal maps share one sampler. Relief uses the same masks as the visible materials.
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <normal_fragment_maps>',
         `
-        vec3 meadowN=texture2D(normalMap,fract(guv)*.495+vec2(.0025,.5025)).xyz;
-        vec3 roadN=texture2D(normalMap,fract(ruv)*.495+.5025).xyz;
-        vec3 rockN=texture2D(normalMap,fract(suv)*.495+.0025).xyz;
-        vec3 cobbleN=texture2D(normalMap,fract(cuv)*.495+vec2(.5025,.0025)).xyz;
-        vec3 grain=mix(mix(meadowN,rockN,max(mountain,bank)),mix(roadN,cobbleN,palace),road)*2.-1.;
-        grain.xy*=.64*(1.-smoothstep(19.,48.,length(vViewPosition)));
+        vec3 lawn=surveyTile(normalMap,reliefUV,cellGrass).rgb;
+        vec3 loam=surveyTile(normalMap,reliefUV,cellLeaf).rgb;
+        vec3 basalt=surveyTile(normalMap,reliefUV*.82,cellRock).rgb;
+        vec3 roadStructure=surveyTile(normalMap,ru,cellRoad).rgb;
+        vec3 structure=mix(mix(lawn,loam,forest*(.40+.56*grassCover)),basalt,max(mountain,bank));
+        structure=mix(structure,roadStructure,road);
+        vec2 gradient=(structure.rg*2.-1.)*(1.-smoothstep(18.,55.,length(vViewPosition)));
+        gradient*=1.36*(1.-.88*pool);
+        vec3 grain=vec3(gradient,sqrt(max(.08,1.-dot(gradient,gradient))));
         normal=normalize(getTangentFrame(-vViewPosition,normal,pos)*grain);
         vec3 planeNormal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
         if(dot(planeNormal,normal)<0.)planeNormal=-planeNormal;
-        normal=normalize(mix(normal,planeNormal,.32*cliff));
+        normal=normalize(mix(normal,planeNormal,.46*cliff));
+        vec3 dpdx=dFdx(-vViewPosition),dpdy=dFdy(-vViewPosition);
+        vec3 r1=cross(dpdy,normal),r2=cross(normal,dpdx);
+        float scaleHeight=dot(dpdx,r1);
+        vec3 surfaceGradient=(r1*dFdx(seamRelief)+r2*dFdy(seamRelief))*sign(scaleHeight);
+        vec3 bedNormal=normalize(normal*max(abs(scaleHeight),1.e-9)-surfaceGradient);
         if(rockFace>.10&&length(vViewPosition)<64.){
           vec3 fracture=texture2D(outcrop,vec2(localFace.x,.5*localFace.y)).xyz*2.-1.;
-          fracture.xy*=.74;
-          vec3 splitNormal=normalize(getTangentFrame(-vViewPosition,normal,faultUV)*fracture);
-          normal=normalize(mix(normal,splitNormal,min(.88,rockFace)*(1.-smoothstep(41.,64.,length(vViewPosition)))));
-        }`,
+          fracture.xy*=1.08;
+          vec3 splitNormal=normalize(getTangentFrame(-vViewPosition,bedNormal,faultUV)*fracture);
+          normal=normalize(mix(bedNormal,splitNormal,min(.88,rockFace)*(1.-smoothstep(41.,64.,length(vViewPosition)))));
+        }else{normal=bedNormal;}`,
       );
+      // Surface structure has to be read before the standard shader constructs its BRDF.
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+         roughnessFactor=mix(.92-.15*mountain, .43, wetness);
+         roughnessFactor=mix(roughnessFactor,.102,pool*.93);
+         roughnessFactor=clamp(roughnessFactor+.16*(surveyTile(normalMap,reliefUV,
+           road>.5?cellRoad:(mountain>.5?cellRock:(forest>.5?cellLeaf:cellGrass))).b-.79),.085,1.);`,
+      ).replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+         float occluded=mix(1.,reliefVisibility.x*reliefVisibility.y,soilDay*(1.-soilRain*.66));
+         reflectedLight.directDiffuse*=occluded;
+         reflectedLight.directSpecular*=occluded;
+         reflectedLight.indirectDiffuse*=reliefVisibility.z;`,
+      );
+      installGroundSurfaces(this,shader);
     };
     const land = new THREE.Mesh(g, mat);
     land.receiveShadow = true;
@@ -688,6 +752,8 @@ class FrontierLandscape extends RealmGeometry {
       this.lantern(x, z, 1 + y);
     }
     this.landmarks();
+    this.woodland = buildForestAqueduct(this);
+    this.woodland.relief = countryReliefField(this);
     // Broken shale follows the strike of the lower ridges.
     for (let i = 0; i < 43; i++) {
       const x = 62 + 63 * meadowHash(i, 61, 5);
@@ -698,10 +764,41 @@ class FrontierLandscape extends RealmGeometry {
     }
   }
   plantTree(tree, width) {
+    if (relayReserve(tree.x,tree.z)) return;
     // Consume the original site's random draws before rejecting its new cliff, preserving the rest of the seed.
     if (rockUplift(tree.x, tree.z) > 0.5 && (tree.y > 28 || this.terrainIncline(tree.x, tree.z) > 0.64)) return;
+    const index = (this.treeSerial = (this.treeSerial ?? -1) + 1);
+    const region = zoneAt(tree.x, tree.z);
+    const nearX=tree.x-aqueductSite.x, nearZ=tree.z-aqueductSite.z;
+    if (Math.abs(nearX)<11.72 && Math.abs(nearZ+nearX*Math.tan(aqueductSite.skew))<1.59) return;
+    if (!this.rootCanSettle(tree.x, tree.z, region)) return;
+    tree.speciesIndex = index;
+    tree.broadleaf = region !== 3 && (index % 5 === 1 || (region === 2 && index % 5 === 2));
+    tree.youngConifer = index % 5 === 0 || index % 7 === 3;
+    // The visible foot of the trunk rests on the rendered triangle, also on uneven ground.
+    tree.y = this.chipSurface(tree.x, tree.z) - .026;
     this.trees.push(tree);
     this.bound(tree.x, tree.z, width, width);
+  }
+  rootCanSettle(x, z, region) {
+    const alpine = region === 3;
+    const y = this.chipSurface(x, z);
+    const run = 1.45, pad = alpine ? .43 : .77;
+    if (Math.abs(z - streamZ(x)) < 2.72 || (alpine && y > 11.2)) return false;
+    // Test the whole root plate and the strip above it. A single level triangle can be
+    // the lip of a 12 m precipice even when its normal points straight up.
+    for (const [dx, dz] of [[0,0], [run,0], [-run,0], [0,run], [0,-run],
+      [.95,.95], [-.95,.95], [.95,-.95], [-.95,-.95]]) {
+      if (this.terrainIncline(x+dx,z+dz) > pad ||
+          Math.abs(this.chipSurface(x+dx,z+dz)-y) > (alpine ? .58 : 1.12)) return false;
+    }
+    if (alpine) {
+      for (const [dx,dz] of [[3,0],[-3,0],[0,3],[0,-3]]) {
+        if (this.terrainIncline(x+dx,z+dz) > .77 ||
+            Math.abs(this.chipSurface(x+dx,z+dz)-y)>1.42) return false;
+      }
+    }
+    return true;
   }
   terrainIncline(x, z, beforeUplift = false) {
     // Match the two triangles of the rendered tile, including its denser rows along the river.

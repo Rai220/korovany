@@ -65,6 +65,38 @@ module.exports = async function checkImpact(
     assert(hit.health < 32 && hit.visible === 1 && hit.washed > 0.7);
     assert.match(hit.warning, /Мало здоровья/);
     await plate('rear');
+    // The physics loop below uses simulated time. The vignette uses a 240 ms CSS transition on the
+    // browser's presentation clock, which can still be at its first frame on a software renderer.
+    await page.waitForFunction(
+      () =>
+        $('play').classList.contains('health-low') &&
+        Number(getComputedStyle($('blood-loss')).opacity) >= 0.65,
+      null,
+      { polling: 100 },
+    ).catch(async (error) => {
+      const render = await page.evaluate(() => {
+        const play = document.getElementById('play');
+        const wash = document.getElementById('blood-loss');
+        const style = getComputedStyle(wash);
+        return {
+          classes: play.className,
+          health: game.health,
+          warning: document.getElementById('health-warning').textContent,
+          opacity: style.opacity,
+          display: style.display,
+          visibility: style.visibility,
+          rect: wash.getBoundingClientRect().toJSON(),
+          parent: wash.parentNode.id,
+          hidden: play.hidden,
+          inside: game.inside,
+          delivery: game.delivery,
+          camera: prefs.camera,
+          phase: !!prologue,
+          animations: wash.getAnimations().map((a) => [a.playState, a.currentTime]),
+        };
+      });
+      throw Error(error.message + ' HUD ' + JSON.stringify(render));
+    });
     const displacement = await page.evaluate(() => {
       game.actors = [];
       const facing = game.yaw;
@@ -85,12 +117,11 @@ module.exports = async function checkImpact(
         low: alive,
       };
     });
-    assert(
-      displacement.alongFacing > 0.48 &&
-        displacement.length < 2 &&
-        displacement.facing === 0 &&
-        displacement.low,
-    );
+    const measured = JSON.stringify({ hit, displacement });
+    assert(displacement.alongFacing > 0.48, 'Rear blow must drive the character forward: ' + measured);
+    assert(displacement.length < 2, 'Recoil must decay in a short step: ' + measured);
+    assert.equal(displacement.facing, 0, 'The hit must preserve player aim: ' + measured);
+    assert(displacement.low, 'The red edge must stay visible after the hit flash: ' + measured);
     await plate('low');
     await page.keyboard.press('h');
     assert.equal(await page.evaluate(() => $('play').classList.contains('health-low')), false);

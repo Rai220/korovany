@@ -17,6 +17,7 @@ function frameHeroCamera(realm, s, t, attackAnim) {
     !s.delivery;
   const shoulder =
     prefs.camera === 'shoulder' &&
+    !(freight?.owner === s && freight.held) &&
     !s.delivery &&
     s.health > 0 &&
     s.arm !== 'lost' &&
@@ -48,33 +49,22 @@ function frameHeroCamera(realm, s, t, attackAnim) {
     y = floor + s.air;
   hero.position.set(s.x, y, s.z);
   hero.visible = true;
-  const moving = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ArrowUp', 'ArrowDown'].some((k) => keys.has(k));
-  const state =
-    attackAnim > 0.01
-      ? 'slash'
-      : s.vy !== 0 && s.air > 0.13
-        ? 'jump'
-        : moving
-          ? sprinting
-            ? 'run'
-            : 'walk'
-          : 'idle';
-  const stepForward =
-    Number(keys.has('KeyW') || keys.has('ArrowUp')) - Number(keys.has('KeyS') || keys.has('ArrowDown'));
-  const stepRight = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
-  const strideDirection =
-    moving && !s.blockTime && attackAnim < 0.01 ? Math.atan2(-stepRight, stepForward) : 0;
-  const facing = s.yaw + Math.PI + strideDirection;
+  const stride = riderStride.get(s);
+  const speed = stride?.speed || 0;
+  const travelBearing = stride?.bearing ?? s.yaw + Math.PI;
+  const airborne = s.vy !== 0 && s.air > .09;
+  const facing = speed > .24 && !s.blockTime && attackAnim < .01 ? travelBearing : s.yaw + Math.PI;
   if (hero.userData.facing == null || dt === 0) hero.userData.facing = facing;
-  hero.userData.facing += angles(facing - hero.userData.facing) * (1 - Math.exp(-17 * dt));
+  hero.userData.facing += angles(facing - hero.userData.facing) * (1 - Math.exp(-12 * dt));
   hero.rotation.set(0, hero.userData.facing, 0);
-  poseGuardedHero(
-    hero,
-    attackAnim > 0.01 && s.heavy ? 'heavy' : state,
-    t,
-    realm.guardKick.value,
-    realm.guardLift.value,
-  );
+  restoreTravelPose(hero.userData);
+  const clip = footClip(hero, speed, travelBearing);
+  const state = attackAnim > .01 ? (s.heavy ? 'heavy' : 'slash') : airborne ? 'jump' : clip.state;
+  poseGuardedHero(hero, state, t, realm.guardKick.value, realm.guardLift.value, state === clip.state ? clip.rate : 1);
+  if (stride) {
+    hero.position.y -= stride.land;
+    weightBearingPose(hero, stride, dt, t, airborne);
+  }
   const fx = -Math.sin(s.yaw),
     fz = -Math.cos(s.yaw),
     rx = Math.cos(s.yaw),
@@ -165,7 +155,8 @@ function openStage(speaker) {
     return;
   }
   const { scene, camera, renderer } = studio;
-  const actor = world.person(...role, true);
+  const local = game?.actors.find(a => a.relayId && relayCast[a.relayId]?.name === speaker);
+  const actor = world.person(...role, true, local);
   scene.add(actor);
   scene.environment = world.scene.environment;
   studio.subject = actor;

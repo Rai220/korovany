@@ -495,7 +495,7 @@ function storyTick() {
   if (gameTime > chapterUntil) $('chapter-toast').style.opacity = 0;
 }
 function journal(tab = game.journalTab || 'expeditions') {
-  if (!['expeditions', 'story', 'hunts', 'oath'].includes(tab)) tab = game.journalTab || 'expeditions';
+  if (!['expeditions', 'story', 'hunts', 'oath','relay'].includes(tab)) tab = game.journalTab || 'expeditions';
   game.journalTab = tab;
   const s = game.story,
     obj = goal();
@@ -506,6 +506,7 @@ function journal(tab = game.journalTab || 'expeditions') {
       ['expeditions', 'Экспедиции'],
       ['story', 'История'],
       ['hunts', 'Охота'],
+      ['relay', 'Соляной двор'],
     ]
       .map(
         ([id, label]) =>
@@ -535,7 +536,7 @@ function journal(tab = game.journalTab || 'expeditions') {
         ? 'Соляной тракт'
         : tab === 'hunts'
           ? 'Охотничьи вести'
-          : 'Записи путешественника',
+          : tab === 'relay' ? 'Второй оттиск' : 'Записи путешественника',
     tabs +
       (tab === 'oath'
         ? oathJournal()
@@ -543,10 +544,15 @@ function journal(tab = game.journalTab || 'expeditions') {
           ? story
           : tab === 'hunts'
             ? huntJournal()
-            : fieldQuestJournal()),
+            : tab === 'relay' ? relayJournal() : fieldQuestJournal()),
   );
   for (const b of document.querySelectorAll('[data-journal-tab]'))
     b.onclick = () => journal(b.dataset.journalTab);
+  if (tab === 'relay' && $('relay-track')) $('relay-track').onclick = () => {
+    if (relayState().tracked) game.relay.tracked = false; else trackRelay();
+    checkpoint();
+    journal('relay');
+  };
   if (tab === 'oath') bindOathJournal();
   if (tab === 'hunts') bindHuntJournal();
   if (tab === 'expeditions') bindFieldJournal();

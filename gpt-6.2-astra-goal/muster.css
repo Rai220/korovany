@@ -1,14 +1,14 @@
 .title-scene {
-  --region-art: url('./assets/roles/intro-elf.webp');
+  --region-art: url('./assets/roles/intro-elf.webp?v=highlands2');
   height: auto;
   min-height: 0;
   background: #26352d var(--region-art) center 48% / cover no-repeat;
 }
 .title-scene[data-side='1'] {
-  --region-art: url('./assets/roles/intro-guard.webp');
+  --region-art: url('./assets/roles/intro-guard.webp?v=highlands2');
 }
 .title-scene[data-side='2'] {
-  --region-art: url('./assets/roles/intro-lord.webp');
+  --region-art: url('./assets/roles/intro-lord.webp?v=highlands2');
 }
 .title-scene:after {
   background:
@@ -203,4 +203,20 @@
   .chapter-entry-card strong {
     font-size: 20px;
   }
+}
+
+#relay-entry {
+  width: 100%;
+  min-height: clamp(154px,16vw,226px);
+  margin: 0 0 10px;
+  padding: 22px clamp(19px,3.4vw,54px);
+  background: linear-gradient(90deg,#0d1916f5 0%,#172720d9 26%,#192a2144 59%,#1a211d10), url('./assets/relay/salt-yard.webp?v=highlands2') center 49% / cover;
+}
+#relay-entry strong { font-size: clamp(30px,4.2vw,60px); margin: 7px 0 6px; line-height: 1; }
+#relay-entry small { color: #e1c99a; font-size: 12px; }
+#relay-entry > span > span { display: block; max-width: 29em; font: 500 14px/1.46 var(--sans); }
+#relay-entry > i { width: 30px; height: 30px; flex-shrink: 0; }
+@media (max-width: 700px){
+  #relay-entry { background-position: 58% center; min-height: 159px; }
+  #relay-entry > span > span { max-width: 19em; }
 }

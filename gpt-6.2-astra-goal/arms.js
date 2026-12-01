@@ -294,7 +294,7 @@ function stepViewSpring(s, target, freq, dt) {
 
 // Blend only the upper body into guard. The same lift curve drives both cameras,
 // and the walking cycle keeps running underneath the strapped shield.
-function poseGuardedHero(hero, state, t, impact, lift) {
+function poseGuardedHero(hero, state, t, impact, lift, rate = 1) {
   let pose = hero.userData.guardPose;
   if (!pose) {
     const sex = hero.userData.actorStyle.sex,
@@ -325,7 +325,7 @@ function poseGuardedHero(hero, state, t, impact, lift) {
     pose = hero.userData.guardPose = { joints, applied: false };
   }
   if (pose.applied) for (const j of pose.joints) j.bone.quaternion.copy(j.base);
-  poseCharacter(hero, state, t);
+  poseCharacter(hero, state, t, rate);
   pose.applied = lift > 0.0001 || impact > 0.0001;
   if (!pose.applied) return;
   for (const j of pose.joints) {

@@ -25,3 +25,13 @@ Quaternius создал исходные тела, головы, причёск�
 Копии glTF музеев и авторов получены из [Objaverse 1.0](https://huggingface.co/datasets/allenai/objaverse). Исходные glTF Standard и лицензии Quaternius доступны в [архиве моделей](https://github.com/OpenAgentsInc/openagents/tree/853417f290e7cae1df18c081b89b0818432e60af/assets/verse/characters/quaternius). Источники содержат художественные материалы. Код соединения моделей, экипировки, управления анимациями и рендера написан для этой игры.
 
 Рисунок кольчуги у ворота сгенерирован специально для этой сборки. Шейдер кожи, ремни, клинок, форма гербового щита и его крепления изготовлены для игры. Локальная упаковка в cast-data.js хранит геометрию, уменьшенные текстуры WebP, костные веса и дорожки движений.
+
+## Крупные планы
+
+Для «Соляного тракта» встроенный ImageGen доработал UV-развёртку женского и мужского лиц на основе указанных выше лицензированных моделей. Новые цветовые карты и геометрия упакованы в cast-data.js. На щеках и подбородке добавлены вершины по касательным исходной поверхности; вершины сохранили UV-координаты и веса скелета. Кадры героев в меню сняты в трёх игровых вступлениях. [Пакет персонажей](./cast-data.js)
+
+<details><summary>Задание на обработку текстуры</summary>
+
+Precise texture edit for an existing licensed 3D game's mesh. Input is two side by side UV texture islands of faces, a woman on the left and man on the right. This must remain the same flat stretched unwrap image. Preserve exact position/scale/shape of every UV island, nostril, cheek, empty eye socket, lip line and silhouette. Do not add eyeballs or irises, hair on scalp, ears, outlines, necks or a background. Turn the low definition skin into a photo-scanned albedo: plausible warm neutral weathered North European skin tones, mottling in cheeks, subtle pores and fine expression creases around nose and eyes, authentic thin eyebrows, natural slightly chapped lip detail, restrained freckles, extremely fine stubble on man's jaw. Unmade-up adults. Soft diffuse orthographic flat color, no specular light, no cast shadows, use restrained soft microcontrast. Fill precisely the same atlas frame in the same aspect ratio. The model will supply eyes, lighting, shadow, dimensionality, hair. Photographic surface detail, middle-distance faces in natural daylight. Do not present character portraits or 3D models. Keep both face islands exactly aligned with original, particularly the lips and the empty eye sockets; the wide stretched cheeks are necessary for correct UV seam mapping.
+
+</details>

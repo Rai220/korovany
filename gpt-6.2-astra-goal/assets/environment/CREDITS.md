@@ -58,3 +58,15 @@ Europe terrain data produced using Copernicus data and information funded by the
 ### Памятное место у западной арки
 
 Доска с выпиской, ручная тележка, флагшток и два караульных фонаря построены для игры. Письма и подписи нарисованы на холсте в браузере. Деревянные детали и ткань используют материалы из списка выше. После исхода вахты фонарь освещает дорогу из общего набора поселковых огней.
+
+## Поверхности лесного тракта
+
+Встроенный ImageGen создал атлас грунта и кору серебристой берёзы для этой версии игры. В ground-surfaces.js упакованы бесшовные цветовые карты WebP и линейная карта структуры. Изменение освещения, намокание, направление теней и реакцию растительности рассчитывает движок во время игры. Водовод собран из отдельных объёмных блоков с фасками, выступами и выветренными швами. [Локальный пакет материалов](./ground-surfaces.js)
+
+<details><summary>Задания на генерацию</summary>
+
+**Грунт.** Produce a square technical four-material diffuse-color atlas for a photorealistic medieval rural road in a browser 3D game. EXACT 2×2 grid with four seamless square orthographic photographic ground albedo swatches, full bleed, hard boundaries precisely at the 50% midpoint axes. No labels, no borders, no letters, no props, no perspective, no directional shadow or highlights, no humans, no landscape. These are scanned macro materials covering around two metres each, from directly overhead with soft overcast neutral lighting. Top left: densely matted woodland leaf litter, irregular earth-brown ochre and muted russet ancient oak leaves and tiny sticks in black loam. Top right: deeply textured cool grey slate and limestone fractured crag surface with natural fissures and mineral streaks, occasional faint olive lichen. Bottom left: trampled medieval road, tightly compacted warm beige umber earth and irregular small pale gravel embedded in dried mud with natural worn grain. No discernible travel direction, no modern tire tracks. Bottom right: close-packed patchy alpine meadow turf seen top down, mixed olive moss, short soft dead straw in deep dusty green grass, micro variation, no flowers. Photographic terrestrial surface detail in all four quadrants, naturally subtle chroma, ultra high resolving close detail. No dramatic black shadows or bright lighting baked into texture. Make realistic PBR basecolor atlas, not illustrated art.
+
+**Кора.** Развёрнутая кора взрослой серебристой берёзы. Нижняя четверть с тёмными продольными трещинами. Выше — светлая отслаивающаяся береста с горизонтальными чечевичками при равномерном освещении.
+
+</details>

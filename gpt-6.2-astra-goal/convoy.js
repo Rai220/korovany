@@ -291,7 +291,8 @@ function convoyArrows(c, dt) {
       a.z = wrapped(a.z + a.dz * h);
       a.dy -= 6.7 * h;
       a.life -= h;
-      if (a.life <= 0 || a.y < walkingSurface(a.x, a.z) || !world.free(a.x, a.z, 0.02)) {
+      if (a.life <= 0 || a.y < walkingSurface(a.x, a.z) || !world.free(a.x, a.z, 0.02) ||
+          (freight?.owner === game && freight.arrowHit(a))) {
         if (a.life > 0) fieldImpact(a.x, a.y, a.z, 'dust');
         a.life = 0;
         break;

@@ -1063,8 +1063,7 @@ function marchForest(v, b, realm) {
   leaves.alphaTest = 0.31;
   const limb = new THREE.MeshLambertMaterial({ vertexColors: true }),
     bark = realm.birchBark();
-  const birchTrunk = new THREE.CylinderGeometry(0.017, 0.026, 0.72, 7);
-  birchTrunk.translate(0, 0.36, 0);
+  const birchTrunk = birchTrunkGeometry();
   const fir = trailGeometry('fir_tree_01', 'far'),
     firTrunk = firWood,
     needles = trailFoliage('fir_tree_01', '.0028', 0.23);
@@ -1080,7 +1079,7 @@ function marchForest(v, b, realm) {
     } else {
       b.add(near.crown, leaves, x, y, z, w, h, w, a);
       b.add(branchWood, limb, x, y, z, w, h, w, a);
-      b.add(birchTrunk, bark, x, y, z, w, h, w, a);
+      b.add(birchTrunk, bark, x, y + h * 0.36, z, w * 0.023, h * 0.72, w * 0.023, a);
     }
     if (h > 7) b.add(shadowG, shade, x, y + 0.04, z, h * 0.29, 1, h * 0.23, a);
   }

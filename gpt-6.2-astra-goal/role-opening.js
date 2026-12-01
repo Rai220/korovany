@@ -521,12 +521,18 @@ function drawRoleOpening(dt) {
   c.aspect = world.camera.aspect;
   rolePosition(p, ...shot.eye.map((v, i) => THREE.MathUtils.lerp(v, shot.to[i], u)), p.eye);
   rolePosition(p, ...shot.aim, p.aim);
+  const closeup = Boolean(shot.line) && p.shot !== p.script.shots.length - 1;
+  if (closeup) {
+    p.aim.y += .11;
+    p.eye.lerp(p.aim, .32);
+  }
   c.position.copy(p.eye);
   c.lookAt(p.aim);
   c.fov = shot.lens;
   c.updateProjectionMatrix();
   world.skyMesh.position.copy(c.position);
-  world.renderer.render(world.scene, c);
+  if (closeup) drawPortraitLens(world.renderer, world.scene, c, p, p.eye.distanceTo(p.aim));
+  else drawCountryFrame(world, c);
 }
 function endRoleOpening(enterWorld) {
   const p = prologue;

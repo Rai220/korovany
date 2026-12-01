@@ -192,6 +192,9 @@ function start(load, post = false, explore = false, opening = false) {
     fieldState().tracked = 'river';
     game.journalTab = 'expeditions';
   }
+  if (!post) loadFreight(game, world);
+  else if (world.freightView) world.freightView.group.visible=false;
+  if (opening === 'relay') beginRelay();
   if (post) initializeDelivery();
   else if (!game.march) repairSpacing();
   world.teamLast = null;
@@ -219,12 +222,15 @@ function start(load, post = false, explore = false, opening = false) {
   $('touch-order').hidden = game.side !== 2;
   notify(load ? 'Кампания загружена' : '', 2);
   if (opening === 'role') beginRoleOpening();
-  else if (opening) beginPrologue();
+  else if (opening === 'relay') {
+    chapter('Второй оттиск', 'Соляной двор');
+    checkpoint();
+  } else if (opening) beginPrologue();
   drawHud();
   frame = requestAnimationFrame(loop);
   if (post) postDispatch();
   else if (explore) journal('expeditions');
-  else if (!opening) capture();
+  else if (!opening || opening === 'relay') capture();
 }
 function valid(s) {
   return (
@@ -492,7 +498,7 @@ function navigationGoal() {
     return { text: 'Найдите вход · ' + houses[game.markHall].name, target: houses[game.markHall].door };
   }
   if (!game.inside && !game.delivery) {
-    const trail = fieldQuestGoal() || huntGoal();
+    const trail = fieldQuestGoal() || huntGoal() || (!game.dungeon && relayGoal());
     if (trail) return trail;
   }
   return goal();
@@ -778,6 +784,8 @@ function interactable() {
     const a = roomAction();
     return a ? { label: a.label } : null;
   }
+  const load = !game.delivery && freight?.owner === game ? freight.option(game) : null;
+  if (load && freight.held) return load;
   const dragonLoot = dragonLootPrompt();
   if (dragonLoot) return { dragonLoot: true, label: dragonLoot };
   const quarry = huntLootOption();
@@ -807,18 +815,27 @@ function interactable() {
               ? 'Говорить с командиром'
               : 'Приказ дружине',
     }));
+  const yardAction = relayOption();
+  if (yardAction) options.push(yardAction);
   if (distance(g, ladder) < 2.4)
     options.push({
       a: ladder,
       label: g.air > 3 ? 'Спуститься с настила' : 'Подняться на лесной дозор',
       ladder: true,
     });
+  if (load) options.push(load);
   options.push(...buildingEntrances(g));
   dairies.forEach((site, i) =>
     options.push({ a: site, label: 'Поставить печать · ' + site.title, dairy: i }),
   );
   if (!g.wagon.convoy?.alarm) options.push({ a: bovineOffice(), cow: true, label: 'Окликнуть возницу' });
   options.push({ a: g.wagon, label: wagonRaidLabel() });
+  if (yardAction || load) {
+    const seen=options.filter(option=>distance(g,option.a)<3.6)
+      .map(option=>({option,depth:yardSight(g,option)}))
+      .filter(hit=>Number.isFinite(hit.depth)).sort((a,b)=>a.depth-b.depth);
+    if (seen.length) return seen[0].option;
+  }
   const target = goal().target;
   // Orders have their own Q binding. A follower beside a stall should leave E to the merchant.
   const objective = target?.team === 'friend' ? null : target;
@@ -842,6 +859,8 @@ function interact() {
     return;
   }
   const it = interactable();
+  if (it?.freight) return freight.use(it);
+  if (it?.relay) return relayUse(it.relay);
   if (it?.roadside) return roadsideRecord();
   if (it?.marchGate) {
     game.markMarch = false;
@@ -1101,6 +1120,8 @@ function hitPlayer(d, attacker) {
 function hurtActor(a, amount, byPlayer, type = 'melee') {
   if (a.marchFoe) return marchHurt(a, amount, byPlayer, type);
   if (a.hp <= 0) return;
+  if (byPlayer && (a.relayId === 'bailiff' || a.relayId === 'watch') &&
+      !game.relay?.outcome && game.relay?.phase !== 'parley') relayAlarm();
   if (a.tag === 'escort' && byPlayer) alarmConvoy();
   if (warded(a)) {
     if (a.kind === 'dragon' && byPlayer) dragonHit(amount, true, type);
@@ -1175,7 +1196,7 @@ function aimedEnemy(range, cone) {
   let target = null,
     best = Infinity;
   for (const a of g.actors) {
-    if (a.hp <= 0 || !['hostile', 'escort', 'resident'].includes(a.team)) continue;
+    if (a.hp <= 0 || (!relayCanChallenge(a) && !['hostile', 'escort', 'resident'].includes(a.team))) continue;
     const d = distance(g, a),
       diff = Math.abs(angles(Math.atan2(-wrapped(a.x - g.x), -wrapped(a.z - g.z)) - g.yaw));
     if (
@@ -1200,6 +1221,11 @@ function attack(heavy = false) {
   if (!active || $('dialog').open || game.health <= 0 || swing > 0) return;
   const g = game;
   if (g.march) return marchAttack(heavy);
+  if (!g.dungeon && freight?.owner === g && freight.held) {
+    freight.release(true);
+    swing = 0.36;
+    return;
+  }
   if (g.blockTime > 0) {
     notify('Опустите щит для удара', 0.8);
     return;
@@ -1256,6 +1282,7 @@ function attack(heavy = false) {
   swing = 1;
   fieldStrike('swish', 0.76, heavy);
   const target = (g.dungeon ? dungeonTarget : aimedEnemy)(heavy ? 3.18 : 3.02, 0.82);
+  if (!g.dungeon && freight?.owner === g && freight.strike(g, heavy, target)) return;
   if (target) {
     if (target.team === 'escort')
       g.actors.filter((a) => a.tag === 'escort' && a.hp > 0).forEach((a) => (a.team = 'hostile'));
@@ -1434,6 +1461,7 @@ function stepActor(a, dt) {
     a.stagger -= dt;
     return;
   }
+  if (relayDuty(a, dt)) return;
   if (a.team === 'civilian') {
     wander(a, dt);
     return;
@@ -1515,7 +1543,7 @@ function campaignTick(dt) {
 }
 function tickGuard(dt) {
   const g = game;
-  const block = keys.has('KeyR') && g.weapon === 'sword' && g.stamina > 5;
+  const block = keys.has('KeyR') && g.weapon === 'sword' && g.stamina > 5 && !(freight?.owner === g && freight.held);
   if (block && !g.blockTime) g.parryWindow = 0.3;
   g.blockTime = block ? g.blockTime + dt : 0;
   g.parryWindow = Math.max(0, g.parryWindow - dt);
@@ -1524,6 +1552,10 @@ function tickGuard(dt) {
 }
 function step(dt) {
   stepImpacts(game, dt);
+  if (game.march || game.inside || game.delivery || game.dungeon) {
+    if (freight?.owner === game) freight.tick(dt);
+    else if (world?.freightView) world.freightView.group.visible = false;
+  }
   if (typeof advanceCountryClock === 'function') advanceCountryClock(game, dt);
   if (game.march) return marchTick(dt);
   if (game.delivery) return deliveryTick(dt);
@@ -1556,39 +1588,40 @@ function step(dt) {
     len = Math.hypot(r, f);
   if (g.stamina < 4) g.winded = true;
   if (g.stamina > 35) g.winded = false;
+  const carriedMass = freight?.owner === g ? freight.held?.spec.mass || 0 : 0;
   const sprint =
+    !carriedMass &&
     len > 0 &&
     (keys.has('ShiftLeft') || keys.has('ShiftRight')) &&
     !block &&
     !g.winded &&
     !['lost', 'chair'].includes(g.leg);
   g.stamina = clamp(g.stamina + dt * (sprint ? -6 : block ? 2.5 : 14), 0, 100);
-  let bob = 0;
-  if (len) {
-    const speed =
-        (g.webbed > 0 ? 0.47 : 1) *
-        (g.leg === 'lost' ? 1.25 : g.leg === 'chair' ? 3.4 : sprint ? 9 : block ? 2.8 : 5.4),
-      delta = (speed * dt) / (len * (1 + 0.41 * creekDepth(g.x, g.z)));
-    move(
-      g,
-      (Math.cos(g.yaw) * r - Math.sin(g.yaw) * f) * delta,
-      (-Math.sin(g.yaw) * r - Math.cos(g.yaw) * f) * delta,
-    );
-    walking += dt * speed * 1.65;
-    bob = Math.sin(walking) * 0.044;
-  }
-  soundscape(dt, len > 0, sprint);
+  const careful = keys.has('KeyX') && !sprint;
+  const pace = (g.webbed > 0 ? 0.47 : 1) *
+    (g.leg === 'lost' ? 1.25 : g.leg === 'chair' ? 3.4 : sprint ? 9 : careful ? 1.45 : block ? 2.8 : 5.4);
+  const gait = advanceFootwork(g, f, r, pace / (1 + carriedMass * 0.027 + 0.41 * creekDepth(g.x, g.z)), dt);
+  walking += dt * gait.speed * 1.65;
+  let bob = Math.sin(gait.phase) * 0.032 * Math.min(1, gait.speed / 2.9);
+  soundscape(dt, gait.speed > 0.14, gait.speed > 6);
   const beforeFall = g.air;
   g.vy -= 18 * dt;
   g.air += g.vy * dt;
   if (beforeFall > 2.05 && g.air <= 2.05 && !livingFree(g.x, g.z, bodyRadius(g), g))
     Object.assign(g, clearSpot(g.x, g.z, g));
-  const deck = watchHeight(g.x, g.z);
+  const deck = Math.max(watchHeight(g.x, g.z), freight?.owner === g ? freight.footrest(g, beforeFall) : 0);
   if (deck > 0 && g.air > deck - 0.23 && g.air <= deck + 0.09 && g.vy <= 0) {
     g.air = deck;
     g.vy = 0;
   }
-  if (g.air <= 0) g.air = g.vy = 0;
+  if (g.air <= 0) {
+    if (beforeFall > 0 && g.vy < -2) {
+      gait.land = Math.min(.15, -g.vy * .011);
+      if (soundOn) resonantFoley(92, .11, gait.land * .8, 43);
+    }
+    g.air = g.vy = 0;
+  }
+  bob -= gait.land * .42;
   swing = Math.max(0, swing - dt * (g.weapon === 'bow' && hasTalent('quiver') ? 3 : g.heavy ? 1.35 : 2));
   if (g.bleed) {
     g.health -= g.bleed * dt;
@@ -1598,6 +1631,8 @@ function step(dt) {
     }
   }
   wagonTick(dt);
+  if (freight?.owner === g) freight.tick(dt);
+  relayWorldStep();
   stepActors(dt);
   if (g.health > 0) {
     fieldQuestTick(dt);
@@ -1640,7 +1675,9 @@ function loop(now) {
   }
   world.pausedFrame = $('dialog').open;
   world.refreshFrame = false;
-  const dt = last ? Math.min(0.18, (now - last) / 1000) : 0;
+  const interval = last ? (now - last) / 1000 : 0;
+  if (!world.pausedFrame) budgetCountryFrame(world, interval);
+  const dt = Math.min(0.18, interval);
   last = now;
   let bob = 0;
   if (!$('dialog').open && game.health > 0) {
@@ -1687,6 +1724,7 @@ function selectEntry(load, post = false, explore = false, opening = false) {
 }
 editionBoot.ready();
 $('role-begin').onclick = () => selectEntry(false, false, false, 'role');
+$('relay-entry').onclick = () => selectEntry(false, false, false, 'relay');
 $('oath-begin').onclick = () => selectEntry(false, false, false, true);
 $('begin').onclick = () => selectEntry(false);
 $('post-race').onclick = () => selectEntry(false, true);
@@ -1714,6 +1752,7 @@ document.addEventListener('keydown', (e) => {
   }
   const codes = [
     'KeyW',
+    'KeyX',
     'KeyA',
     'KeyS',
     'KeyD',
@@ -1749,7 +1788,8 @@ document.addEventListener('keydown', (e) => {
   if (
     e.code === 'Space' &&
     (game.air === 0 ||
-      (!game.inside && game.vy === 0 && Math.abs(game.air - watchHeight(game.x, game.z)) < 0.1)) &&
+      (!game.inside && game.vy === 0 && (Math.abs(game.air - watchHeight(game.x, game.z)) < 0.1 ||
+        (freight?.owner === game && Math.abs(game.air - freight.footrest(game, game.air)) < 0.1)))) &&
     !['lost', 'chair'].includes(game.leg)
   ) {
     game.vy = 7.4;
@@ -1903,7 +1943,8 @@ function arrowTick(dt) {
     a.z = wrapped(a.z + a.dz * h);
     a.dy -= 6.4 * h;
     a.life -= h;
-    if (a.life <= 0 || a.y <= walkingSurface(a.x, a.z) || !world.free(a.x, a.z, 0.015)) {
+    if (a.life <= 0 || a.y <= walkingSurface(a.x, a.z) || !world.free(a.x, a.z, 0.015) ||
+        (freight?.owner === g && freight.arrowHit(a))) {
       if (a.life > 0) fieldImpact(a.x, a.y, a.z, 'dust');
       g.arrow = null;
       return;
@@ -1914,7 +1955,7 @@ function arrowTick(dt) {
       convoyArrowHit(a) ||
       g.actors.find(
         (v) =>
-          ['hostile', 'escort', 'resident'].includes(v.team) &&
+          (['hostile', 'escort', 'resident'].includes(v.team) || relayCanChallenge(v)) &&
           v.hp > 0 &&
           distance(v, a) < 0.54 &&
           Math.abs(a.y - ground(v.x, v.z) - 1.18) < 1.22,
