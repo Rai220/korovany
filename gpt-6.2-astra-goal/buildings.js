@@ -227,7 +227,7 @@ function roomFree(id, x, z, size = 0.37) {
     Math.abs(x) < 4.65 &&
     Math.abs(z) < 4.85 &&
     !(x < -1.46 && x > -4.05 && z < -2.1 && z > -3.91) &&
-    !(x > 2.6 && z > 1.1 && z < 2.99)
+    !inside(4.31, 1.8, 1.24, 2.49)
   );
 }
 
@@ -333,6 +333,7 @@ class RoomJoinery {
     this.round(x, y + 0.025, z, 0.105, 0.05, 0x8b7147);
     this.round(x, y + h * 0.5, z, 0.052, h, 0xe3c99a);
     this.part(this.world.head, 0xffca66, x, y + h + 0.048, z, 0.027, 0.066, 0.029, 0.12);
+    registerOpenFire(this.scene, x, y + h + .015, z, .033, .08, 3, 'Пламя свечи');
   }
   pot(x, y, z, r, h, c) {
     this.part(this.geos.jar, c, x, y, z, r, h, r);

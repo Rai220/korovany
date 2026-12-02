@@ -22,6 +22,8 @@
     <link rel="stylesheet" href="./combat.css?v=highlands2" />
     <link rel="stylesheet" href="./flood.css?v=river1" />
     <link rel="stylesheet" href="./northern-road.css?v=north1" />
+    <link rel="stylesheet" href="./fire-contact.css?v=ash1" />
+    <link rel="stylesheet" href="./sargat-trial.css?v=ash1" />
   </head>
   <body>
     <header class="bar">
@@ -71,6 +73,10 @@
         </div>
         <div class="muster">
           <div class="muster-head"><h3>Другие начала</h3><span class="rule"></span></div>
+          <a class="chapter-entry-card sargat-entry" href="./index.html?encounter=sargat">
+            <span><small>Пепельная седловина · Поединок</small><strong>Саргат Пепельнокрылый</strong><span>Выйти на перевал с луком и клинком. Герой пятого уровня, отдельное сохранение.</span></span>
+            <i data-icon="arrow"></i>
+          </a>
           <button type="button" class="chapter-entry-card" id="north-entry" disabled>
             <span><small>Северный кряж · Дальний тракт</small><strong>Огонь на мысе</strong><span class="north-blurb">Один бочонок смолы на маяк и пристань. За гребнем холма исчезла табунщица.</span></span>
             <i data-icon="arrow"></i>
@@ -137,6 +143,8 @@
       <div id="blind" hidden></div>
       <div id="blood-loss" aria-hidden="true"></div>
       <div id="hurt" aria-hidden="true"></div>
+      <div id="fire-glare" aria-hidden="true"></div>
+      <div id="burn-call" role="status" hidden></div>
       <div id="hit-arc" aria-hidden="true"><i hidden></i><i hidden></i><i hidden></i></div>
       <div id="impact-call" hidden></div>
       <div class="cross"></div>
@@ -206,13 +214,13 @@
     </div>
     <div id="message" role="status"></div>
     <template id="edition-scripts">
-      <script src="./interface.js?v=highlands2"></script>
+      <script src="./interface.js?v=ash1"></script>
       <script src="./vendor/three.min.js?v=highlands2"></script>
       <script src="./vendor/cannon-es.min.js?v=highlands2"></script>
       <script data-pack src="./assets/materials.js?v=highlands2"></script>
       <script src="./effects.js?v=highlands2"></script>
       <script src="./assets/environment/surveys.js?v=highlands2"></script>
-      <script src="./world.js?v=north1"></script>
+      <script src="./world.js?v=ash1"></script>
       <script data-pack src="./assets/environment/trail-pack.js?v=highlands2"></script>
       <script src="./assets/environment/mountains.js?v=highlands2"></script>
       <script src="./assets/environment/firmament.js?v=highlands2"></script>
@@ -225,8 +233,8 @@
       <script src="./assets/environment/gatehouse-surfaces.js?v=motion1"></script>
       <script src="./gatehouses.js?v=north1"></script>
       <script src="./hamlets.js?v=north1"></script>
-      <script src="./buildings.js?v=highlands2"></script>
-      <script src="./interiors.js?v=highlands2"></script>
+      <script src="./buildings.js?v=ash1"></script>
+      <script src="./interiors.js?v=ash1"></script>
       <script src="./county.js?v=north1"></script>
       <script data-pack src="./assets/characters/cast-data.js?v=highlands2"></script>
       <script src="./assets/characters/travel-motion.js?v=motion1"></script>
@@ -258,16 +266,20 @@
       <script data-pack src="./assets/creatures/skulls.js?v=highlands2"></script>
       <script src="./creatures.js?v=motion1"></script>
       <script src="./dungeon.js?v=motion1"></script>
-      <script src="./vaults.js?v=highlands2"></script>
-      <script src="./assets/exploration/scenery.js?v=highlands2"></script>
-      <script src="./dragon.js?v=north1"></script>
-      <script src="./horse-range.js?v=north1"></script>
+      <script src="./vaults.js?v=ash1"></script>
+      <script src="./assets/exploration/scenery.js?v=ash1"></script>
+      <script data-pack src="./assets/creatures/sargat-surfaces.js?v=ash1"></script>
+      <script src="./dragon-surfaces.js?v=ash1"></script>
+      <script src="./dragon-appendages.js?v=ash1"></script>
+      <script src="./dragon-anatomy.js?v=ash1"></script>
+      <script src="./dragon.js?v=ash1"></script>
+      <script src="./horse-range.js?v=ash1"></script>
       <script src="./hunts.js?v=highlands2"></script>
       <script src="./exploration.js?v=highlands2"></script>
-      <script src="./progression.js?v=highlands2"></script>
+      <script src="./progression.js?v=ash1"></script>
       <script src="./lake-march.js?v=north1"></script>
       <script src="./farlands.js?v=north1"></script>
-      <script src="./lake-landscape.js?v=north1"></script>
+      <script src="./lake-landscape.js?v=ash1"></script>
       <script src="./farlands-view.js?v=north1"></script>
       <script src="./lake-wildlife.js?v=motion1"></script>
       <script src="./assets/oath/voice-clips.js?v=highlands2"></script>
@@ -291,7 +303,8 @@
       <script src="./northern-road.js?v=north1"></script>
       <script src="./north-travelers.js?v=north1"></script>
       <script src="./north-people.js?v=north1"></script>
-      <script src="./game.js?v=north1"></script>
+      <script src="./fire-contact.js?v=ash1"></script>
+      <script src="./game.js?v=ash1"></script>
     </template>
     <script>
       async function loadEditionScript(path) {
@@ -319,7 +332,7 @@
         button.onclick = () => location.reload();
         return false;
       }
-      loadEditionScript('./boot.js?v=north1').then(loaded => {
+      loadEditionScript('./boot.js?v=ash1').then(loaded => {
         if (loaded) editionBoot.load(document.getElementById('edition-scripts').content);
       });
     </script>

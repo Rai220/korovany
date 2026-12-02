@@ -1,0 +1,37 @@
+.sargat-entry {
+  --card-picture: url('./assets/sargat-flight.webp?v=ash1');
+  width: 100%;
+  margin: 0 0 10px;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.sargat-entry small {
+  color: #e9c18a;
+}
+.sargat-entry strong {
+  margin: 0.12em 0;
+}
+.sargat-trial .title-scene[data-side] {
+  --region-art: url('./assets/sargat-close.webp?v=ash1');
+  background-image: var(--region-art);
+  background-position: center 45%;
+}
+.sargat-trial .title-scene:after {
+  background:
+    linear-gradient(0deg, #101411 0%, transparent 23%),
+    linear-gradient(90deg, #0c100ee6, #14171338 46%, transparent 68%, #1014118c);
+}
+.sargat-trial .role-layout {
+  min-height: min(800px, 83vh);
+}
+.sargat-trial .muster {
+  display: none;
+}
+@media (max-width: 680px) {
+  .sargat-trial .title-scene[data-side] {
+    background-position: 53% top;
+  }
+  .sargat-trial .role-layout {
+    min-height: 0;
+  }
+}

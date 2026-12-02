@@ -38,7 +38,7 @@ const editionBoot = (() => {
 
   function ready() {
     if (failed) return false;
-    el('start-label').textContent = 'Начать игру';
+    el('start-label').textContent = sargatTrial ? 'Выйти на перевал' : 'Начать игру';
     el('begin').disabled = false;
     for (const id of ['role-begin', 'north-entry', 'flood-entry', 'relay-entry', 'oath-begin', 'post-race', 'explore-entry', 'resume', 'audio', 'settings'])
       el(id).disabled = false;

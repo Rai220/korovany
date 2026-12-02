@@ -20,7 +20,7 @@ const dragonMoves = {
   orbit: 'Кружит · цельтесь в перепонки',
   brand: 'Покиньте огненный круг',
   cast: 'Сгусток в полёте · крылья раскрыты',
-  impact: 'Земля горит · крылья раскрыты',
+  impact: 'Огненный выброс · крылья раскрыты',
   descend: 'Садится · чешуя сомкнута',
   dead: 'Повержен',
 };
@@ -142,6 +142,7 @@ function dragonMode(d, mode, span) {
     tone(91, 0.64, 'triangle', 0.055, 181);
   }
   if (mode === 'brand') {
+    d.impactLift = 0;
     d.markX = game.x;
     d.markZ = game.z;
     tone(391, 0.26, 'sine', 0.055, 270);
@@ -176,10 +177,10 @@ function dragonNavigate(d, yaw, speed, dt) {
     return;
   }
 }
-function dragonClearLine(x, z, y, tx, tz, ty) {
+function dragonClearLine(x, z, y, tx, tz, ty, spacing = 1.3) {
   const dx = wrapped(tx - x),
     dz = wrapped(tz - z),
-    n = Math.ceil(Math.hypot(dx, dz) / 1.3);
+    n = Math.ceil(Math.hypot(dx, dz) / spacing);
   for (let i = 1; i < n; i++) {
     const t = i / n,
       xx = x + dx * t,
@@ -238,42 +239,165 @@ function dragonAttack(d) {
   }
   dragonMode(d, 'biteWind', 0.9);
 }
-function dragonOrbFlight(d) {
-  const u = THREE.MathUtils.clamp(1 - d.left / d.span, 0, 1);
+function dragonOrbFlight(d, left = d.left) {
+  const u = clamp(1 - left / d.span, 0, 1);
   return {
-    x: d.castX + (d.markX - d.castX) * u,
-    z: d.castZ + (d.markZ - d.castZ) * u,
+    x: d.castX + wrapped(d.markX - d.castX) * u,
+    z: d.castZ + wrapped(d.markZ - d.castZ) * u,
     y: d.castY + (walkingSurface(d.markX, d.markZ) + 0.13 - d.castY) * u + 2.55 * Math.sin(Math.PI * u),
   };
 }
 function dragonBreathAngle(d) {
-  return d.aim - 0.21 + 0.42 * (1 - d.left / d.span);
+  return d.aim - 0.21 + 0.42 * clamp(1 - d.left / d.span, 0, 1);
 }
-// Trace the jet to its first solid surface. Both damage and light use this terrain-clipped path.
+const dragonHeadJoint = new THREE.Vector3(0, 0.7, 1.5);
+const dragonNeckJoint = new THREE.Vector3(0, 2.31, 0.99);
+const dragonMouthTip = new THREE.Vector3(0, -0.18, 0.91);
+const dragonMouthRotation = new THREE.Euler();
+function dragonGroundTilt(d) {
+  const sn = Math.sin(d.yaw),
+    c = Math.cos(d.yaw);
+  const slope = clamp(
+    (walkingSurface(d.x + sn * 0.9, d.z + c * 0.9) - walkingSurface(d.x - sn * 0.9, d.z - c * 0.9)) / 1.8,
+    -0.46,
+    0.46,
+  );
+  const cross = clamp(
+    (walkingSurface(d.x + c * 0.7, d.z - sn * 0.7) - walkingSurface(d.x - c * 0.7, d.z + sn * 0.7)) / 1.4,
+    -0.38,
+    0.38,
+  );
+  return { pitch: -Math.atan(slope), roll: Math.atan(cross) };
+}
+// Evaluate these joints from simulation time: looking away or skipping a render cannot move a fire hit.
+function dragonFlamePose(d) {
+  const sway = Math.sin(d.anim * 1.73);
+  return {
+    bodyY: -0.1 + 0.026 * sway,
+    bodyX: -0.016 * sway - 0.05 * clamp(d.lift / 3, 0, 1),
+    neckX: 0.21 + 0.047 * sway,
+    neckY: 0.12 * Math.sin(d.anim * 0.93),
+    headX: 0.1 + 0.065 * Math.sin(d.anim * 1.05),
+    headY: angles(dragonBreathAngle(d) - d.yaw) * 0.91 + 0.09 * Math.sin(d.anim * 0.8 - 0.6),
+  };
+}
+function dragonFireRadius(u) {
+  return 0.083 + 0.97 * u ** 0.72;
+}
 function dragonFirePath(d) {
-  const a = dragonBreathAngle(d),
-    sn = Math.sin(a),
-    cs = Math.cos(a),
-    floor = walkingSurface(d.x, d.z);
-  const x = d.x + sn * 2.92,
-    z = d.z + cs * 2.92;
-  const localRise = (walkingSurface(d.x + sn, d.z + cs) - walkingSurface(d.x - sn, d.z - cs)) * 0.5;
-  const y = floor + 2.55 + clamp(localRise, -0.38, 0.38) * 2.4;
-  const range = d.breathRange || 7;
+  const pose = dragonFlamePose(d),
+    tilt = dragonGroundTilt(d),
+    grounded = 1 - clamp(d.lift, 0, 1);
+  const tip = dragonMouthTip
+    .clone()
+    .applyEuler(dragonMouthRotation.set(pose.headX, pose.headY, 0))
+    .add(dragonHeadJoint)
+    .applyEuler(dragonMouthRotation.set(pose.neckX, pose.neckY, 0))
+    .add(dragonNeckJoint)
+    .applyEuler(dragonMouthRotation.set(pose.bodyX, 0, 0));
+  tip.y += pose.bodyY;
+  tip.applyEuler(dragonMouthRotation.set(tilt.pitch * grounded, d.yaw, tilt.roll * grounded, 'YXZ'));
+  // Restore default bone rotation order for the next sample.
+  dragonMouthRotation.order = 'XYZ';
+  const x = d.x + tip.x,
+    z = d.z + tip.z,
+    y = walkingSurface(d.x, d.z) + d.lift + tip.y;
+  const angle = dragonBreathAngle(d),
+    sn = Math.sin(angle),
+    cs = Math.cos(angle),
+    range = d.breathRange || 7;
   const aimY = Number.isFinite(d.breathHeight)
     ? d.breathHeight
     : walkingSurface(x + sn * range, z + cs * range) + 1.1;
-  const slope = clamp((aimY - y) / range, -0.45, 0.44);
+  const slope = clamp((aimY - y) / range, -0.55, 0.44);
+  const blocked = (u) => {
+    const xx = x + sn * u,
+      zz = z + cs * u,
+      floor = walkingSurface(xx, zz),
+      h = y + slope * u - floor;
+    return h <= 0.1 || (h < 3.35 && !world.free(xx, zz, 0.035));
+  };
   let len = 12;
-  for (let u = 0.5; u <= 12; u += 0.5) {
-    const groundY = walkingSurface(x + sn * u, z + cs * u),
-      beamY = y + slope * u;
-    if (beamY <= groundY + 0.12 || (beamY < groundY + 3.35 && !world.free(x + sn * u, z + cs * u, 0.03))) {
-      len = u;
+  for (let u = 0.25; u <= 12; u += 0.25)
+    if (blocked(u)) {
+      let lo = u - 0.25,
+        hi = u;
+      for (let k = 0; k < 5; k++) {
+        const mid = (lo + hi) / 2;
+        if (blocked(mid)) hi = mid;
+        else lo = mid;
+      }
+      len = lo;
       break;
     }
+  return {
+    x,
+    z,
+    y,
+    sn,
+    cs,
+    slope,
+    len,
+    width: 0.35 + 0.131 * len,
+    height: 0.32 + 0.117 * len,
+    tx: x + sn * len,
+    tz: z + cs * len,
+    ty: y + slope * len,
+  };
+}
+function dragonBreathContact(g, ray) {
+  const dx = wrapped(g.x - ray.x),
+    dz = wrapped(g.z - ray.z);
+  const along = dx * ray.sn + dz * ray.cs,
+    side = dx * ray.cs - dz * ray.sn;
+  if (ray.len < 0.08 || along < -0.18 || along > ray.len) return false;
+  const u = clamp(along / ray.len, 0, 1),
+    radius = dragonFireRadius(u);
+  const feet = walkingSurface(g.x, g.z) + (g.air || 0);
+  const center = ray.y + ray.slope * along;
+  const dy = Math.max(0, feet + 0.08 - center, center - feet - fireBodyHeight(g));
+  // Shrink the transparent fringe gradually. The player's capsule can still brush a visible edge.
+  const fringe = 1 - 0.72 * terrainFade(0.77, 1, u);
+  const rx = 0.26 + ray.width * radius * fringe,
+    ry = 0.06 + ray.height * radius * fringe;
+  return (
+    (side / rx) ** 2 + (dy / ry) ** 2 <= 1 &&
+    dragonClearLine(
+      ray.x,
+      ray.z,
+      ray.y,
+      g.x,
+      g.z,
+      clamp(center, feet + 0.08, feet + fireBodyHeight(g)),
+      0.22,
+    )
+  );
+}
+function dragonOrbContact(g, d, dt) {
+  const feet = walkingSurface(g.x, g.z) + (g.air || 0),
+    height = fireBodyHeight(g);
+  // Sweep this short section of the actual curved flight. A long frame cannot tunnel through the hero.
+  const previous = dragonOrbFlight(d, d.left + dt),
+    current = dragonOrbFlight(d);
+  const spans = Math.max(
+    1,
+    Math.ceil(Math.hypot(current.x - previous.x, current.y - previous.y, current.z - previous.z) / 0.18),
+  );
+  let lastOpen = previous;
+  for (let n = 0; n <= spans; n++) {
+    const o = dragonOrbFlight(d, d.left + dt * (1 - n / spans));
+    const floor = walkingSurface(o.x, o.z);
+    if ((o.y < floor + 3.35 && !world.free(o.x, o.z, 0.16)) || o.y < floor - 0.02)
+      return { orb: lastOpen, hero: false };
+    const dy = Math.max(0, feet + 0.15 - o.y, o.y - feet - height + 0.15);
+    if (Math.hypot(wrapped(g.x - o.x), wrapped(g.z - o.z), dy) < 0.86) return { orb: o, hero: true };
+    lastOpen = o;
   }
-  return { x, z, y, sn, cs, slope, len, tx: x + sn * len, tz: z + cs * len, ty: y + slope * len };
+  return null;
+}
+function dragonImpactVolume(d) {
+  const u = clamp(1 - d.left / d.span, 0, 1);
+  return { radius: 0.5 + 2.37 * Math.sin(Math.PI * 0.5 * u), height: 0.26 + 1.35 * Math.sin(Math.PI * u) };
 }
 function dragonBiteReach(d, max, arc) {
   const dx = wrapped(game.x - d.x),
@@ -309,24 +433,39 @@ function sampleDragonMove(d, dt) {
   } else if (d.mode === 'bite' && u > 0.29 && !d.struck) {
     d.struck = true;
     if (dragonBiteReach(d, 5.35, 0.65)) hitPlayer(d.phase === 3 ? 20 : 15, d);
-  } else if (d.mode === 'flame' && d.pulse <= 0) {
-    d.pulse = 0.46;
-    const ray = dragonFirePath(d),
-      dx = wrapped(game.x - ray.x),
-      dz = wrapped(game.z - ray.z);
-    const forward = dx * ray.sn + dz * ray.cs,
-      side = Math.abs(dx * ray.cs - dz * ray.sn);
-    const center = ray.y + ray.slope * forward,
-      feet = walkingSurface(game.x, game.z) + (game.air || 0),
-      radius = 0.33 + 0.109 * Math.max(0, forward);
+  } else if (d.mode === 'flame') {
+    if (dragonBreathContact(game, dragonFirePath(d)))
+      burnContact(game, (d.phase === 3 ? 28 : 22) * dt, 'Пламя Саргата', d);
+  } else if (d.mode === 'cast' && !d.struck) {
+    const contact = dragonOrbContact(game, d, dt);
+    if (contact) {
+      const { orb, hero } = contact;
+      d.markX = wrapped(orb.x);
+      d.markZ = wrapped(orb.z);
+      d.impactLift = Math.max(0, orb.y - walkingSurface(orb.x, orb.z) - 0.3);
+      if (hero) burnContact(game, 13, 'Огненный сгусток', d);
+      nextDragonMove(d);
+    }
+  } else if (d.mode === 'impact') {
+    const v = dragonImpactVolume(d),
+      r = distance(game, { x: d.markX, z: d.markZ });
+    const lift = d.impactLift || 0,
+      air = game.air || 0;
     if (
-      forward > -0.32 &&
-      forward < ray.len + 0.12 &&
-      side < 0.34 + 0.142 * Math.max(0, forward) &&
-      center - radius < feet + (game.leg === 'lost' ? 0.91 : 1.78) &&
-      center + radius > feet + 0.06
+      r < v.radius + 0.22 &&
+      air + 0.06 < lift + v.height &&
+      air + fireBodyHeight(game) > lift &&
+      dragonClearLine(
+        d.markX,
+        d.markZ,
+        walkingSurface(d.markX, d.markZ) + lift + 0.32,
+        game.x,
+        game.z,
+        walkingSurface(game.x, game.z) + clamp(lift + 0.49, air + 0.07, air + fireBodyHeight(game)),
+        0.22,
+      )
     )
-      hitPlayer(d.phase === 3 ? 11 : 8, d);
+      burnContact(game, 27 * dt, lift > 0.8 ? 'Огненный выброс' : 'Горящая земля');
   } else if (d.mode === 'charge') {
     dragonNavigate(d, d.aim, 13.1, dt);
     if (!d.struck && dragonBiteReach(d, 4.3, 0.55)) {
@@ -420,8 +559,7 @@ function nextDragonMove(d) {
       break;
     case 'cast':
       dragonMode(d, 'impact', 0.58);
-      fieldImpact(d.markX, walkingSurface(d.markX, d.markZ) + 0.12, d.markZ, 'dust');
-      if (distance(game, { x: d.markX, z: d.markZ }) < 2.8 && game.air < 2.4) hitPlayer(20, d);
+      fieldImpact(d.markX, walkingSurface(d.markX, d.markZ) + (d.impactLift || 0) + 0.12, d.markZ, 'dust');
       break;
     case 'impact':
       if (++d.passes < 2 && d.phase === 2) dragonMode(d, 'orbit', 1.32);
@@ -530,18 +668,6 @@ function dragonTarget(range, cone) {
   d.meleeZone = targetZone;
   return targetZone ? d : null;
 }
-// The flight membrane is a fan from the wrist to its long spars. The simple collision surface follows
-// the same wing beat as the rendered fan, including the lower inner edge and the raised leading edge.
-// Endpoints of each spar, in folded coordinates plus its travel as the wing opens.
-const dragonWingPlan = [
-  [1.29, 5.92, -2.78, 3.03, 2.54, 0.52, 1.9],
-  [1.52, 4.98, -3.25, 1.68, 2.24, 0.31, 1.65],
-  [1.61, 3.73, -3.32, 0.1, 1.92, 0.18, 1.31],
-  [1.47, 2.28, -2.96, -0.79, 1.61, 0.3, 0.89],
-  [1.2, 1.12, -2.54, -0.43, 1.54, 0.39, 0.42],
-  [0.55, 0, -1.57, 0, 1.93, 0, 0],
-  [0.71, 0, 0.6, 0, 2.61, 0, 0],
-];
 const dragonArrowVolumes = [
   ['throat', 2.1, 2.49, 0.49, 0.47, 0.89],
   ['head', 3.09, 2.99, 0.55, 0.52, 0.82],
@@ -556,46 +682,14 @@ function dragonFlightSpread(d, u) {
   return 0.99;
 }
 function dragonWingSurface(d, x, z) {
-  x = Math.abs(x);
-  if (x < 0.95 || x > 7.25 || z < -3.85 || z > 1.85 || d.lift < 2) return null;
-  const spread = dragonFlightSpread(d, clamp(1 - d.left / d.span, 0, 1));
-  const flap =
-    clamp(d.lift / 3, 0, 1) *
-    Math.sin(d.anim * 3.6) *
-    (d.mode === 'descend' || d.mode === 'orbit' ? 0.76 : 0.94);
-  const wx = 1.35 + 1.97 * spread,
-    wz = 1.24 + 0.52 * spread,
-    wy = 3.6 + 0.2 * spread + 1.46 * flap;
-  for (let i = 0; i < dragonWingPlan.length - 1; i++) {
-    const p = dragonWingPlan[i],
-      q = dragonWingPlan[i + 1];
-    const ax = p[0] + p[1] * spread - wx,
-      az = p[2] + p[3] * spread - wz;
-    const bx = q[0] + q[1] * spread - wx,
-      bz = q[2] + q[3] * spread - wz,
-      det = ax * bz - az * bx;
-    if (Math.abs(det) < 0.0001) continue;
-    const u = ((x - wx) * bz - (z - wz) * bx) / det,
-      v = (ax * (z - wz) - az * (x - wx)) / det;
-    if (u >= -0.02 && v >= -0.02 && u + v <= 1.02) {
-      const t = u + v;
-      return (
-        (1 - t) * wy +
-        u * (p[4] + p[5] * spread + p[6] * flap) +
-        v * (q[4] + q[5] * spread + q[6] * flap) +
-        0.32 * Math.sin(Math.PI * t) -
-        0.1
-      );
-    }
-  }
-  return null;
+  return sargatWingSurface(d, x, z);
 }
 function dragonArrowHit(a) {
   const d = game?.dragon;
   if (!d || dragonOutOnRange(game) || game.inside || game.delivery || d.hp <= 0) return null;
   const dx = wrapped(a.x - d.x),
     dz = wrapped(a.z - d.z);
-  if (Math.abs(dx) > 8 || Math.abs(dz) > 8) return null;
+  if (Math.abs(dx) > 10 || Math.abs(dz) > 10) return null;
   const c = Math.cos(d.yaw),
     s = Math.sin(d.yaw),
     x = dx * c - dz * s,
@@ -686,119 +780,28 @@ function collectDragonLoot() {
 let dragonMaterials;
 function makeDragonMaterials() {
   if (dragonMaterials) return dragonMaterials;
-  const size = 384,
-    rows = 12,
-    cols = 12;
-  const rough = new Uint8Array(size * size * 4),
-    colour = new Uint8Array(size * size * 4),
-    skin = new Uint8Array(size * size * 4);
-  for (let j = 0; j < size; j++)
-    for (let i = 0; i < size; i++) {
-      const u = i / size,
-        v = j / size,
-        cy = Math.floor(v * rows);
-      let relief = 0,
-        shade = 0,
-        throat = 0;
-      for (let row = cy - 1; row <= cy + 1; row++) {
-        const dx = ((u * cols + (row % 2 === 0 ? 0 : 0.5) + 0.5) % 1) - 0.5;
-        const dy = v * rows - row - 0.51;
-        const width = 0.49 * (1 - 0.71 * Math.max(0, dy + 0.04));
-        const rim =
-          1 -
-          Math.pow(Math.abs(dx) / Math.max(0.01, width), 2.6) -
-          Math.pow(Math.abs((dy + 0.1) / 0.76), 2.1);
-        if (rim < 0) continue;
-        const cell = (Math.floor(u * cols + (row % 2 === 0 ? 0 : 0.5) + 0.5) + cols) % cols,
-          r = (row + rows) % rows;
-        const rand = Math.sin(cell * 561.7 + r * 722.9) * 535.1;
-        const h = Math.min(1, rim * 5.2) * (0.45 + 0.31 * (1 - dy) + 0.21 * Math.exp(-26 * Math.abs(dx)));
-        if (h > relief) {
-          relief = h;
-          shade = rand - Math.floor(rand);
-          throat = dy;
-        }
-      }
-      const noise = 0.5 + 0.5 * Math.sin((i * 323 + j * 183) * 71.2) * Math.cos(j * 28 + i * 68);
-      const light = 0.47 * relief + 0.14 * shade + 0.1 * noise + 0.23 * Math.max(0, -throat) * relief;
-      const k = (j * size + i) * 4;
-      colour.set([56 + 121 * light, 58 + 111 * light, 57 + 101 * light, 255], k);
-      rough.set(
-        [35 + 175 * relief + 15 * noise, 35 + 175 * relief + 15 * noise, 35 + 175 * relief + 15 * noise, 255],
-        k,
-      );
-      const a = Math.PI * 2,
-        vein = Math.abs(
-          Math.sin(a * (u * 3 + v * 4) + 0.64 * Math.sin(a * (u * 2 + v * 3)) + 0.45 * Math.sin(v * a * 3)),
-        );
-      const thin = Math.abs(Math.sin(a * (v * 13 - u * 8) + 2.28 * Math.sin(a * (u * 2 + v * 3))));
-      const leather =
-        0.76 +
-        0.1 * Math.sin(a * (2 * u + v)) +
-        0.06 * Math.cos(a * (2 * v - 3 * u)) +
-        0.06 * noise -
-        0.12 * Math.exp(-39 * vein) -
-        0.07 * Math.exp(-44 * thin);
-      skin.set([Math.round(184 * leather), Math.round(112 * leather), Math.round(76 * leather), 255], k);
-    }
-  function image(data, srgb) {
-    const tex = new THREE.DataTexture(data, size, size);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.magFilter = THREE.LinearFilter;
-    tex.minFilter = THREE.LinearMipMapLinearFilter;
-    tex.generateMipmaps = true;
-    if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
-    tex.needsUpdate = true;
-    return tex;
+  function tissue(color, roughness, extra = {}) {
+    return new THREE.MeshStandardMaterial({ color, roughness, side: THREE.DoubleSide, ...extra });
   }
-  const scales = image(colour, true),
-    relief = image(rough, false),
-    membrane = image(skin, true);
-  function m(color, properties = {}) {
-    return new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 0.76, ...properties });
-  }
+  const crest = dragonSurface('hide').clone();
+  crest.color.setHex(0xc0bca8);
+  const ridge = dragonSurface('horn').clone();
+  ridge.color.setHex(0xb1a599);
+  const skin = dragonSurface('membrane');
   return (dragonMaterials = {
-    scales: m(0xb0b7a6, { map: scales, bumpMap: relief, bumpScale: 0.035, metalness: 0.15 }),
-    crest: m(0x9caaa1, { map: scales, bumpMap: relief, bumpScale: 0.027, metalness: 0.27 }),
-    vent: m(0xaf8f65, { map: scales, bumpMap: relief, bumpScale: 0.016 }),
-    ridge: m(0x6b5c4f, { bumpMap: relief, bumpScale: 0.023, metalness: 0.19 }),
-    horn: m(0xc9b185, { bumpMap: relief, bumpScale: 0.006, roughness: 0.57 }),
-    teeth: m(0xf3dab6, { roughness: 0.45 }),
-    eye: m(0xe5a140, { emissive: 0xf47e11, emissiveIntensity: 0.26, roughness: 0.22 }),
-    dark: m(0x140f0d, { roughness: 0.36 }),
-    flesh: m(0x583034, { roughness: 0.38 }),
-    tongue: m(0xa15a54, { roughness: 0.32 }),
-    skin: m(0xdd966e, {
-      map: membrane,
-      vertexColors: true,
-      roughness: 0.78,
-      emissive: 0x371207,
-      emissiveIntensity: 0.17,
-    }),
-    throat: m(0xeb7b31, { emissive: 0xf75e0a, emissiveIntensity: 0.38 }),
+    scales: dragonSurface('hide'),
+    crest,
+    vent: dragonSurface('belly'),
+    ridge,
+    horn: dragonSurface('horn'),
+    teeth: dragonSurface('bone'),
+    eye: tissue(0xba8b47, 0.17),
+    dark: tissue(0x130f0c, 0.24),
+    flesh: tissue(0x533c3d, 0.47),
+    tongue: tissue(0x785452, 0.43),
+    skin,
+    throat: tissue(0x72473b, 0.50, { emissive: 0xfb5512, emissiveIntensity: 0.12 }),
   });
-}
-function dragonHorn(g, m, base, mid, tip, r) {
-  const rows = [
-    [...base, r],
-    [...mid, r * 0.56],
-    [...tip, 0.009],
-  ];
-  cryptSweep(g, m.horn, rows, 10, 5, 0.91);
-  const end = base.map((v, i) => v + (mid[i] - v) * 0.45),
-    beyond = base.map((v, i) => v + (mid[i] - v) * 0.88);
-  cryptSweep(
-    g,
-    m.ridge,
-    [
-      [...base, r * 1.2],
-      [...end, r * 0.95],
-      [...beyond, r * 0.59],
-    ],
-    11,
-    3,
-    0.93,
-  );
 }
 function dragonScute(g, m, x, y, z, w, h, l, side = 0) {
   // A flattened leaf with a peaked keel, pointing back along the animal.
@@ -815,842 +818,14 @@ function dragonScute(g, m, x, y, z, w, h, l, side = 0) {
     [x + side * w * 0.28, y + h, z + 0.06 * l],
   );
 }
-function dragonSpine(g, m, x, y, z, size, s = 0) {
-  cryptPlate(
-    g,
-    m.ridge,
-    [
-      [x - size * 0.16, y, z + size * 0.42],
-      [x + size * 0.16, y, z + size * 0.33],
-      [x + size * 0.12, y, z - size * 0.56],
-      [x - size * 0.1, y, z - size * 0.4],
-    ],
-    [x + size * s * 0.3, y + size * 0.79, z - size * 0.57],
-  );
-  cryptSweep(
-    g,
-    m.horn,
-    [
-      [x + size * s * 0.16, y + size * 0.51, z - size * 0.24, size * 0.082],
-      [x + size * s * 0.3, y + size * 0.74, z - size * 0.49, size * 0.055],
-      [x + size * s * 0.42, y + size * 0.93, z - size * 0.72, 0.003],
-    ],
-    7,
-    2,
-  );
-}
-function dragonFace(neck, m) {
-  const g = cryptJoint(neck, 'Череп', 0, 0.7, 1.5);
-  cryptBody(
-    g,
-    m.scales,
-    [
-      [-0.6, 0.09, 0.15, 0.22],
-      [-0.45, 0.13, 0.47, 0.39],
-      [-0.18, 0.14, 0.57, 0.43],
-      [0.05, 0.14, 0.51, 0.39],
-      [0.31, 0.1, 0.45, 0.29],
-      [0.53, 0.08, 0.39, 0.2],
-      [0.72, 0.09, 0.37, 0.18],
-      [0.92, 0.1, 0.39, 0.18],
-      [1.04, 0.1, 0.32, 0.13],
-      [1.09, 0.08, 0.21, 0.06],
-    ],
-    false,
-    0.83,
-  );
-  cryptBody(
-    g,
-    m.flesh,
-    [
-      [-0.24, -0.12, 0.36, 0.068],
-      [0.19, -0.09, 0.43, 0.067],
-      [0.59, -0.066, 0.35, 0.044],
-      [0.95, -0.04, 0.32, 0.045],
-      [1.04, 0.015, 0.26, 0.055],
-    ],
-    false,
-    0.78,
-  );
-  const jaw = cryptJoint(g, 'Нижняя челюсть', 0, -0.17, -0.19);
-  cryptBody(
-    jaw,
-    m.vent,
-    [
-      [0, 0, 0.27, 0.092],
-      [0.19, -0.02, 0.44, 0.14],
-      [0.47, -0.04, 0.41, 0.14],
-      [0.76, -0.035, 0.32, 0.102],
-      [1.05, -0.017, 0.32, 0.095],
-      [1.2, 0.012, 0.263, 0.082],
-      [1.24, 0.03, 0.13, 0.047],
-    ],
-    false,
-    0.83,
-  );
-  cryptBody(
-    jaw,
-    m.tongue,
-    [
-      [0.08, 0.04, 0.25, 0.06],
-      [0.33, 0.054, 0.38, 0.078],
-      [0.71, 0.051, 0.28, 0.055],
-      [1.02, 0.065, 0.19, 0.045],
-      [1.14, 0.077, 0.095, 0.02],
-    ],
-    false,
-    0.9,
-  );
-  dragonSpine(g, m, 0, 0.49, -0.21, 0.42);
-  dragonScute(g, m.crest, 0, 0.424, 0.1, 0.35, 0.12, 0.44);
-  dragonScute(g, m.crest, 0, 0.31, 0.38, 0.21, 0.07, 0.34);
-  dragonScute(g, m.crest, 0, 0.24, 0.73, 0.19, 0.06, 0.27);
-  for (const s of [-1, 1]) {
-    const socket = cryptBall(g, m.dark, s * 0.47, 0.226, 0.163, 0.1, 0.14, 0.194);
-    socket.rotation.z = -s * 0.22;
-    const eye = cryptBall(g, m.eye, s * 0.532, 0.236, 0.17, 0.058, 0.069, 0.107);
-    eye.rotation.z = -s * 0.19;
-    cryptBall(g, m.dark, s * 0.587, 0.242, 0.183, 0.016, 0.057, 0.017);
-    cryptBall(g, m.teeth, s * 0.582, 0.264, 0.203, 0.009, 0.009, 0.014);
-    cryptSweep(
-      g,
-      m.crest,
-      [
-        [s * 0.32, 0.35, 0.4, 0.09],
-        [s * 0.459, 0.386, 0.271, 0.13],
-        [s * 0.49, 0.43, -0.052, 0.14],
-        [s * 0.58, 0.4, -0.25, 0.035],
-      ],
-      12,
-      3,
-      0.73,
-    );
-    cryptSweep(
-      g,
-      m.vent,
-      [
-        [s * 0.405, 0.095, 0.34, 0.048],
-        [s * 0.498, 0.114, 0.13, 0.07],
-        [s * 0.51, 0.137, -0.03, 0.055],
-        [s * 0.48, 0.22, -0.22, 0.008],
-      ],
-      10,
-      3,
-    );
-    cryptBall(g, m.dark, s * 0.3, 0.219, 0.91, 0.079, 0.035, 0.086);
-    cryptSweep(
-      g,
-      m.vent,
-      [
-        [s * 0.19, 0.215, 1.01, 0.028],
-        [s * 0.291, 0.249, 0.96, 0.041],
-        [s * 0.355, 0.235, 0.865, 0.032],
-        [s * 0.335, 0.2, 0.81, 0.008],
-      ],
-      8,
-      2,
-    );
-    // Temple horns sweep backwards from behind the eyes. Smaller cheek spurs fan below the main pair.
-    dragonHorn(g, m, [s * 0.35, 0.39, -0.25], [s * 0.61, 0.71, -0.72], [s * 0.65, 1.04, -1.38], 0.183);
-    dragonHorn(g, m, [s * 0.48, 0.28, -0.3], [s * 0.83, 0.45, -0.66], [s * 1.08, 0.59, -0.95], 0.129);
-    dragonHorn(g, m, [s * 0.5, 0.04, -0.24], [s * 0.77, 0.12, -0.52], [s * 0.92, 0.18, -0.83], 0.125);
-    dragonHorn(g, m, [s * 0.45, -0.12, -0.18], [s * 0.63, -0.17, -0.45], [s * 0.74, -0.23, -0.68], 0.084);
-    cryptSweep(
-      g,
-      m.crest,
-      [
-        [s * 0.37, -0.043, 0.91, 0.033],
-        [s * 0.38, -0.028, 0.71, 0.049],
-        [s * 0.42, -0.016, 0.44, 0.051],
-        [s * 0.459, 0.018, 0.22, 0.059],
-        [s * 0.48, 0.047, -0.11, 0.094],
-        [s * 0.44, 0.13, -0.26, 0.027],
-      ],
-      10,
-      3,
-      0.56,
-    );
-    cryptSweep(
-      jaw,
-      m.crest,
-      [
-        [s * 0.24, 0.07, 1.14, 0.021],
-        [s * 0.334, 0.052, 0.89, 0.044],
-        [s * 0.364, 0.037, 0.6, 0.055],
-        [s * 0.428, 0.031, 0.31, 0.064],
-        [s * 0.36, 0.036, 0.13, 0.025],
-      ],
-      9,
-      2,
-      0.61,
-    );
-    for (let i = 0; i < 3; i++) {
-      const z = 0.11 - i * 0.157,
-        w = 0.45 + i * 0.035;
-      cryptPlate(
-        g,
-        m.crest,
-        [
-          [s * w, 0.18, z + 0.05],
-          [s * (w + 0.035), 0.3, z + 0.04],
-          [s * (w + 0.055), 0.27, z - 0.16],
-          [s * (w + 0.09), 0.1, z - 0.23],
-          [s * (w + 0.038), 0.08, z - 0.06],
-        ],
-        [s * (w + 0.104), 0.19, z - 0.078],
-      );
-    }
-    cryptPlate(
-      g,
-      m.crest,
-      [
-        [s * 0.47, 0.24, 0.04],
-        [s * 0.52, 0.3, -0.32],
-        [s * 0.73, 0.33, -0.59],
-        [s * 0.63, 0.08, -0.43],
-        [s * 0.52, -0.09, -0.15],
-      ],
-      [s * 0.68, 0.16, -0.27],
-    );
-    for (let i = 0; i < 10; i++) {
-      const z = 0.02 + i * 0.101 + 0.016 * Math.sin(i * 23.9 + s),
-        a = 0.405 - 0.104 * z + 0.014 * Math.cos(i),
-        fang = i === 2 || i === 7 ? 0.19 : 0.037 + 0.048 * (0.5 + 0.5 * Math.cos(i * 2.3));
-      cryptSweep(
-        g,
-        m.teeth,
-        [
-          [s * a, -0.052, z, 0.042 + (i === 2 ? 0.01 : 0)],
-          [s * (a + 0.008), -0.052 - fang * 0.49, z + 0.017, 0.029],
-          [s * (a - 0.021), -0.052 - fang, z - 0.017, 0.003],
-        ],
-        7,
-        2,
-      );
-      const b = a - 0.041;
-      cryptSweep(
-        jaw,
-        m.teeth,
-        [
-          [s * b, 0.046, z + 0.18, 0.034],
-          [s * b, 0.091, z + 0.19, 0.025],
-          [s * (b - 0.01), 0.104 + fang * 0.26, z + 0.166, 0.002],
-        ],
-        6,
-        2,
-      );
-    }
-  }
-  return { g, jaw };
-}
-function dragonLeg(parent, m, s, back) {
-  const hip = cryptJoint(
-    parent,
-    back ? 'Тазобедренный сустав' : 'Лопатка',
-    s * (back ? 0.57 : 0.62),
-    back ? 1.93 : 2.19,
-    back ? -1.11 : 0.88,
-  );
-  const kneeZ = back ? 0.49 : -0.3,
-    kneeY = back ? -0.76 : -0.81;
-  cryptSweep(
-    hip,
-    m.scales,
-    [
-      [0, 0.23, 0, back ? 0.35 : 0.27],
-      [s * 0.14, -0.03, back ? 0.06 : -0.06, back ? 0.45 : 0.34],
-      [s * 0.24, kneeY * 0.58, kneeZ * 0.58, back ? 0.385 : 0.29],
-      [s * 0.33, kneeY, kneeZ, back ? 0.246 : 0.195],
-    ],
-    16,
-    4,
-  );
-  dragonScute(hip, m.crest, s * 0.21, 0.22, 0, 0.32, 0.13, 0.48, s);
-  const knee = cryptJoint(hip, 'Колено', s * 0.33, kneeY, kneeZ);
-  const ankleY = back ? -0.69 : -0.98,
-    ankleZ = back ? -0.67 : 0.27;
-  cryptSweep(
-    knee,
-    m.scales,
-    [
-      [0, 0.1, 0, back ? 0.244 : 0.192],
-      [s * 0.047, -0.19, ankleZ * 0.33, back ? 0.26 : 0.215],
-      [s * 0.1, ankleY * 0.69, ankleZ * 0.69, 0.153],
-      [s * 0.08, ankleY, ankleZ, 0.122],
-    ],
-    13,
-    3,
-  );
-  const ankle = cryptJoint(knee, 'Запястье', s * 0.08, ankleY, ankleZ);
-  const footY = back ? -0.36 : -0.27,
-    footZ = back ? 0.3 : 0.22;
-  cryptSweep(
-    ankle,
-    m.vent,
-    [
-      [0, 0.06, 0, 0.134],
-      [s * 0.01, footY * 0.45, footZ * 0.24, 0.108],
-      [s * 0.004, footY, footZ, 0.14],
-      [0, footY - 0.027, footZ + 0.17, 0.103],
-    ],
-    12,
-    3,
-    0.79,
-  );
-  for (const fi of [-1, 0, 1]) {
-    const wide = fi * 0.133;
-    cryptSweep(
-      ankle,
-      m.vent,
-      [
-        [wide * 0.29, footY + 0.014, footZ + 0.013, 0.088],
-        [wide * 0.97, footY - 0.021, footZ + 0.2, 0.077],
-        [wide * 1.58, footY - 0.056, footZ + 0.37 - Math.abs(fi) * 0.073, 0.049],
-      ],
-      9,
-      3,
-      0.72,
-    );
-    dragonHorn(
-      ankle,
-      m,
-      [wide * 1.53, footY - 0.04, footZ + 0.32 - Math.abs(fi) * 0.069],
-      [wide * 1.79, footY - 0.07, footZ + 0.425 - Math.abs(fi) * 0.066],
-      [wide * 1.89, footY - 0.104, footZ + 0.5 - Math.abs(fi) * 0.06],
-      0.055,
-    );
-  }
-  for (let i = 0; i < 4; i++) {
-    const f = i / 3,
-      rx = s * (0.14 + 0.14 * f),
-      yy = -0.15 - 0.4 * f,
-      zz = kneeZ * (0.18 + 0.5 * f);
-    dragonScute(hip, m.crest, rx, yy + 0.12, zz, 0.2 - i * 0.018, 0.091, 0.29, s);
-    dragonScute(
-      knee,
-      m.crest,
-      s * 0.08,
-      -0.19 - i * 0.136,
-      ankleZ * (0.24 + 0.14 * i),
-      0.135 - i * 0.013,
-      0.07,
-      0.18,
-      s,
-    );
-  }
-  cryptSweep(
-    hip,
-    m.crest,
-    [
-      [s * 0.19, 0.11, -0.1, 0.068],
-      [s * 0.32, -0.17, kneeZ * 0.21, 0.104],
-      [s * 0.34, -0.38, kneeZ * 0.58, 0.079],
-      [s * 0.33, kneeY, kneeZ, 0.018],
-    ],
-    9,
-    3,
-    0.62,
-  );
-  return {
-    hip,
-    knee,
-    ankle,
-    s,
-    back,
-    kneeZ,
-    kneeY,
-    ankleY,
-    ankleZ,
-    toeY: footY - 0.072,
-    toeZ: footZ + 0.279,
-    l1: Math.hypot(kneeY, kneeZ),
-    l2: Math.hypot(ankleY, ankleZ),
-    a1: Math.atan2(kneeZ, -kneeY),
-    a2: Math.atan2(ankleZ, -ankleY),
-    contact: new THREE.Vector3(),
-  };
-}
 function buildSargat() {
-  const m = makeDragonMaterials(),
-    g = new THREE.Group(),
-    body = cryptJoint(g, 'Грудная клетка');
+  const m = { ...makeDragonMaterials() }, g = new THREE.Group();
   g.name = dragonName;
-  cryptBody(
-    body,
-    m.scales,
-    [
-      [-2.14, 1.84, 0.09, 0.11],
-      [-1.92, 1.86, 0.41, 0.41],
-      [-1.56, 1.93, 0.69, 0.62],
-      [-1.22, 1.96, 0.78, 0.66],
-      [-0.83, 1.98, 0.72, 0.65],
-      [-0.49, 1.98, 0.66, 0.64],
-      [-0.16, 2, 0.74, 0.72],
-      [0.24, 2.04, 0.88, 0.83],
-      [0.6, 2.1, 0.94, 0.9],
-      [0.95, 2.17, 0.88, 0.86],
-      [1.25, 2.21, 0.7, 0.72],
-      [1.5, 2.27, 0.46, 0.54],
-      [1.66, 2.31, 0.2, 0.28],
-    ],
-    false,
-    0.92,
-    36,
-  );
-  for (let i = 0; i < 13; i++) {
-    const z = -1.7 + i * 0.24,
-      back = 2.61 + 0.42 * Math.exp(-((z - 0.72) ** 2) / 0.57),
-      n = 0.43 + 0.14 * Math.sin(i * 0.81);
-    dragonSpine(body, m, 0, back - 0.08, z, n);
-    for (const side of [-1, 1]) {
-      dragonScute(
-        body,
-        m.crest,
-        side * (0.37 + 0.15 * Math.exp(-((z - 0.74) ** 2) / 0.5)),
-        back - 0.17,
-        z,
-        0.21,
-        0.115,
-        0.33,
-        side,
-      );
-      const zz = 0.72 + 0.17 * Math.cos(i * 0.32);
-      const y = 1.73 + 0.2 * Math.cos(i * 0.38);
-      cryptSweep(
-        body,
-        m.vent,
-        [
-          [side * zz * 0.9, y + 0.12, z, 0.065],
-          [side * zz * 0.79, y - 0.1, z + 0.07, 0.092],
-          [side * zz * 0.47, y - 0.26, z + 0.1, 0.11],
-          [0, y - 0.3, z + 0.08, 0.105],
-        ],
-        8,
-        2,
-        0.57,
-      );
-    }
-  }
-  const sections = [
-    [-1.88, 1.87, 0.45, 0.44],
-    [-1.53, 1.93, 0.69, 0.62],
-    [-1.22, 1.96, 0.78, 0.66],
-    [-0.83, 1.98, 0.72, 0.65],
-    [-0.49, 1.98, 0.66, 0.64],
-    [-0.16, 2, 0.74, 0.72],
-    [0.24, 2.04, 0.88, 0.83],
-    [0.6, 2.1, 0.94, 0.9],
-    [0.95, 2.17, 0.88, 0.86],
-    [1.25, 2.21, 0.7, 0.72],
-    [1.5, 2.27, 0.46, 0.54],
-  ];
-  for (const side of [-1, 1])
-    for (let k = 0; k < 5; k++)
-      for (let j = 0; j < 11; j++) {
-        const z = -1.64 + j * 0.278 + (k % 2) * 0.107,
-          theta = -0.3 + k * 0.31;
-        const surface = (theta, dz, raise) => {
-          const zz = clamp(z + dz, sections[0][0], sections.at(-1)[0] - 0.0001),
-            i = sections.findIndex(
-              (r, k) => k < sections.length - 1 && zz >= r[0] && zz < sections[k + 1][0],
-            ),
-            a = sections[i],
-            b = sections[i + 1],
-            t = (zz - a[0]) / (b[0] - a[0]);
-          const mid = a[1] * (1 - t) + b[1] * t,
-            rx = a[2] * (1 - t) + b[2] * t,
-            ry = a[3] * (1 - t) + b[3] * t;
-          return [
-            side * Math.cos(theta) * (rx * 1.035 + raise),
-            mid + Math.sin(theta) * (ry * 1.035 + raise),
-            zz,
-          ];
-        };
-        const breadth = 0.195 + (k === 2 ? 0.043 : 0);
-        cryptPlate(
-          body,
-          (j + k) % 4 ? m.crest : m.vent,
-          [
-            surface(theta - breadth, -0.042, 0.015),
-            surface(theta - breadth * 0.72, 0.167, 0.018),
-            surface(theta + 0.06, 0.197, 0.015),
-            surface(theta + breadth, 0.099, 0.015),
-            surface(theta + breadth, -0.066, 0.025),
-            surface(theta - 0.05, -0.24, 0.073),
-          ],
-          surface(theta - 0.016, -0.048, 0.145),
-        );
-      }
-  const neck = cryptJoint(body, 'Шея', 0, 2.31, 0.99);
-  cryptSweep(
-    neck,
-    m.scales,
-    [
-      [0, 0, 0, 0.65],
-      [0, 0.13, 0.37, 0.6],
-      [0.017, 0.39, 0.79, 0.46],
-      [0.015, 0.59, 1.15, 0.335],
-      [0, 0.69, 1.57, 0.32],
-    ],
-    21,
-    4,
-  );
-  for (let i = 0; i < 6; i++) {
-    const p = i / 5,
-      y = 0.01 + 0.69 * p,
-      z = 0.12 + 1.32 * p,
-      r = 0.54 - 0.24 * p;
-    dragonSpine(neck, m, 0, y + r * 0.85, z, 0.48 - 0.2 * p);
-    for (const s of [-1, 1])
-      for (let j = 0; j < 3; j++) {
-        const a = 0.17 + j * 0.45,
-          arm = (a, dz, gap) => [
-            s * Math.cos(a) * (r + gap),
-            y + Math.sin(a) * (r + gap) + dz * 0.38,
-            z + dz,
-          ];
-        cryptPlate(
-          neck,
-          j === 0 ? m.vent : m.crest,
-          [
-            arm(a - 0.22, 0.11, 0.035),
-            arm(a + 0.17, 0.14, 0.035),
-            arm(a + 0.26, -0.07, 0.05),
-            arm(a + 0.03, -0.2, 0.095),
-            arm(a - 0.2, -0.1, 0.04),
-          ],
-          arm(a + 0.03, -0.055, 0.135),
-        );
-      }
-    cryptSweep(
-      neck,
-      m.vent,
-      [
-        [-r * 0.7, y - r * 0.42, z, 0.055],
-        [0, y - r * 0.79, z + 0.055, 0.105],
-        [r * 0.7, y - r * 0.42, z, 0.055],
-      ],
-      10,
-      3,
-      0.7,
-    );
-  }
-  const { g: head, jaw } = dragonFace(neck, m);
-  const legs = [];
-  for (const s of [-1, 1]) for (const back of [false, true]) legs.push(dragonLeg(body, m, s, back));
-  const tail = [];
-  let parent = body;
-  const widths = [0.495, 0.41, 0.315, 0.243, 0.18, 0.128, 0.078];
-  for (let i = 0; i < widths.length; i++) {
-    const w = widths[i],
-      length = 0.67 - i * 0.025,
-      start = cryptJoint(
-        parent,
-        'Хвост ' + (i + 1),
-        0,
-        i ? -0.02 : 1.86,
-        i ? -(0.67 - (i - 1) * 0.025) : -1.64,
-      );
-    const next = widths[i + 1] || 0.015;
-    cryptSweep(
-      start,
-      m.scales,
-      [
-        [0, 0, 0.12, w],
-        [0, 0.009, -length * 0.35, w * 0.88],
-        [0, -0.02, -length, next * 1.07],
-      ],
-      13,
-      3,
-      0.88,
-    );
-    dragonSpine(start, m, 0, w * 0.67, -length * 0.21, 0.41 - i * 0.045, i % 2 ? 0.35 : -0.35);
-    if (i === 6) {
-      for (const s of [-1, 1])
-        dragonHorn(
-          start,
-          m,
-          [s * 0.031, 0.04, -0.3],
-          [s * 0.097, 0.076, -0.49],
-          [s * 0.13, 0.09, -0.67],
-          0.045,
-        );
-    }
-    tail.push(start);
-    parent = start;
-  }
-  cryptFuse(body);
-  const wings = [buildDragonWing(body, m, -1), buildDragonWing(body, m, 1)];
-  const throat = beastPart(
-    jaw,
-    new THREE.SphereGeometry(1, 14, 10),
-    m.throat,
-    0,
-    0.079,
-    0.18,
-    0.25,
-    0.077,
-    0.13,
-  );
-  return { g, body, head, neck, jaw, tail, legs, wings, throat, m, spread: 0.12, flap: 0, last: -1 };
+  const anatomy = createSargatAnatomy(g, m);
+  const { legs, wings } = createSargatAppendages(anatomy.body, m);
+  return { g, ...anatomy, legs, wings, m, spread: 0.12, flap: 0, last: -1 };
 }
 
-// Solve each sagittal leg chain against the actual walkable mesh beneath its toe pads.
-function plantDragonFoot(rig, leg, wave, gait, weight) {
-  const { hip, knee, ankle, kneeY, kneeZ, ankleY, ankleZ, toeY, toeZ, contact } = leg;
-  const z = hip.position.z + kneeZ + ankleZ + toeZ + 0.38 * gait * wave;
-  contact.set(hip.position.x + knee.position.x + ankle.position.x, 0, z);
-  rig.g.localToWorld(contact);
-  contact.y =
-    (rig.rangeFloor || walkingSurface)(contact.x, contact.z) +
-    0.015 +
-    0.21 * gait * Math.max(0, Math.cos(Math.asin(clamp(wave, -1, 1)))) * Math.max(0, wave);
-  rig.body.worldToLocal(contact);
-  const y = contact.y - hip.position.y - toeY,
-    dz = contact.z - hip.position.z - toeZ;
-  // A few centimetres of reach adjustment keep the pad planted across sharp breaks between height samples.
-  const max = leg.l1 + leg.l2 - 0.003,
-    ext =
-      Math.hypot(y, dz) > max
-        ? clamp(Math.abs(y) / Math.sqrt(Math.max(0.01, max * max - dz * dz)), 1, 1.25)
-        : 1;
-  hip.scale.y = 1 + (ext - 1) * weight;
-  const yy = y / ext,
-    d = clamp(Math.hypot(yy, dz), Math.abs(leg.l1 - leg.l2) + 0.001, max);
-  const center = Math.atan2(dz, -yy),
-    bend = Math.acos(clamp((leg.l1 * leg.l1 + d * d - leg.l2 * leg.l2) / (2 * leg.l1 * d), -1, 1));
-  const phi = center + (leg.back ? bend : -bend),
-    kneePhi = Math.atan2(dz - Math.sin(phi) * leg.l1, -yy - Math.cos(phi) * leg.l1);
-  const hipAngle = leg.a1 - phi,
-    kneeAngle = leg.a2 - kneePhi - hipAngle;
-  hip.rotation.x += (hipAngle - hip.rotation.x) * weight;
-  knee.rotation.x += (kneeAngle - knee.rotation.x) * weight;
-  ankle.rotation.x += (-hipAngle - kneeAngle - ankle.rotation.x) * weight;
-}
-const wingSteps = 9,
-  wingCross = 6,
-  wingRays = 7;
-function wingArmSurface(m) {
-  const p = [],
-    uv = [],
-    indices = [],
-    n = 18,
-    rings = 17;
-  for (let j = 0; j < rings; j++)
-    for (let i = 0; i <= n; i++) {
-      p.push(0, 0, 0);
-      uv.push(i / n, (j / (rings - 1)) * 2.8);
-      const k = p.length / 3 - 1;
-      if (i && j) indices.push(k - n - 2, k - n - 1, k, k - n - 2, k, k - 1);
-    }
-  const mesh = new THREE.Mesh(cryptGeo(p, uv, indices), m.scales);
-  mesh.castShadow = true;
-  mesh.frustumCulled = false;
-  return mesh;
-}
-function shapeWingArm(w) {
-  const pos = w.arm.geometry.attributes.position.array,
-    refs = [w.shoulder, w.elbow, w.wrist],
-    up = w.up;
-  let k = 0;
-  for (let j = 0; j < 17; j++) {
-    const arm = j < 8 ? 0 : 1,
-      t = arm ? (j - 8) / 8 : j / 8,
-      a = refs[arm],
-      b = refs[arm + 1],
-      axis = w.axis.subVectors(b, a).normalize();
-    w.ortho.crossVectors(axis, up);
-    if (w.ortho.lengthSq() < 0.001) w.ortho.set(0, 0, 1);
-    w.ortho.normalize();
-    w.vertical.crossVectors(axis, w.ortho);
-    w.center.copy(a).lerp(b, t);
-    w.center.x += w.side * (arm ? 0.067 : 0.095) * Math.sin(Math.PI * t);
-    w.center.z += 0.089 * Math.sin(Math.PI * t) * (arm ? -1 : 1);
-    const radius = arm
-      ? 0.129 * (1 - t) + 0.082 * t + 0.039 * Math.sin(t * 2 * Math.PI)
-      : 0.264 * (1 - t) + 0.13 * t + 0.06 * Math.sin(Math.PI * t);
-    for (let i = 0; i <= 18; i++) {
-      const angle = (i / 18) * Math.PI * 2,
-        rx = radius * (1 + 0.055 * Math.cos(angle * 3)) * Math.cos(angle),
-        ry = radius * (arm ? 0.71 : 0.84) * Math.sin(angle);
-      pos[k++] = w.center.x + w.ortho.x * rx + w.vertical.x * ry;
-      pos[k++] = w.center.y + w.ortho.y * rx + w.vertical.y * ry;
-      pos[k++] = w.center.z + w.ortho.z * rx + w.vertical.z * ry;
-    }
-  }
-  w.arm.geometry.attributes.position.needsUpdate = true;
-  w.arm.geometry.computeVertexNormals();
-}
-function buildDragonWing(body, m, side) {
-  const g = cryptJoint(body, side < 0 ? 'Левое крыло' : 'Правое крыло');
-  const positions = [],
-    uv = [],
-    colors = [],
-    indices = [];
-  for (let panel = 0; panel < wingRays - 1; panel++) {
-    const base = positions.length / 3;
-    for (let j = 0; j <= wingSteps; j++)
-      for (let i = 0; i <= wingCross; i++) {
-        const t = j / wingSteps,
-          v = i / wingCross,
-          translucence = Math.sin(Math.PI * v) ** 0.52 * Math.sin(Math.PI * t) ** 0.38;
-        positions.push(0, 0, 0);
-        uv.push((panel + v) * 0.55, t * 1.7);
-        colors.push(0.43 + 0.54 * translucence, 0.29 + 0.45 * translucence, 0.26 + 0.38 * translucence);
-        if (i && j) {
-          const k = base + j * (wingCross + 1) + i;
-          indices.push(k - wingCross - 2, k - wingCross - 1, k, k - wingCross - 2, k, k - 1);
-        }
-      }
-  }
-  const geo = cryptGeo(positions, uv, indices);
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geo.attributes.position.setUsage(THREE.DynamicDrawUsage);
-  geo.attributes.normal.setUsage(THREE.DynamicDrawUsage);
-  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 2.5, 0), 10);
-  const leather = new THREE.Mesh(geo, m.skin);
-  leather.castShadow = true;
-  leather.receiveShadow = true;
-  g.add(leather);
-  const spars = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.84, 1, 1, 9), m.ridge, 32);
-  const joints = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 9, 7), m.crest, 20);
-  const nails = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 9), m.horn, 9);
-  for (const mesh of [spars, joints, nails]) {
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    mesh.castShadow = true;
-    mesh.frustumCulled = false;
-    g.add(mesh);
-  }
-  const arm = wingArmSurface(m);
-  g.add(arm);
-  const vec = () => new THREE.Vector3(),
-    points = Array.from({ length: wingRays }, () => ({ tip: vec(), mid: vec() }));
-  return {
-    side,
-    g,
-    geo,
-    arm,
-    center: vec(),
-    axis: vec(),
-    ortho: vec(),
-    vertical: vec(),
-    spars,
-    joints,
-    nails,
-    points,
-    wrist: vec(),
-    elbow: vec(),
-    shoulder: vec(),
-    up: new THREE.Vector3(0, 1, 0),
-    temp: new THREE.Object3D(),
-    a: vec(),
-    b: vec(),
-    tip: vec(),
-    scratch: vec(),
-    count: 0,
-    knuckles: 0,
-    claws: 0,
-  };
-}
-function wingBezier(out, a, b, c, t) {
-  const k = 1 - t;
-  return out
-    .copy(a)
-    .multiplyScalar(k * k)
-    .addScaledVector(b, 2 * k * t)
-    .addScaledVector(c, t * t);
-}
-function wingRod(w, mesh, i, a, b, r) {
-  const t = w.temp;
-  t.position.copy(a).lerp(b, 0.5);
-  w.scratch.subVectors(b, a);
-  const len = w.scratch.length();
-  t.quaternion.setFromUnitVectors(w.up, w.scratch.multiplyScalar(1 / Math.max(0.00001, len)));
-  t.scale.set(r, len, r);
-  t.updateMatrix();
-  mesh.setMatrixAt(i, t.matrix);
-}
-function wingJoint(w, a, r) {
-  const t = w.temp;
-  t.position.copy(a);
-  t.quaternion.identity();
-  t.scale.setScalar(r);
-  t.updateMatrix();
-  w.joints.setMatrixAt(w.knuckles++, t.matrix);
-}
-function shapeWing(w, spread, flap) {
-  const s = w.side,
-    h = w.shoulder,
-    e = w.elbow,
-    p = w.wrist,
-    rays = w.points,
-    g = w.geo,
-    pos = g.attributes.position.array;
-  h.set(s * 0.71, 2.61, 0.6);
-  e.set(s * (1.05 + 0.99 * spread), 2.19 + 0.56 * spread + flap * 0.64, -0.32 - 0.19 * spread);
-  p.set(s * (1.35 + 1.97 * spread), 3.6 + 0.2 * spread + flap * 1.46, 1.24 + 0.52 * spread);
-  for (let i = 0; i < dragonWingPlan.length; i++) {
-    const [x, dx, z, dz, y, dy, lift] = dragonWingPlan[i];
-    rays[i].tip.set(s * (x + dx * spread), y + dy * spread + flap * lift, z + dz * spread);
-  }
-  w.count = w.claws = w.knuckles = 0;
-  shapeWingArm(w);
-  wingJoint(w, h, 0.186);
-  wingJoint(w, e, 0.145);
-  wingJoint(w, p, 0.113);
-  w.a.copy(p).addScaledVector(w.up, 0.13);
-  w.b.copy(p);
-  w.b.x += s * 0.18;
-  w.b.y += 0.27;
-  w.b.z += 0.27;
-  wingRod(w, w.nails, w.claws++, w.a, w.b, 0.074);
-  for (let i = 0; i < wingRays; i++) {
-    const q = rays[i];
-    q.mid.copy(p).lerp(q.tip, 0.48);
-    q.mid.y += (i < 5 ? 0.46 - 0.052 * i : 0.1) * (1 - 0.21 * spread);
-    q.mid.x += s * (i < 5 ? 0.16 : 0.03);
-    q.mid.z += i < 5 ? 0.27 : -0.1;
-    if (i === 6) q.mid.copy(e).multiplyScalar(2).addScaledVector(p, -0.5).addScaledVector(h, -0.5);
-    if (i > 4) continue;
-    const thick = (0.069 - 0.006 * i) * (i ? 0.96 : 1.54);
-    wingBezier(w.a, p, q.mid, q.tip, 0.49);
-    wingRod(w, w.spars, w.count++, p, w.a, thick);
-    wingJoint(w, w.a, thick * 0.93);
-    wingRod(w, w.spars, w.count++, w.a, q.tip, thick * 0.65);
-    w.b.copy(q.tip).sub(w.a).normalize().multiplyScalar(0.17).add(q.tip);
-    w.b.y -= 0.048;
-    wingRod(w, w.nails, w.claws++, q.tip, w.b, 0.03 + (i === 0 ? 0.018 : 0));
-  }
-  let k = 0;
-  for (let panel = 0; panel < wingRays - 1; panel++) {
-    const left = rays[panel],
-      right = rays[panel + 1];
-    for (let j = 0; j <= wingSteps; j++)
-      for (let i = 0; i <= wingCross; i++) {
-        const t = j / wingSteps,
-          v = i / wingCross,
-          bow = Math.sin(v * Math.PI),
-          q = t * (1 - (panel < 5 ? 0.145 : 0.055) * bow * t * t);
-        wingBezier(w.a, p, left.mid, left.tip, q);
-        wingBezier(w.b, p, right.mid, right.tip, q);
-        w.a.lerp(w.b, v);
-        w.a.y += bow * (0.12 + 0.078 * spread) * Math.sin(q * Math.PI * 1.12) - 0.115 * bow * q * q;
-        pos[k++] = w.a.x;
-        pos[k++] = w.a.y;
-        pos[k++] = w.a.z;
-      }
-  }
-  for (const [mesh, count] of [
-    [w.spars, w.count],
-    [w.joints, w.knuckles],
-    [w.nails, w.claws],
-  ]) {
-    mesh.count = count;
-    mesh.instanceMatrix.needsUpdate = true;
-  }
-  g.attributes.position.needsUpdate = true;
-  g.computeVertexNormals();
-}
 function poseSargat(rig, d, t) {
   let u = d.span ? clamp(1 - d.left / d.span, 0, 1) : 0;
   const fall = d.hp <= 0 ? clamp(d.fall || 0, 0, 1) : 0,
@@ -1679,7 +854,7 @@ function poseSargat(rig, d, t) {
   const flap =
     air * (mode === 'descend' || mode === 'orbit' ? beat * 0.76 : beat * 0.94) +
     (mode === 'roar' ? 0.3 * Math.sin(u * Math.PI) : 0);
-  for (const w of rig.wings) shapeWing(w, rig.spread, flap * alive - fall * 0.68);
+  for (const w of rig.wings) shapeWing(w, rig.spread, flap * alive - fall * 0.68, d.anim);
   const gait = (mode === 'hunt' ? 0.7 : mode === 'charge' ? 1.05 : 0) * alive,
     footBeat = d.anim * (mode === 'charge' ? 9.1 : 4.4);
   const sway = Math.sin(d.anim * 1.73),
@@ -1690,29 +865,38 @@ function poseSargat(rig, d, t) {
   const snap = mode === 'bite' ? Math.sin(u * Math.PI) : 0,
     rear = mode === 'roar' ? Math.sin(Math.PI * u) : 0,
     rest = mode === 'recover' ? Math.sin(u * Math.PI) : 0;
-  rig.body.position.y =
-    -0.1 + 0.026 * sway * alive + 0.043 * Math.abs(Math.sin(footBeat)) * gait - 0.49 * fall;
-  rig.body.rotation.set(
-    (-0.032 * sway - 0.043 * gait * Math.cos(footBeat)) * 0.5 * alive - 0.05 * air,
-    0.0,
-    -0.98 * terrainFade(0, 1, fall),
-  );
-  rig.neck.rotation.x =
-    (-0.12 * inhale + 0.21 * fire + 0.24 * bow + 0.25 * rear - 0.16 * rest - 0.08 * snap + 0.047 * sway) *
-      alive +
-    0.42 * fall;
-  rig.neck.rotation.y = (0.12 * Math.sin(d.anim * 0.93) - 0.16 * snap) * alive - 0.16 * fall;
-  rig.head.rotation.x =
-    (0.065 * Math.sin(d.anim * 1.05) + 0.27 * snap - 0.15 * rear + 0.12 * bow + 0.1 * fire) * alive +
-    0.11 * fall;
-  rig.head.rotation.y =
-    ((mode === 'flame' ? angles(dragonBreathAngle(d) - d.yaw) * 0.91 : 0) +
-      0.09 * Math.sin(d.anim * 0.8 - 0.6)) *
-    alive;
+  if (fire && !fall) {
+    const p = dragonFlamePose(d);
+    rig.body.position.y = p.bodyY;
+    rig.body.rotation.set(p.bodyX, 0, 0);
+    rig.neck.rotation.set(p.neckX, p.neckY, 0);
+    rig.head.rotation.set(p.headX, p.headY, 0);
+  } else {
+    rig.body.position.y =
+      -0.1 + 0.026 * sway * alive + 0.043 * Math.abs(Math.sin(footBeat)) * gait - 0.49 * fall;
+    rig.body.rotation.set(
+      (-0.032 * sway - 0.043 * gait * Math.cos(footBeat)) * 0.5 * alive - 0.05 * air,
+      0.0,
+      -0.98 * terrainFade(0, 1, fall),
+    );
+    rig.neck.rotation.x =
+      (-0.12 * inhale + 0.24 * bow + 0.25 * rear - 0.16 * rest - 0.08 * snap + 0.047 * sway) *
+        alive +
+      0.42 * fall;
+    rig.neck.rotation.y = (0.12 * Math.sin(d.anim * 0.93) - 0.16 * snap) * alive - 0.16 * fall;
+    rig.head.rotation.x =
+      (0.065 * Math.sin(d.anim * 1.05) + 0.27 * snap - 0.15 * rear + 0.12 * bow) * alive +
+      0.11 * fall;
+    rig.head.rotation.y =
+      (0.09 * Math.sin(d.anim * 0.8 - 0.6)) *
+      alive;
+  }
+  // The mandible seats against the maxilla at rest; on a roar the hinge opens before the throat.
+  const vocal = Math.max(inhale, fire, cast, snap, rest, rear);
   rig.jaw.rotation.x =
-    (0.07 +
-      0.035 * sway -
-      0.07 * rear +
+    (-0.15 + 0.22 * vocal +
+      0.014 * sway +
+      0.52 * rear +
       0.41 * inhale +
       0.48 * fire +
       0.4 * cast +
@@ -1723,68 +907,133 @@ function poseSargat(rig, d, t) {
   rig.throat.scale.set(0.22, 0.06 + (inhale + fire) * 0.09, 0.16 + (inhale + fire) * 0.05);
   rig.m.throat.emissiveIntensity = 0.12 + 2.6 * inhale + 3.0 * fire + 2.2 * cast + 1.1 * rest;
   rig.m.vent.emissive.setHex(0x853012);
-  rig.m.vent.emissiveIntensity = closed ? 0 : 0.08 + 0.26 * rest + 0.24 * inhale + 0.3 * fire;
+  rig.m.vent.emissiveIntensity = alive * (0.18 * inhale + 0.22 * fire);
   rig.m.skin.emissiveIntensity = air && !closed ? 0.38 : 0.13;
   for (let i = 0; i < rig.tail.length; i++) {
     const a = rig.tail[i];
     a.rotation.y = (0.13 * Math.sin(d.anim * 1.42 - i * 0.48) + 0.04 * i) * alive + 0.11 * fall;
     a.rotation.x = (-0.034 + 0.043 * Math.sin(d.anim * 1.6 - i * 0.4)) * alive - 0.018 * fall;
   }
-  for (const leg of rig.legs) {
-    const wave = Math.sin(footBeat + (leg.s > 0 ? Math.PI : 0) + (leg.back ? Math.PI : 0));
-    leg.hip.scale.set(1, 1, 1);
-    leg.hip.rotation.x = gait * 0.41 * wave + air * (leg.back ? -0.97 : 0.92) - fall * 0.33;
-    leg.hip.rotation.z = leg.s * (-0.055 * air + fall * 0.36);
-    leg.knee.rotation.x = -0.35 * gait * Math.max(0, -wave) + air * (leg.back ? 1.43 : -1.69) + 0.48 * fall;
-    leg.ankle.rotation.x = 0.1 * gait * wave + air * (leg.back ? -0.68 : 0.76) + 0.13 * fall;
-    if (air < 0.95 && fall < 0.045) plantDragonFoot(rig, leg, wave, gait, 1 - air);
-  }
+  animateSargatLegs(rig, d, gait, footBeat, air, fall);
 }
 
-// Three crossed strips form a travelling flame. Noise runs along the jet, leaving the bright throat visible at the source.
+// Integrate a short camera ray through the moving jet. The same taper is used by
+// dragonBreathContact. Only the entry face draws, including when the eye is inside.
 function dragonFireMesh() {
-  const p = [],
-    uv = [],
-    ix = [];
-  for (let k = 0; k < 3; k++)
-    for (let j = 0; j <= 18; j++)
-      for (let side = 0; side < 2; side++) {
-        const z = j / 18,
-          a = (k * Math.PI) / 3,
-          r = (0.083 + 0.97 * z ** 0.72) * (side ? 1 : -1);
-        p.push(Math.cos(a) * r, Math.sin(a) * r + 0.12 * z, z);
-        uv.push(z, side);
-        if (j && side) {
-          const n = p.length / 3 - 1;
-          ix.push(n - 3, n - 2, n, n - 3, n, n - 1);
-        }
-      }
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uPower: { value: 1 } },
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    vertexShader:
-      'varying vec2 v; uniform float uTime; void main(){v=uv; vec3 p=position; float wave=sin(uv.x*21.-7.*uTime)*.058+sin(uv.x*43.-11.*uTime)*.030; p.y+=uv.x*(wave+.095*sin(uv.x*8.-2.*uTime)); p.x+=uv.x*.08*cos(uv.x*9.-2.6*uTime);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 }, uPower: { value: 1 },
+      eyeLocal: { value: new THREE.Vector3() }, extent: { value: new THREE.Vector3() },
+      samples: { value: 20 },
+    },
+    transparent: true, side: THREE.DoubleSide, depthWrite: false,
+    vertexShader: `
+      varying vec3 local;
+      void main() {
+        local = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
     fragmentShader: `
-      varying vec2 v; uniform float uTime; uniform float uPower;
-      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-      float n(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-      void main(){float z=v.x,y=(v.y-.5)*2.; vec2 st=vec2(z*12.-uTime*11.,y*4.);
-      float a=n(st)*.57+n(st*2.17)*.29+n(st*4.14)*.14;
-      float edge=1.-abs(y)+(a-.52)*(.38+1.46*z);
-      float core=clamp(edge*1.40-z*.87+(a-.5)*1.21,0.,1.);
-      vec3 col=mix(vec3(.67,.045,.009),vec3(1.,.51,.037),smoothstep(.06,.66,core));
-      col=mix(col,vec3(1.,.96,.66),smoothstep(.65,.96,core));
-      float alpha=smoothstep(.04,.54,edge)*smoothstep(.0,.055,z+0.035)*(1.-smoothstep(.69,1.,z+.14*(.56-a)))*uPower;
-      if(alpha<.045)discard; gl_FragColor=vec4(col,alpha*.94);
-      #include <colorspace_fragment>
+      varying vec3 local;
+      uniform vec3 eyeLocal, extent;
+      uniform float uTime, uPower, samples;
+      float hash3(vec3 p) {
+        p = fract(p * vec3(.1093, .1137, .1031));
+        p += dot(p, p.zxy + 31.27);
+        return fract((p.x + p.y) * p.z);
+      }
+      float cellNoise(vec3 p) {
+        vec3 i = floor(p), f = fract(p);
+        f = f*f*(3.-2.*f);
+        vec4 a = vec4(hash3(i), hash3(i+vec3(1,0,0)), hash3(i+vec3(0,1,0)), hash3(i+vec3(1,1,0)));
+        vec4 b = vec4(hash3(i+vec3(0,0,1)), hash3(i+vec3(1,0,1)), hash3(i+vec3(0,1,1)), hash3(i+1.));
+        vec4 c = mix(a,b,f.z);
+        return mix(mix(c.x,c.y,f.x),mix(c.z,c.w,f.x),f.y);
+      }
+      void main() {
+        const vec3 lo = vec3(-1.23,-1.23,0.), hi = vec3(1.23,1.23,1.);
+        bool inside = all(greaterThanEqual(eyeLocal,lo)) && all(lessThanEqual(eyeLocal,hi));
+        if (gl_FrontFacing == inside) discard;
+        vec3 ray = normalize(local-eyeLocal);
+        vec3 inv = 1. / (ray + vec3(.000001));
+        vec3 planesA = (lo-eyeLocal)*inv, planesB = (hi-eyeLocal)*inv;
+        vec3 entry = min(planesA,planesB), exitP = max(planesA,planesB);
+        float a = max(0.,max(entry.x,max(entry.y,entry.z)));
+        float b = min(exitP.x,min(exitP.y,exitP.z));
+        if (b <= a) discard;
+        vec3 stride = ray*((b-a)/samples);
+        float segment = length(stride*extent);
+        vec3 point = eyeLocal + a*ray + .5*stride, light = vec3(0.);
+        float transmit = 1.;
+        for (int i=0; i<20; i++) {
+          if (float(i) >= samples) break;
+          float z = clamp(point.z, 0., 1.);
+          float radius = .083 + .97*pow(z,.72);
+          vec2 p = point.xy / radius;
+          float advect = z*12.6 - uTime*8.15;
+          p -= vec2(sin(advect*.95+.9*sin(advect*.42)), cos(advect*.78))
+                 * (.05 + .16*z);
+          float radial = length(p);
+          if (radial < 1.17) {
+            vec3 flow = vec3(p*(1.65+z), advect);
+            float roll = cellNoise(flow + vec3(.65*sin(advect),.43*cos(advect*.72),0.));
+            float eddy = cellNoise(flow*2.71 + vec3(roll*1.8, roll*.9, -roll*1.3));
+            float grain = .64*roll + .36*eddy;
+            // Rolls gather in hot knots and pull thinning, darker tongues off the edges.
+            float curl = sin(advect*1.63 - radial*4.8 + 5.4*roll);
+            float rim = .78 + .31*curl*(.22+.78*z) + 1.24*(grain-.48);
+            float edge = rim - radial;
+            float fill = smoothstep(-.14,.25,edge) * (1.-smoothstep(.83,1.,z));
+            float core = 1. - smoothstep(.06,.72,radial+.19*z+.15*(.5-grain));
+            float heat = clamp(.12 + core*(.90-.48*z) + .85*(grain-.26) + .18*curl,0.,1.);
+            vec3 colour = mix(vec3(.076,.041,.026),vec3(.93,.13,.012),smoothstep(.12,.55,heat));
+            colour = mix(colour,vec3(1.55,.66,.09),smoothstep(.44,.81,heat));
+            colour = mix(colour,vec3(1.95,1.42,.67),smoothstep(.71,1.,heat));
+            float absorb = 1. - exp(-fill*segment*(1.26+heat*3.5)*uPower);
+            light += transmit*absorb*colour;
+            transmit *= 1.-absorb;
+            if (transmit<.016) break;
+          }
+          point += stride;
+        }
+        float alpha = 1.-transmit;
+        if(alpha<.012)discard;
+        gl_FragColor = vec4(light/alpha,alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }`,
   });
-  const jet = new THREE.Mesh(cryptGeo(p, uv, ix), mat);
+  material.forceSinglePass = true;
+  const volume = new THREE.BoxGeometry(2.46,2.46,1);
+  volume.translate(0,0,.5);
+  const jet = new THREE.Mesh(volume,material);
   jet.frustumCulled = false;
   jet.renderOrder = 4;
+  jet.onBeforeRender = (renderer, scene, camera) => {
+    camera.getWorldPosition(material.uniforms.eyeLocal.value);
+    jet.worldToLocal(material.uniforms.eyeLocal.value);
+    material.uniforms.extent.value.copy(jet.scale);
+    material.uniforms.samples.value = prefs.quality === 'light' ? 10 : prefs.quality === 'high' ? 20 : 16;
+  };
   return jet;
+}
+function dragonCoalGlow() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext('2d'), light = ctx.createRadialGradient(32,32,0,32,32,32);
+  light.addColorStop(0,'rgba(255,233,173,.9)');
+  light.addColorStop(.28,'rgba(255,135,50,.62)');
+  light.addColorStop(.58,'rgba(235,78,18,.15)');
+  light.addColorStop(1,'rgba(150,34,7,0)');
+  ctx.fillStyle = light;
+  ctx.fillRect(0,0,64,64);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+  }));
+  halo.scale.setScalar(1.42);
+  return halo;
 }
 function buildDragonScene(realm) {
   const rig = buildSargat(),
@@ -1800,22 +1049,23 @@ function buildDragonScene(realm) {
   cinders.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   cinders.frustumCulled = false;
   fx.add(cinders);
-  const orb = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.37, 2),
-    new THREE.MeshBasicMaterial({ color: 0xffd772 }),
-  );
+  const coal = new THREE.IcosahedronGeometry(.36, 3);
+  const verts = coal.attributes.position, pigment = [];
+  for (let i = 0; i < verts.count; i++) {
+    const x = verts.getX(i), y = verts.getY(i), z = verts.getZ(i);
+    const fracture = Math.abs(Math.sin(15*x + 11*z + 2.4*Math.sin(12*y - 7*x)));
+    const heat = 1 - THREE.MathUtils.smoothstep(fracture, .10, .65);
+    const r = .97 + .05*Math.sin(18*z-7*x)*Math.cos(9*y+x);
+    verts.setXYZ(i,x*r,y*r,z*r);
+    pigment.push(.28+1.25*heat,.057+.66*heat,.013+.11*heat);
+  }
+  coal.setAttribute('color', new THREE.Float32BufferAttribute(pigment,3));
+  const orb = new THREE.Mesh(coal, new THREE.MeshBasicMaterial({vertexColors:true}));
+  const corona = dragonCoalGlow();
   fx.add(orb);
-  const corona = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.68, 1),
-    new THREE.MeshBasicMaterial({
-      color: 0xff7729,
-      transparent: true,
-      opacity: 0.35,
-      wireframe: true,
-      depthWrite: false,
-    }),
-  );
   orb.add(corona);
+  const firelight = new THREE.PointLight(0xffa25b, 0, 8, 2);
+  fx.add(firelight);
   const p = [],
     uv = [],
     ix = [];
@@ -1859,6 +1109,7 @@ function buildDragonScene(realm) {
     rig,
     fx,
     jet,
+    firelight,
     orb,
     corona,
     sigil,
@@ -1909,22 +1160,24 @@ function paintDragonMark(scene, d, t) {
   scene.sigil.material.opacity = impact ? 1 - progress : 0.78 + 0.18 * Math.sin(t * 12);
 }
 function renderDragonEffects(scene, d, t, s) {
-  const { rig, jet, orb, corona, sigil, loot, from, to, dir } = scene;
+  const { jet, orb, corona, sigil, loot, from, to, dir } = scene;
+  scene.firelight.intensity = 0;
   jet.visible = d.mode === 'flame';
   orb.visible = d.mode === 'cast';
-  sigil.visible = ['brand', 'cast', 'impact'].includes(d.mode);
+  sigil.visible = ['brand', 'cast', 'impact'].includes(d.mode) && !(d.mode === 'impact' && d.impactLift > .8);
   scene.cinders.visible = jet.visible || d.mode === 'impact';
   loot.visible = d.hp <= 0 && !d.looted && d.fall > 0.75;
   if (jet.visible) {
-    rig.head.updateWorldMatrix(true, false);
-    from.set(0, -0.18, 0.91).applyMatrix4(rig.head.matrixWorld);
     const ray = dragonFirePath(d);
+    from.set(nearest(ray.x, s.x), ray.y, nearest(ray.z, s.z));
     to.set(nearest(ray.tx, s.x), ray.ty, nearest(ray.tz, s.z));
     jet.position.copy(from);
     dir.subVectors(to, from);
     const n = dir.length();
     jet.quaternion.setFromUnitVectors(scene.forward, dir.multiplyScalar(1 / Math.max(0.001, n)));
-    jet.scale.set(0.35 + 0.131 * ray.len, 0.32 + 0.117 * ray.len, n);
+    jet.scale.set(ray.width, ray.height, n);
+    scene.firelight.position.copy(from).lerp(to, .11);
+    scene.firelight.intensity = (15 + 2 * Math.sin(t*24)) * Math.min(1, (d.span-d.left)*6);
     for (let i = 0; i < scene.cinders.count; i++) {
       const u = (t * (0.56 + (i % 4) * 0.064) + i * 0.728) % 1,
         a = i * 2.39996 + t * 0.54,
@@ -1943,17 +1196,34 @@ function renderDragonEffects(scene, d, t, s) {
     jet.material.uniforms.uTime.value = t;
     jet.material.uniforms.uPower.value = Math.min(1, (d.span - d.left) * 6, d.left * 5 + 0.12);
   }
+  if (scene.groundFlames) scene.groundFlames.visible = d.mode === 'impact';
   if (d.mode === 'impact') {
     const u = 1 - d.left / d.span,
-      cy = walkingSurface(d.markX, d.markZ);
+      cy = walkingSurface(d.markX, d.markZ) + (d.impactLift || 0);
+    if (!scene.groundFlames) {
+      const bed = new THREE.Group(), tongue = buildOpenFlame();
+      bed.add(tongue);
+      for (let j=1; j<16; j++) bed.add(tongue.clone());
+      scene.fx.add(bed);
+      scene.groundFlames = bed;
+    }
+    const volume = dragonImpactVolume(d);
+    scene.groundFlames.children.forEach((flame, j) => {
+      const a = j*2.39996, r = j ? volume.radius*.80*Math.sqrt(j/15) : 0;
+      const x = d.markX + Math.sin(a)*r, z = d.markZ + Math.cos(a)*r;
+      flame.position.set(nearest(x,s.x),walkingSurface(x,z)+(d.impactLift || 0)+.03,nearest(z,s.z));
+      flame.rotation.y = a;
+      flame.scale.set(volume.radius*.35, volume.height*(j ? .8 : 1), volume.radius*.35);
+      flame.material.uniforms.time.value = t;
+    });
     for (let i = 0; i < scene.cinders.count; i++) {
       const a = i * 2.39996,
         dist = (0.51 + (i % 7) * 0.33) * u,
         rad = 0.09 + 0.1 * (1 - u);
       scene.ember.position.set(
-        d.markX + Math.sin(a) * dist,
+        nearest(d.markX + Math.sin(a) * dist, s.x),
         cy + 0.16 + (0.5 + (i % 5) * 0.29) * Math.sin(Math.PI * u),
-        d.markZ + Math.cos(a) * dist,
+        nearest(d.markZ + Math.cos(a) * dist, s.z),
       );
       scene.ember.scale.set(rad, rad * 1.7, rad);
       scene.ember.updateMatrix();
@@ -1965,9 +1235,15 @@ function renderDragonEffects(scene, d, t, s) {
     const a = dragonOrbFlight(d);
     orb.position.set(nearest(a.x, s.x), a.y, nearest(a.z, s.z));
     orb.scale.setScalar(0.91 + 0.13 * Math.sin(t * 14));
-    corona.rotation.set(2 * t, t, t * 0.7);
+    orb.rotation.set(.7*t,1.95*t,.48*t);
+    corona.material.opacity = .81 + .12*Math.sin(t*22);
+    scene.firelight.position.copy(orb.position);
+    scene.firelight.intensity = 9;
   }
-  if (sigil.visible) paintDragonMark(scene, d, t);
+  if (sigil.visible) {
+    paintDragonMark(scene, d, t);
+    sigil.position.set(nearest(d.markX, s.x) - d.markX, 0, nearest(d.markZ, s.z) - d.markZ);
+  }
   if (loot.visible) {
     const x = d.x + 0.87 * Math.cos(d.yaw),
       z = d.z - 0.87 * Math.sin(d.yaw);
@@ -1986,21 +1262,10 @@ function drawDragon(realm, s, t) {
   scene.rig.rangeFloor = null;
   const g = scene.rig.g,
     floor = walkingSurface(d.x, d.z),
-    c = Math.cos(d.yaw),
-    sn = Math.sin(d.yaw);
+    tilt = dragonGroundTilt(d);
   g.position.set(nearest(d.x, s.x), floor + d.lift, nearest(d.z, s.z));
-  const slope = clamp(
-    (walkingSurface(d.x + sn * 0.9, d.z + c * 0.9) - walkingSurface(d.x - sn * 0.9, d.z - c * 0.9)) / 1.8,
-    -0.46,
-    0.46,
-  );
-  const cross = clamp(
-    (walkingSurface(d.x + c * 0.7, d.z - sn * 0.7) - walkingSurface(d.x - c * 0.7, d.z + sn * 0.7)) / 1.4,
-    -0.38,
-    0.38,
-  );
   const grounded = 1 - clamp(d.lift, 0, 1);
-  g.rotation.set(-Math.atan(slope) * grounded, d.yaw, Math.atan(cross) * grounded, 'YXZ');
+  g.rotation.set(tilt.pitch * grounded, d.yaw, tilt.roll * grounded, 'YXZ');
   if (
     t < scene.lastWing ||
     range < 30 ||
@@ -2011,7 +1276,7 @@ function drawDragon(realm, s, t) {
     scene.lastWing = t;
   }
   scene.shade.position.set(g.position.x, floor + 0.043, g.position.z);
-  scene.shade.rotation.set(-Math.atan(slope), d.yaw, Math.atan(cross), 'YXZ');
+  scene.shade.rotation.set(tilt.pitch, d.yaw, tilt.roll, 'YXZ');
   scene.shade.scale.set(2.27 + d.lift * 0.073, 1, 4.64 + d.lift * 0.072);
   scene.shade.visible = d.lift < 6 && range < 41;
   renderDragonEffects(scene, d, t, s);

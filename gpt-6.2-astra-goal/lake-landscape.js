@@ -1569,5 +1569,6 @@ function renderMarch(realm, s, t, attackAnim, bob) {
   impactCamera(c, s);
   if (typeof drawFrontierPeople === 'function') drawFrontierPeople(realm,s,t);
   if (typeof drawHorseRange === 'function') drawHorseRange(realm,s,t);
+  drawFieldFires(realm, s, t);
   renderMarchCamera(realm, c, t);
 }

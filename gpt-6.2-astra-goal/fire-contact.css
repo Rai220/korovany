@@ -1,0 +1,33 @@
+#fire-glare {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 43%,
+    transparent 44%,
+    rgba(198, 65, 9, 0.29) 74%,
+    #9e2b0c 101%
+  );
+}
+#burn-call {
+  position: absolute;
+  left: 50%;
+  top: 65%;
+  transform: translateX(-50%);
+  max-width: min(86%, 32rem);
+  color: #ffdb9b;
+  background: rgba(48, 21, 13, 0.88);
+  border-left: 2px solid #ef9a43;
+  padding: 0.34rem 0.65rem;
+  text-align: center;
+  font:
+    600 clamp(11px, 1.5vw, 14px) / 1.35 system-ui,
+    sans-serif;
+  pointer-events: none;
+}
+#burn-call::after {
+  content: '  ' attr(data-loss);
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}

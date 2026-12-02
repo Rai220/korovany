@@ -366,6 +366,7 @@ class InteriorRealm extends Borderlands {
         0.069,
         0.026,
       );
+      registerOpenFire(sc, candle.position.x, 1.345 + i * .026, candle.position.z, .03, .074, 3, 'Пламя свечи');
     }
     if (mill) {
       const axle = new THREE.Group();
@@ -475,6 +476,7 @@ class InteriorRealm extends Borderlands {
         0.14,
       );
       m.rotation.z = 0.11 * Math.cos(j);
+      registerOpenFire(sc, m.position.x, .37, m.position.z, .12, .46 + (j % 3) * .12, 15, 'Огонь в очаге');
     }
     box(3.45, 1.65, 1.8, 0.07, 0.08, 1.62, 0x524f47);
     for (let i = 0; i < 6; i++)

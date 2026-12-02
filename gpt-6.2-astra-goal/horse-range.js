@@ -796,6 +796,7 @@ function drawRangeDragon(realm, art, map, f, t) {
   g.rotation.set(bow * 0.32 + (dive ? 0.13 * Math.sin(Math.PI * u) : 0), f.yaw, 0, 'YXZ');
   const d = art.pose;
   d.anim = f.clock;
+  d.rangeStage = f.stage;
   d.lift = lift;
   d.mode = f.stage === 'depart' ? 'takeoff' : pin || tear ? 'recover' : 'orbit';
   d.left = f.duration - f.elapsed;

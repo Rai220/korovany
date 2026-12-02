@@ -340,6 +340,9 @@ if (require.main === module) {
         });
     try {
       await module.exports(browser);
+      const url = process.env.GAME_URL || pathToFileURL(resolve(__dirname, '../index.html')).href;
+      await require('./fire-contact.cjs')(browser, url);
+      await require('./sargat-trial.cjs')(browser, url);
     } finally {
       await browser.close();
     }

@@ -126,6 +126,9 @@ function hasTalent(id, g = game) {
 function maxHealth(g = game) {
   return 100 + (heroLevel(g) - 1) * 6 + (hasTalent('medic', g) ? 10 : 0);
 }
+function shownHealth(g = game) {
+  return g.health > 0 ? Math.max(1, Math.floor(g.health + 1e-8)) : 0;
+}
 function talentPoints(g = game) {
   return heroLevel(g) - 1 - (g.training?.learned.length || 0);
 }
@@ -308,7 +311,7 @@ function trainingDialog() {
       '</small><h3>' +
       rankTitles[level - 1] +
       '</h3><span>' +
-      Math.ceil(game.health) +
+      shownHealth(game) +
       ' / ' +
       maxHealth() +
       ' здоровья　·　+' +

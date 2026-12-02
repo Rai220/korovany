@@ -732,6 +732,7 @@ function buildVault(realm, id) {
         put(shaft, brass, bx, 1.69, bz, 0.087, 0.055, 0.087);
         put(shaft, salt, bx, 1.82, bz, 0.046, 0.21, 0.046);
         put(lampGeo, glow, bx, 1.96, bz, 0.036, 0.105, 0.036);
+        registerOpenFire(scene, bx, 1.855, bz, .038, .21, 3, 'Пламя свечи');
       }
     }
     const haze = new THREE.Sprite(

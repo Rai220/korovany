@@ -1,5 +1,13 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
+const sargatTrial = new URLSearchParams(location.search).get('encounter') === 'sargat';
+if (sargatTrial) {
+  document.body.classList.add('sargat-trial');
+  document.querySelector('.title-copy h2').textContent = 'Саргат';
+  const campaignLink = document.querySelector('.brand');
+  campaignLink.href = './index.html';
+  campaignLink.setAttribute('aria-label', 'Вернуться в основную кампанию');
+}
 const paths = {
   brand:
     '<path d="M24 3 42 12v21L24 45 6 33V12z"/><path d="M10 31 20 15l4 6 5-10 10 20M14 32l8-4 7 2 6-4M19 38l7-5-7-3" stroke-width="2.3"/><circle cx="14" cy="13" r="1.6" fill="currentColor"/>',
@@ -121,11 +129,13 @@ function toast(text) {
 function choose(i) {
   choice = i;
   try {
-    localStorage.setItem('korovany.goal.side', String(i));
+    localStorage.setItem(sargatTrial ? 'korovany.goal.sargat-side' : 'korovany.goal.side', String(i));
   } catch {}
   const s = sides[i];
-  $('hero-desc').textContent = s.desc;
-  $('role-location').textContent = lands[s.place].name;
+  $('hero-desc').textContent = sargatTrial
+    ? 'В седловине лежит Пепельнокрылый. Лук за плечом, меч у пояса. Когда у зверя засветится глотка, уходите поперёк струи.'
+    : s.desc;
+  $('role-location').textContent = sargatTrial ? 'Чёрные горы · Поединок' : lands[s.place].name;
   document.querySelector('.title-scene').dataset.side = String(i);
   [...$('factions').children].forEach((el, j) => {
     el.classList.toggle('on', j === i);
@@ -134,7 +144,7 @@ function choose(i) {
   refreshResume();
 }
 function saveKey() {
-  return 'korovany.gpt-6.2-astra-goal.v1.' + choice;
+  return 'korovany.gpt-6.2-astra-goal.v1.' + (sargatTrial ? 'sargat.' : '') + choice;
 }
 function refreshResume() {
   try {
@@ -212,6 +222,7 @@ function page(n) {
 document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
 document.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => page(b.dataset.page)));
 document.querySelector('.brand').onclick = (e) => {
+  if (sargatTrial) return;
   e.preventDefault();
   page('campaign');
 };
@@ -289,7 +300,7 @@ $('audio').onclick = audioToggle;
 audioButton();
 let returningSide = 0;
 try {
-  const side = Number(localStorage.getItem('korovany.goal.side'));
+  const side = Number(localStorage.getItem(sargatTrial ? 'korovany.goal.sargat-side' : 'korovany.goal.side'));
   if (Number.isInteger(side) && sides[side]) returningSide = side;
 } catch {}
 choose(returningSide);

@@ -185,7 +185,26 @@ function start(load, post = false, explore = false, opening = false) {
         m.path = null;
       }
     }
-  } else newGame();
+  } else {
+    newGame();
+    if (sargatTrial) {
+      const d = wakeDragon();
+      const camp = clearSpot(98.5, 106, game);
+      Object.assign(game, camp, { yaw: Math.atan2(camp.x - d.x, camp.z - d.z), pitch: 0.06 });
+      game.training.xp = rankThresholds[4];
+      game.training.learned = ['focus', 'medic', 'stride', 'bulwark'];
+      game.health = maxHealth();
+      game.weapon = 'bow';
+      game.arrows = 40;
+      game.bandages = 5;
+      game.story.started = game.story.aimTip = game.story.shieldTip = true;
+      game.horseRange = newHorseRange(game);
+      game.horseRange.witnessed = true;
+      game.horseRange.cooldown = 180;
+      // Low evening sun breaks through the departing rain front at the saddle.
+      game.worldSeconds = 714;
+    }
+  }
   if (explore && !load) {
     const shore = fieldPoint('ferry');
     Object.assign(game, clearSpot(shore.x + 3, shore.z + 5.8, game));
@@ -220,9 +239,14 @@ function start(load, post = false, explore = false, opening = false) {
   document.querySelector('.bar').hidden = true;
   $('play').hidden = false;
   resetImpacts(game);
+  drawFireContact(game);
   applyGraphics();
   $('touch-order').hidden = game.side !== 2;
   notify(load ? 'Кампания загружена' : '', 2);
+  if (sargatTrial && !saved) {
+    chapter('Пепельная седловина', 'Чёрные горы');
+    notify('F или ЛКМ — выстрел · 1 — меч · пробел — прыжок', 4);
+  }
   if (opening === 'flood' || game.floodVoyage) {
     if (!saved) {game.frontierStart = true; floodToShore();}
     openFloodVoyage(game.floodVoyage);
@@ -494,6 +518,13 @@ function targetBearing(t) {
   return Math.abs(a) < 0.23 ? '↑' : Math.abs(a) > 2.5 ? '↓' : a > 0 ? '←' : '→';
 }
 function navigationGoal() {
+  if (sargatTrial && !game.inside && !game.march && !game.dungeon && game.dragon && distance(game, dragonSite) < 32) {
+    const d = game.dragon;
+    if (d.hp > 0) return { text: 'Одолейте Саргата Пепельнокрылого', target: d.engaged ? null : dragonSite };
+    return d.looted
+      ? { text: 'Саргат повержен · янтарная чешуя у вас', target: null }
+      : { text: 'Подойдите к останкам и заберите янтарную чешую', target: d };
+  }
   if (game.march)
     return (
       (typeof marchNavigation === 'function' && marchNavigation()) ||
@@ -548,7 +579,7 @@ function drawHud() {
         : '';
   trainingHUD();
   drawImpactHud(g);
-  $('hp').textContent = Math.ceil(g.health) + ' / ' + maxHealth();
+  $('hp').textContent = shownHealth(g) + ' / ' + maxHealth();
   $('hpbar').style.width = (100 * g.health) / maxHealth() + '%';
   $('stamina-bar').style.width = g.stamina + '%';
   $('supplies').textContent =
@@ -1610,6 +1641,7 @@ function tickGuard(dt) {
 }
 function step(dt) {
   stepImpacts(game, dt);
+  if (fieldFireTick(game, dt)) return 0;
   if (game.march || game.inside || game.delivery || game.dungeon) {
     if (freight?.owner === game) freight.tick(dt);
     else if (world?.freightView) world.freightView.group.visible = false;
@@ -1791,7 +1823,7 @@ function selectEntry(load, post = false, explore = false, opening = false) {
   }, 32);
 }
 editionBoot.ready();
-$('role-begin').onclick = () => selectEntry(false, false, false, 'role');
+$('role-begin').onclick = () => selectEntry(false, false, false, sargatTrial ? false : 'role');
 $('north-entry').onclick = () => selectEntry(!!readSlot(), false, false, 'north');
 $('flood-entry').onclick = () => selectEntry(!!readSlot(), false, false, 'flood');
 $('relay-entry').onclick = () => selectEntry(false, false, false, 'relay');

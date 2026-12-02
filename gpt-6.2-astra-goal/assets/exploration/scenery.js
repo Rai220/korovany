@@ -383,17 +383,6 @@ function fieldCamp(j, root, kit) {
   const banner = fieldFlag(j.world, root, 0xb9ba85, 1.88, 1.7, -0.44, 0.61, 0.32);
   j.box(1.52, 0.98, -0.44, 0.08, 1.97, 0.08, 0x594431);
   root.userData.flag = banner;
-  for (let i = 0; i < 7; i++)
-    j.part(
-      kit.stone,
-      0x716e60,
-      -0.68 + Math.cos(i * 0.9) * 0.31,
-      0.1,
-      1.38 + Math.sin(i * 0.9) * 0.29,
-      0.12,
-      0.14,
-      0.12,
-    );
   j.cask(-2.13, -0.33, 0.71);
 }
 function fieldKiln(j, kit) {
