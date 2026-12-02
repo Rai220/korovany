@@ -32,6 +32,10 @@ async function checkFootwork(
         encounter: 300,
       });
       Object.assign(game.wagon, { x: 52, z: 50 });
+      // The meadow by this stretch of road also triggers the first horse hunt.
+      // This fixture needs the player in control throughout the locomotion sequence.
+      game.horseRange ||= newHorseRange(game);
+      Object.assign(game.horseRange, { witnessed: true, flight: null, cooldown: 999 });
       riderStride.delete(game);
       prefs.camera = 'shoulder';
       world.display(game, gameTime, 0, 0, null);
@@ -47,6 +51,7 @@ async function checkFootwork(
           const feet = hero.userData.strideFeet || [];
           samples.push({
             speed: gait.speed,
+            wetness: countryFront(game).wetness,
             state: hero.userData.state,
             rate: hero.userData.action.timeScale,
             land: gait.land,
@@ -79,7 +84,10 @@ async function checkFootwork(
     await p.keyboard.up('x');
     await p.keyboard.down('Shift');
     const fast = await p.evaluate(() => tickBody(28));
-    assert(fast.at(-1).speed > 8.5 && fast.at(-1).state === 'run');
+    const sprint = fast.at(-1);
+    const expectedSpeed = 9 * (1 - 0.12 * sprint.wetness);
+    assert(Math.abs(sprint.speed - expectedSpeed) < 0.06 && sprint.state === 'run',
+      JSON.stringify({ speed: sprint.speed, expectedSpeed, state: sprint.state }));
     await p.keyboard.up('w');
     await p.keyboard.up('Shift');
     const stop = await p.evaluate(() => tickBody(32));

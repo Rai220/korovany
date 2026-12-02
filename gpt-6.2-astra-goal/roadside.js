@@ -4,16 +4,17 @@
 const oathRoadside = { x: -92.6, z: -30.4, title: 'Памятная доска переправы' };
 const watchBeacon = { x: 0.105, y: 2.87, z: 0.05 };
 
-function roadsideBlocked(ending, x, z, radius) {
+function roadsideBlocked(ending, x, z, radius, contact) {
   const dx = wrapped(x - oathRoadside.x),
     dz = wrapped(z - oathRoadside.z);
   if (Math.abs(dx) > 2 + radius || Math.abs(dz) > 1.6 + radius) return false;
-  if (ending === 'hearing') return Math.abs(dx) < 0.88 + radius && Math.abs(dz) < 0.19 + radius;
-  if (ending === 'vigil') return Math.abs(dx + 0.61) < 0.15 + radius && Math.abs(dz) < 0.15 + radius;
+  if (ending === 'hearing') return walkBoxBlocks(dx, dz, .88, .19, radius, contact);
+  if (ending === 'vigil') return walkBoxBlocks(dx + .61, dz, .15, .15, radius, contact);
   // Shafts point east along the verge. The box and two narrow handles leave the north side open.
   return (
-    (Math.abs(dx + 0.34) < 0.84 + radius && Math.abs(dz) < 0.58 + radius) ||
-    (dx > 0.5 - radius && dx < 1.78 + radius && Math.abs(Math.abs(dz) - 0.43) < 0.045 + radius)
+    walkBoxBlocks(dx + .34, dz, .84, .58, radius, contact) ||
+    walkBoxBlocks(dx - 1.14, dz - .43, .64, .045, radius, contact) ||
+    walkBoxBlocks(dx - 1.14, dz + .43, .64, .045, radius, contact)
   );
 }
 

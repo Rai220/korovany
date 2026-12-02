@@ -81,30 +81,49 @@ class Realm extends County {
     const pos = [],
       uvs = [],
       ix = [];
-    for (const [y, w, z] of [
-      [0, 0.038, 0.0068],
-      [0.11, 0.041, 0.0081],
-      [0.77, 0.024, 0.0048],
-      [0.96, 0.001, 0.001],
-    ]) {
-      for (const [x, d] of [
-        [-w, 0],
-        [-w * 0.29, z],
-        [0, z * 0.72],
-        [w * 0.29, z],
-        [w, 0],
-        [0, -z],
-      ]) {
-        pos.push(x, y, d);
-        uvs.push(x / (2 * w) + 0.5, y / 0.96);
+    // The fuller runs out before the point. Each bevel has its own face so it picks up
+    // the moving sky reflection independently when the wrist turns.
+    const rings = [
+      [0, 0.029, 0.0056, 0.54],
+      [0.074, 0.029, 0.0054, 0.54],
+      [0.115, 0.031, 0.0049, 0.56],
+      [0.48, 0.024, 0.0043, 0.58],
+      [0.69, 0.019, 0.0036, 0.77],
+      [0.8, 0.0152, 0.0029, 1],
+      [0.91, 0.0067, 0.0018, 1],
+      [0.96, 0.00025, 0.0002, 1],
+    ];
+    const section = [
+      [-1, 0],
+      [-0.63, 0.72],
+      [-0.29, 1],
+      [0, 1],
+      [0.29, 1],
+      [0.63, 0.72],
+      [1, 0],
+      [0.63, -0.72],
+      [0.29, -1],
+      [0, -1],
+      [-0.29, -1],
+      [-0.63, -0.72],
+    ];
+    for (let row = 1; row < rings.length; row++) {
+      for (let col = 0; col < section.length; col++) {
+        const start = pos.length / 3;
+        for (const [r, c] of [
+          [row - 1, col],
+          [row - 1, col + 1],
+          [row, col + 1],
+          [row, col],
+        ]) {
+          const [y, width, thick, channel] = rings[r];
+          const [x, depth] = section[c % section.length];
+          pos.push(x * width, y, depth * thick * (x === 0 ? channel : 1));
+          uvs.push((1 + x) * 0.5, y / 0.96);
+        }
+        ix.push(start, start + 1, start + 2, start, start + 2, start + 3);
       }
     }
-    for (let j = 1; j < 4; j++)
-      for (let k = 0; k < 6; k++) {
-        const prev = (j - 1) * 6 + k,
-          n = (j - 1) * 6 + ((k + 1) % 6);
-        ix.push(prev, n, n + 6, prev, n + 6, prev + 6);
-      }
     this.blade = geometry(pos, uvs, ix);
     this.matCache.set(
       0xafb6b0,
@@ -123,27 +142,7 @@ class Realm extends County {
     const sword = new THREE.Mesh(this.blade, this.mat(0xafb6b0));
     sword.position.y = 0.13;
     this.weapon.add(sword);
-    carved(this.weapon, (s) => {
-      s.drum(0x66432e, 0, -0.015, 0, 0.026, 0.24, 0.028);
-      for (let i = 0; i < 9; i++) s.drum(0x967346, 0, -0.123 + i * 0.027, 0, 0.027, 0.004, 0.029);
-      for (const sign of [-1, 1]) {
-        const rail = [
-          [0, 0.122, 0],
-          [sign * 0.054, 0.119, 0.002],
-          [sign * 0.107, 0.127, 0.004],
-          [sign * 0.153, 0.145, 0.007],
-          [sign * 0.177, 0.165, 0.01],
-        ];
-        for (let i = 1; i < rail.length; i++)
-          s.taper(0xb89455, rail[i - 1], rail[i], 0.022 - i * 0.002, 0.018 - i * 0.002);
-        s.oval(0xd4ab6d, sign * 0.174, 0.161, 0.011, 0.014, 0.024, 0.016, 0, 0, -sign * 0.49);
-        s.taper(0xd4ab6d, [sign * 0.014, 0.136, 0.018], [sign * 0.08, 0.131, 0.021], 0.003, 0.003);
-      }
-      s.oval(0xb89455, 0, 0.129, 0.003, 0.043, 0.047, 0.031);
-      s.oval(0x754339, 0, 0.132, 0.032, 0.019, 0.024, 0.009);
-      s.oval(0xb89455, 0, -0.16, 0, 0.045, 0.045, 0.035);
-      s.oval(0x754339, 0, -0.16, 0.029, 0.017, 0.02, 0.008);
-    });
+    forgeSwordHilt(this.weapon);
     this.rightArm = new ViewArm();
     this.leftArm = new ViewArm();
     this.camera.add(this.rightArm.group, this.leftArm.group);
@@ -445,8 +444,11 @@ class Realm extends County {
       const state = s.air > .16 ? 'jump' : clip?.state ?? (moving ? (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 'run' : 'walk') : 'idle');
       restoreCapturedBody(body);
       poseCharacter(body, state, t, state === clip?.state ? clip.rate : 1);
-      if (attackAnim > 0 && s.weapon === 'sword')
-        capturedBody(body, playerSwordTake(s), 1 - attackAnim, body.userData.heroBladePose ||= [], 5, .43);
+      if (attackAnim > 0 && s.weapon === 'sword') {
+        const phase = swordMotionPhase(activeSword,1-attackAnim);
+        capturedBody(body, playerSwordTake(s), phase, body.userData.heroBladePose ||= [], 5, .60, s.arm === 'lost');
+        swordBearingPose(body,activeSword,1-attackAnim,.62);
+      }
       const sockets = (body.userData.sockets ||= {
         right: new THREE.Vector3(),
         left: new THREE.Vector3(),
@@ -510,7 +512,7 @@ class Realm extends County {
     const exchange = oneHand ? THREE.MathUtils.smootherstep(lift, 0, 0.42) : 0;
     const stow = Math.max(exchange, holster);
     this.weapon.visible = true;
-    this.weapon.scale.setScalar(0.78);
+    this.weapon.scale.setScalar(swordViewScale);
     this.weapon.position.set(
       hand * (width - 0.033 * lift),
       -0.213 - 0.09 * peace + bob * 0.23 - 0.04 * lift - 0.44 * stow,
@@ -521,7 +523,7 @@ class Realm extends County {
       hand * 0.01,
       hand * (-0.16 - 0.16 * lift),
     );
-    const phase = clamp(1 - attackAnim, 0, 1);
+    const phase = swordMotionPhase(activeSword,clamp(1 - attackAnim, 0, 1));
     const elbow = attackAnim > 0 ? capturedView(this, s, phase, width, hand) : null;
     const edge = -this.weapon.position.z * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect * .79;
     this.weapon.position.x = THREE.MathUtils.clamp(this.weapon.position.x, -edge, edge);

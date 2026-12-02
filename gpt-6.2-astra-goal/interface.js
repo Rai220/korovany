@@ -159,6 +159,7 @@ function modal(kicker, title, body, onExit = null) {
   if (typeof closeStage === 'function') closeStage();
   if (typeof realmVoice !== 'undefined') realmVoice.stop();
   if (active) {
+    if (activeSword) activeSword.next = undefined;
     keys.clear();
     if (document.pointerLockElement) {
       expectedUnlock = true;

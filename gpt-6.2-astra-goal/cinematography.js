@@ -61,12 +61,15 @@ function frameHeroCamera(realm, s, t, attackAnim) {
   const clip = footClip(hero, speed, travelBearing);
   const state = attackAnim > .01 && s.weapon === 'sword' && speed < .15 ? 'armed' : airborne ? 'jump' : clip.state;
   poseGuardedHero(hero, state, t, realm.guardKick.value, realm.guardLift.value, state === clip.state ? clip.rate : 1);
-  if (attackAnim > 0 && s.weapon === 'sword')
-    capturedBody(hero, playerSwordTake(s), 1 - attackAnim, hero.userData.heroBladePose ||= []);
+  if (attackAnim > 0 && s.weapon === 'sword') {
+    capturedBody(hero,playerSwordTake(s),swordMotionPhase(activeSword,1-attackAnim),hero.userData.heroBladePose ||= []);
+    swordBearingPose(hero,activeSword,1-attackAnim);
+  }
   if (stride) {
     hero.position.y -= stride.land;
     weightBearingPose(hero, stride, dt, t, airborne);
   }
+  if (attackAnim > 0 && s.weapon === 'sword') alignSwordArm(hero,s,activeSword,1-attackAnim);
   const fx = -Math.sin(s.yaw),
     fz = -Math.cos(s.yaw),
     rx = Math.cos(s.yaw),

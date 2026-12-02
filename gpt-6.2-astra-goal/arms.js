@@ -292,12 +292,28 @@ function restoreCapturedBody(actor) {
   for (let i = saved.length - 1; i >= 0; i--) saved[i][0].quaternion.copy(saved[i][1]);
   saved.length = 0;
 }
-function capturedBody(actor, name, phase, restore, jointsToApply = bladeCaptures.bones.length, strength = 1) {
+const reflectedSwordJoints = new Map();
+function reflectedCapture(sex) {
+  if (reflectedSwordJoints.has(sex)) return reflectedSwordJoints.get(sex);
+  const rig = borderCast.rigs[sex], rest = rig.q.map(v => new THREE.Quaternion().fromArray(v));
+  const bind = [];
+  rest.forEach((q,i) => bind.push(rig.p[i] < 0 ? q.clone() : bind[rig.p[i]].clone().multiply(q)));
+  const tracks = bladeCaptures.bones.map(name => {
+    const source = rig.bones.indexOf(name), target = rig.bones.indexOf(name.replace(/_r$/,'_l'));
+    return { name:rig.bones[target], sourceParent:bind[rig.p[source]], sourceInv:bind[source].clone().invert(),
+      targetParentInv:bind[rig.p[target]].clone().invert(), targetBind:bind[target] };
+  });
+  reflectedSwordJoints.set(sex,tracks);
+  return tracks;
+}
+function capturedBody(actor, name, phase, restore, jointsToApply = bladeCaptures.bones.length, strength = 1, mirrored = false) {
   const u = actor.userData;
   const weight = strength * swordWeight(phase);
   if (!weight || !u.skeleton) return;
   const clip = swordSample(name);
-  const joints = (u.captureJoints ||= bladeCaptures.bones.map(k => u.skeleton.getBoneByName(k)));
+  const reflected = mirrored ? reflectedCapture(u.actorStyle.sex) : null;
+  const joints = reflected ? (u.leftCaptureJoints ||= reflected.map(k => u.skeleton.getBoneByName(k.name)))
+    : (u.captureJoints ||= bladeCaptures.bones.map(k => u.skeleton.getBoneByName(k)));
   const tracks = clip[u.actorStyle.sex];
   const frame = phase * (clip.frames - 1), left = Math.floor(frame), right = Math.min(left + 1, clip.frames - 1);
   const a = new THREE.Quaternion(), b = new THREE.Quaternion();
@@ -306,41 +322,34 @@ function capturedBody(actor, name, phase, restore, jointsToApply = bladeCaptures
     restore.push([bone, bone.quaternion.clone()]);
     a.fromArray(values, left * 4).normalize();
     b.fromArray(values, right * 4).normalize();
-    bone.quaternion.slerp(a.slerp(b, frame - left), weight);
+    a.slerp(b, frame-left);
+    if (reflected) {
+      // Reflect a delta in the character's bind space: the left clavicle and
+      // wrist have their own authored joint axes in both skeletons.
+      const map = reflected[i];
+      a.premultiply(map.sourceParent).multiply(map.sourceInv);
+      a.y *= -1; a.z *= -1;
+      a.premultiply(map.targetParentInv).multiply(map.targetBind);
+    }
+    bone.quaternion.slerp(a,weight);
   }
 }
 function capturedView(realm, state, phase, width, hand) {
-  const clip = swordSample(playerSwordTake(state));
-  const frame = phase * (clip.frames - 1), i = Math.floor(frame), j = Math.min(i + 1, clip.frames - 1);
-  const weight = swordWeight(phase), f = frame - i, values = clip.view;
-  const component = k => THREE.MathUtils.lerp(values[i * 10 + k], values[j * 10 + k], f);
-  const view = realm.bladeView ||= {
-    goal: new THREE.Vector3(), elbow: new THREE.Vector3(), a: new THREE.Quaternion(), b: new THREE.Quaternion(),
-  };
-  // Scale the stage performance into the camera's shorter near field, preserving the arc and timing.
-  view.goal.set(
-    hand * (width * .70 - component(0) * .63),
-    -.205 + component(1) * .73,
-    -.405 - component(2) * .48,
-  );
+  const view = realm.bladeView ||= newSwordPose();
+  sampleSwordPose(playerSwordTake(state), phase, hand, view);
+  const weight = swordWeight(phase);
   // Frame the actual grip in portrait as well as landscape. A literal shoulder-space
   // translation can put both hand and elbow below the near field during a low cut.
   const halfHeight = Math.tan(THREE.MathUtils.degToRad(realm.camera.fov / 2));
   view.goal.z = Math.min(view.goal.z, -.43);
   const height = -view.goal.z * halfHeight, horizontal = height * realm.camera.aspect;
   const lookingDown = THREE.MathUtils.smoothstep(-state.pitch, .35, .95);
-  const insideEdge = THREE.MathUtils.lerp(-horizontal * .56, Math.min(width * .66, horizontal * .48), lookingDown);
+  const insideEdge = THREE.MathUtils.lerp(-horizontal * .56, Math.min(width * .42, horizontal * .48), lookingDown);
   view.goal.x = hand * clamp(hand * view.goal.x, insideEdge, horizontal * .56);
   const lookingUp = THREE.MathUtils.smoothstep(state.pitch, .18, .82);
   view.goal.y = clamp(view.goal.y, -height * (.57 - .40 * lookingUp), height * .65);
   realm.weapon.position.lerp(view.goal, weight);
-  view.a.fromArray(values, i * 10 + 6).normalize();
-  view.b.fromArray(values, j * 10 + 6).normalize();
-  view.a.slerp(view.b, f);
-  view.a.y *= hand;
-  view.a.z *= hand;
   realm.weapon.quaternion.slerp(view.a, weight);
-  view.elbow.set(-component(3), component(4), -component(5)).normalize();
   return view.elbow;
 }
 

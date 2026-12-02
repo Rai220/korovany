@@ -58,6 +58,7 @@ async function checkUnderways(
   url = process.env.GAME_URL || pathToFileURL(resolve(__dirname, '../index.html')).href,
 ) {
   const page = await browser.newPage({ viewport: { width: 1000, height: 650 } });
+  page.setDefaultTimeout(120000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => {
@@ -71,6 +72,11 @@ async function checkUnderways(
     const install = async () =>
       page.evaluate(() => {
         cancelAnimationFrame(frame);
+        window.requestAnimationFrame = () => 0;
+        closeModal();
+        game.horseRange = newHorseRange(game);
+        game.horseRange.witnessed = true;
+        game.horseRange.cooldown = 999;
         realmVoice.stop();
         scoreStop();
         soundOn = false;

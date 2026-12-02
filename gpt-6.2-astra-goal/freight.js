@@ -594,14 +594,15 @@ class FreightWorld {
     return true;
   }
 
-  strike(g, heavy, target) {
-    const hit = this.target(g, heavy ? 2.8 : 2.5);
+  strike(g, heavy, target, touched, contact) {
+    const hit = touched ? {item:touched} : this.target(g, heavy ? 2.8 : 2.5);
     if (!hit || (target && distance(g, target) < hit.d - 0.12)) return false;
     const { body: b, spec } = hit.item;
     const power = heavy ? 6.2 : 4.2,
       impulse = new CANNON.Vec3(-Math.sin(g.yaw) * power * 9, heavy ? 16 : 7, -Math.cos(g.yaw) * power * 9);
     b.applyImpulse(
       impulse,
+      contact ? new CANNON.Vec3(nearest(contact.x,b.position.x)-b.position.x,contact.y-b.position.y,nearest(contact.z,b.position.z)-b.position.z) :
       new CANNON.Vec3(-Math.cos(g.yaw) * 0.2, spec.shape === 'cask' ? 0.34 : 0.21, Math.sin(g.yaw) * 0.2),
     );
     resonantFoley(heavy ? 108 : 142, 0.13, 0.12, 49);
@@ -609,7 +610,7 @@ class FreightWorld {
     return true;
   }
 
-  arrowHit(a) {
+  itemAtPoint(a) {
     const list = this.neighborhood.get(this.cellKey(Math.floor(a.x / 8), Math.floor(a.z / 8)));
     if (!list) return false;
     for (const item of list) {
@@ -626,11 +627,19 @@ class FreightWorld {
         (spec.shape === 'cask' && Math.hypot(local.x, local.z) > w / 2)
       )
         continue;
-      b.applyImpulse(new CANNON.Vec3(a.dx * 0.085, a.dy * 0.085, a.dz * 0.085), hit.vsub(b.position));
-      this.store(item);
-      return true;
+      return item;
     }
-    return false;
+    return null;
+  }
+
+  arrowHit(a) {
+    const item = this.itemAtPoint(a);
+    if (!item) return false;
+    const b = item.body;
+    const hit = new CANNON.Vec3(nearest(a.x,b.position.x), a.y, nearest(a.z,b.position.z));
+    b.applyImpulse(new CANNON.Vec3(a.dx * .085, a.dy * .085, a.dz * .085), hit.vsub(b.position));
+    this.store(item);
+    return true;
   }
 
   loadAt(id) {

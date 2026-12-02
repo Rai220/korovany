@@ -24,17 +24,28 @@ function hitchDistance(x, z, w) {
 }
 const bodyRadius = (a) =>
   a === game ? (a.leg === 'chair' ? 0.49 : 0.37) : a.kind === 'regent' ? 0.46 : 0.37;
-function livingFree(x, z, r, who, ignoreWagon = false) {
-  if (!world.free(x, z, r) || huntSolid(x, z, r, who)) return false;
-  if (freight?.owner === game && !game.delivery && !game.inside && !game.march && freight.blocking(x, z, r, who)) return false;
-  if (!ignoreWagon && game.wagon && hitchDistance(x, z, game.wagon) < r) return false;
+function livingFree(x, z, r, who, ignoreWagon = false, contact) {
+  if (!world.free(x, z, r, contact) || huntSolid(x, z, r, who, contact)) return false;
+  if (freight?.owner === game && !game.delivery && !game.inside && !game.march) {
+    const item = freight.blocking(x, z, r, who);
+    if (item) {
+      if (contact) {
+        const center = item.body.position;
+        walkFieldBlocks(x, z, r - .015,
+          (xx, zz) => freight.clearance(item, nearest(xx, center.x), nearest(zz, center.z)), contact);
+      }
+      return false;
+    }
+  }
+  if (!ignoreWagon && game.wagon && hitchDistance(x, z, game.wagon) < r &&
+      walkFieldBlocks(x, z, r, (xx, zz) => hitchDistance(xx, zz, game.wagon), contact)) return false;
   const overlaps = (b) => {
     if (b === who || (b === game ? game.inside || game.delivery : b.hp <= 0)) return false;
     if ((who === game || b === game) && game.air > 2.05) return false;
     const dx = wrapped(x - b.x),
       dz = wrapped(z - b.z),
       space = r + bodyRadius(b);
-    return dx * dx + dz * dz < space * space;
+    return walkDiscBlocks(dx, dz, space, contact);
   };
   return !overlaps(game) && !game.actors.some(overlaps);
 }
@@ -72,21 +83,17 @@ function move(ent, dx, dz, r = bodyRadius(ent)) {
   dx /= n;
   dz /= n;
   let walked = 0;
+  const contact = {};
+  const allowed = (x, z, c) => canClimbStep(ent.x, ent.z, x, z, c) && livingFree(x, z, r, ent, false, c);
   for (let i = 0; i < n; i++) {
-    const x = ent.x,
-      z = ent.z;
+    const x = ent.x, z = ent.z;
     if (ent === game) {
       makeWay(x, z, dx, dz);
       if (freight?.owner === game) freight.shove(x, z, dx, dz, ent);
     }
-    if (canClimbStep(x, z, x + dx, z + dz) && livingFree(x + dx, z + dz, r, ent)) {
-      ent.x = wrapped(x + dx);
-      ent.z = wrapped(z + dz);
-    } else {
-      if (dx && canClimbStep(x, z, x + dx, z) && livingFree(x + dx, z, r, ent)) ent.x = wrapped(x + dx);
-      if (dz && canClimbStep(ent.x, z, ent.x, z + dz) && livingFree(ent.x, z + dz, r, ent))
-        ent.z = wrapped(z + dz);
-    }
+    walkSlideStep(ent, dx, dz, allowed, contact);
+    ent.x = wrapped(ent.x);
+    ent.z = wrapped(ent.z);
     walked += Math.hypot(wrapped(ent.x - x), wrapped(ent.z - z));
   }
   return walked;
@@ -462,7 +469,7 @@ function fieldCombat(a, dt, observed) {
   } else a.angle = faceField(a, target);
   return true;
 }
-function fieldGuardStops(a, heavy) {
+function fieldGuardStops(a, heavy, contact) {
   const m = a.mind;
   if (
     heavy ||
@@ -482,7 +489,7 @@ function fieldGuardStops(a, heavy) {
   m.bearing = faceField(game, a);
   m.radius = m.measure + 0.22;
   m.think = 0;
-  fieldImpact(a.x, walkingSurface(a.x, a.z) + 1.27, a.z, 'steel');
+  fieldImpact(contact?.x ?? a.x,contact?.y ?? walkingSurface(a.x,a.z)+1.27,contact?.z ?? a.z,'steel');
   fieldStrike('ring', 0.58);
   scoreCue('parry');
   notify('Клинок отведён · тяжёлый удар пробьёт защиту', 0.9);

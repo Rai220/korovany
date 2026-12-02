@@ -1166,7 +1166,7 @@ function hitPlayer(d, attacker) {
   }
   if (g.hits % (hasTalent('bulwark') ? 6 : 4) === 0) wound();
 }
-function hurtActor(a, amount, byPlayer, type = 'melee') {
+function hurtActor(a, amount, byPlayer, type = 'melee', contact = null) {
   if (a.marchFoe) return marchHurt(a, amount, byPlayer, type);
   if (a.hp <= 0) return;
   if (byPlayer && (a.relayId === 'bailiff' || a.relayId === 'watch') &&
@@ -1192,7 +1192,7 @@ function hurtActor(a, amount, byPlayer, type = 'melee') {
   }
   if (game.dungeon) amount = dungeonArmor(a, amount, type);
   a.hp = Math.max(0, a.hp - amount);
-  if (byPlayer && (type === 'melee' || type === 'heavy')) bladeContact(a, type === 'heavy');
+  if (byPlayer && (type === 'melee' || type === 'heavy')) bladeContact(a, type === 'heavy', contact);
   if (game.dungeon) {
     a.alert = 12;
     a.hitAt = gameTime;
@@ -1211,9 +1211,9 @@ function hurtActor(a, amount, byPlayer, type = 'melee') {
     );
     if (!game.dungeon)
       fieldImpact(
-        a.x,
-        walkingSurface(a.x, a.z) + 1.14,
-        a.z,
+        contact?.x ?? a.x,
+        contact?.y ?? walkingSurface(a.x, a.z) + 1.14,
+        contact?.z ?? a.z,
         ['guard', 'regent', 'lord', 'escort'].includes(a.kind) ? 'steel' : 'dust',
       );
     scoreCue('impact');
@@ -1277,7 +1277,7 @@ function startSwordSwing(g, heavy) {
   if (!heavy) swordRhythm.set(g, next + 1);
   activeSword = {
     owner: g, name, heavy, duration: heavy ? .94 : .65,
-    contact: swordSample(name).contact, pending: true,
+    contact: swordSample(name).contact, pending: true, trace: swordTrace(), impact: null,
     march: g.march, dungeon: g.dungeon, inside: g.inside,
   };
   swing = 1;
@@ -1291,23 +1291,27 @@ function advanceSwing(g, dt) {
     swing = Math.max(0, swing - dt * (g.weapon === 'bow' && hasTalent('quiver') ? 3 : g.heavy ? 1.35 : 2));
     return;
   }
+  const from = 1 - swing;
+  if (keys.has('KeyR') || g.evade > 0) stroke.next = undefined;
   swing = Math.max(0, swing - dt / stroke.duration);
-  if (stroke.pending && 1 - swing >= stroke.contact) {
-    stroke.pending = false;
-    fieldStrike('swish', .76, stroke.heavy);
-    if (g.march) {
-      const target = marchTarget(stroke.heavy ? 3.18 : 3.02, .82);
-      if (target) marchHurt(target, (stroke.heavy ? 45 : 26) + (g.upgrade || 0) * 4,
-        true, stroke.heavy ? 'heavy' : 'melee');
-    } else resolveSwordContact(g, stroke.heavy);
+  advanceSwordGeometry(g,stroke,from,1-swing);
+  if (!swing) {
+    activeSword = null;
+    if (stroke.next !== undefined && !g.blockTime && !(freight?.owner === g && freight.held))
+      attack(stroke.next);
   }
-  if (!swing) activeSword = null;
 }
 function attack(heavy = false) {
   if (horseWitnessActive(game)) return;
   if ((game?.inside && !game.dungeon) || game?.delivery) return;
-  if (!active || $('dialog').open || game.health <= 0 || swing > 0) return;
+  if (!active || $('dialog').open || game.health <= 0) return;
   const g = game;
+  if (swing > 0) {
+    if (activeSword?.owner === g && activeSword.next === undefined && g.weapon === 'sword' &&
+        swing * activeSword.duration <= .14 && !keys.has('KeyR') && !g.blockTime && !(g.evade > 0))
+      activeSword.next = heavy;
+    return;
+  }
   if (g.march) return marchAttack(heavy);
   if (!g.dungeon && freight?.owner === g && freight.held) {
     freight.release(true);
@@ -1368,14 +1372,12 @@ function attack(heavy = false) {
   g.stamina -= cost;
   startSwordSwing(g, heavy);
 }
-function resolveSwordContact(g, heavy) {
-  const target = (g.dungeon ? dungeonTarget : aimedEnemy)(heavy ? 3.18 : 3.02, 0.82);
-  if (!g.dungeon && freight?.owner === g && freight.strike(g, heavy, target)) return;
+function resolveSwordContact(g, heavy, target, contact) {
   if (target) {
     if (target.team === 'escort')
       g.actors.filter((a) => a.tag === 'escort' && a.hp > 0).forEach((a) => (a.team = 'hostile'));
     target.team = 'hostile';
-    if (fieldGuardStops(target, heavy)) return;
+    if (fieldGuardStops(target, heavy, contact)) return true;
     if (
       target.kind === 'regent' &&
       target.hp < 90 &&
@@ -1384,15 +1386,11 @@ function resolveSwordContact(g, heavy) {
       !heavy &&
       (target.blocks = (target.blocks || 0) + 1) % 3 !== 0
     ) {
-      fieldImpact(
-        game.x - Math.sin(game.yaw) * 0.85,
-        walkingSurface(game.x, game.z) + 1.45,
-        game.z - Math.cos(game.yaw) * 0.85,
-      );
+      fieldImpact(contact.x,contact.y,contact.z);
       fieldStrike('ring', 0.75);
       scoreCue('parry');
       notify('Вельт держит щит · G — пробивающий удар', 1.3);
-      return;
+      return true;
     }
     if (
       heavy &&
@@ -1408,12 +1406,12 @@ function resolveSwordContact(g, heavy) {
       (heavy ? 11 : 0) + (g.arm === 'lost' ? 13 : 29) + g.upgrade * 8 + (target.stagger > 0 ? 16 : 0),
       true,
       heavy ? 'heavy' : 'melee',
+      contact,
     );
-    fieldStrike(
-      'ring',
-      ['guard', 'commander', 'lord', 'escort', 'regent'].includes(target.kind) ? 0.4 : 0.14,
-      heavy,
-    );
+    if (['guard','commander','lord','escort','regent','sentinel','dragon'].includes(target.kind))
+      fieldStrike('ring',.40,heavy);
+    else if (target.convoyPart || g.dungeon || target.hunt)
+      resonantFoley(heavy ? 108 : 141,.12,heavy ? .105 : .072,48);
   }
 }
 // Find a short detour on the local grid when a building blocks the direct route.
@@ -1533,6 +1531,7 @@ function wagonTick(dt) {
   }
 }
 function stepActors(dt) {
+  musterCompanions(dt);
   for (const actor of game.actors) {
     const before = { x: actor.x, z: actor.z, yaw: actor.angle };
     stepActor(actor, dt);
@@ -1544,6 +1543,7 @@ function stepActor(a, dt) {
   const g = game;
   a.walk = false;
   if (a.hp <= 0) return;
+  stepBladeRecoil(a, dt);
   a.cd = Math.max(0, a.cd - dt);
   if (a.stagger > 0) {
     a.stagger -= dt;
@@ -1562,18 +1562,14 @@ function stepActor(a, dt) {
     if (distance(a, g) < 4.2) a.angle = Math.atan2(wrapped(g.x - a.x), wrapped(g.z - a.z));
     return;
   }
+  if (a.team === 'friend') {
+    stepCompanion(a, dt);
+    return;
+  }
   if (fieldCombat(a, dt)) return;
   if (a.tag === 'escort' && g.wagon.convoy?.alarm) {
     followWagon(a, dt);
     return;
-  }
-  if (a.team === 'friend' && g.order !== 'hold') {
-    let t = g;
-    if (g.order === 'raid' && g.raid >= 0) {
-      const [x, z] = CENTERS[g.raid];
-      t = point(x + ((a.id % 3) - 1) * 2, z + 2);
-    }
-    if (distance(a, t) > (t === g ? 3.4 : 1.3)) advance(a, t, 5.4, dt);
   }
 }
 function campaignTick(dt) {

@@ -158,16 +158,32 @@ function impactCamera(camera, g) {
   if (contact >= 0 && contact < 0.17)
     camera.rotation.x += Math.sin(contact * 36) * Math.exp(-contact * 19) * 0.023;
 }
-function bladeContact(target, heavy) {
+function bladeContact(target, heavy, contact) {
   if (game.dungeon || game.march || !game.actors.includes(target)) return;
   const dx = wrapped(target.x - game.x),
     dz = wrapped(target.z - game.z);
   const length = Math.hypot(dx, dz) || 1;
-  enemyFlinches.set(target, { at: gameTime, dx: dx / length, dz: dz / length, heavy });
+  const fx = dx / length, fz = dz / length;
+  const side = contact ? clamp(wrapped(contact.x - target.x) * fz - wrapped(contact.z - target.z) * fx, -.42, .42) : 0;
+  const lateral = -.72 * side, scale = 1 / Math.hypot(1, lateral);
+  enemyFlinches.set(target, {
+    at: gameTime, dx: (fx + fz * lateral) * scale, dz: (fz - fx * lateral) * scale,
+    twist: side, heavy, elapsed: 0,
+  });
   blow.strikingAt = gameTime;
   resonantFoley(heavy ? 112 : 148, 0.13, heavy ? 0.11 : 0.074, 60);
-  if (target.hp > 0)
-    move(target, (dx / length) * (heavy ? 0.37 : 0.13), (dz / length) * (heavy ? 0.37 : 0.13));
+}
+function stepBladeRecoil(actor, dt) {
+  const hit = enemyFlinches.get(actor);
+  if (!hit) return;
+  const duration = hit.heavy ? .19 : .14;
+  if (hit.elapsed >= duration) return;
+  // Integrate a decelerating step through the ordinary wall and body contacts.
+  const before = 1 - hit.elapsed / duration;
+  hit.elapsed = Math.min(duration, hit.elapsed + dt);
+  const after = 1 - hit.elapsed / duration;
+  const travel = (hit.heavy ? .37 : .13) * (before*before - after*after);
+  move(actor, hit.dx * travel, hit.dz * travel);
 }
 function drawEnemyFlinch(model, actor, t) {
   const hit = enemyFlinches.get(actor);
@@ -178,4 +194,5 @@ function drawEnemyFlinch(model, actor, t) {
   // The skeleton continues its attack or recovery inside the world-space recoil.
   model.rotateX((hit.dx * Math.sin(actor.angle) + hit.dz * Math.cos(actor.angle)) * tilt);
   model.rotateZ((-hit.dx * Math.cos(actor.angle) + hit.dz * Math.sin(actor.angle)) * tilt);
+  model.rotateY(hit.twist * tilt * 2.4);
 }

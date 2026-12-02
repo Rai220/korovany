@@ -24,6 +24,9 @@ module.exports = async function bladeMotion(browser, url) {
       window.requestAnimationFrame = () => 0;
       closeModal(); scoreStop(); realmVoice.stop(); keys.clear();
       prefs.camera = 'first';
+      // This drill starts on a grazing ground after the player has seen its story scene.
+      game.horseRange ||= newHorseRange(game);
+      Object.assign(game.horseRange,{witnessed:true,flight:null,cooldown:999});
       game.story.started = game.story.shieldTip = true;
       window.duel = () => {
         swing = 0;
@@ -46,6 +49,8 @@ module.exports = async function bladeMotion(browser, url) {
           grip:world.weapon.position.toArray(),
           edge:new THREE.Vector3(0,1,0).applyQuaternion(world.weapon.quaternion).toArray(),
           shoulder:world.rightArm.shoulder.toArray(),
+          impact: activeSword?.impact && [activeSword.impact.kind,activeSword.impact.phase,activeSword.impact.point.toArray()],
+          position: [game.x,game.z,game.air,guard.x,guard.z],
         };
       };
       duel();
@@ -72,7 +77,7 @@ module.exports = async function bladeMotion(browser, url) {
       if(!baseline) {
         assert.equal(start.hp,58,'The target must stay unharmed until the blade arrives.');
         assert.equal(phases[1].hp,58);
-        assert(phases[2].hp<58,'The strike must land during the contact interval.');
+        assert(phases[2].hp<58,'The strike must land during the contact interval: '+JSON.stringify({capture,phases}));
         assert.equal(phases[4].hp,phases[2].hp,'At most one hit per swing.');
         const angle=(a,b)=>Math.acos(Math.min(1,Math.max(-1,a.reduce((n,x,i)=>n+x*b[i],0))));
         assert(angle(phases[0].edge,phases[2].edge)>.55,'Visible angle change from draw to contact.');

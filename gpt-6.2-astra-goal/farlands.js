@@ -239,7 +239,7 @@ function farlandRawGround(x, z) {
   return land + (11.3 + 0.026 * (x - 199) + 0.024 * (z + 432) + 0.4 * Math.sin(x * 0.08) - land) * pasture;
 }
 const farlandRails = [];
-function farlandRailAt(x, z, r) {
+function farlandRailAt(x, z, r, contact) {
   if ((x < 87 || z < -437 || z > -286) && (x < -174 || x > -140 || z < -649 || z > -643)) return false;
   for (const [a, b, c, d] of farlandRails) {
     if (
@@ -249,10 +249,12 @@ function farlandRailAt(x, z, r) {
       z > Math.max(b, d) + r + 0.1
     )
       continue;
-    const dx = c - a,
-      dz = d - b,
-      t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)));
-    if (Math.hypot(x - a - dx * t, z - b - dz * t) < r + 0.075) return true;
+    const dx = c - a, dz = d - b, length2 = dx*dx + dz*dz || 1;
+    const distanceToRail = (xx, zz) => {
+      const t = Math.max(0, Math.min(1, ((xx-a)*dx + (zz-b)*dz) / length2));
+      return Math.hypot(xx-a-dx*t, zz-b-dz*t);
+    };
+    if (walkFieldBlocks(x, z, r + .075, distanceToRail, contact)) return true;
   }
   return false;
 }

@@ -269,36 +269,24 @@ const marchSolids = [];
 function marchWall(x, z, w, d) {
   marchSolids.push([x, z, w * 0.5, d * 0.5]);
 }
-function marchLocalFree(x, z, r = 0.34) {
-  if (!farlandInside(x, z, r) || farlandRailAt(x,z,r) || marchFloor(x, z) < marchWater - 0.49) return false;
+function marchLocalFree(x, z, r = 0.34, contact) {
+  if (!farlandInside(x, z, r) || farlandRailAt(x,z,r,contact) || marchFloor(x, z) < marchWater - 0.49) return false;
   for (const [cx, cz, rx, rz] of marchSolids) {
-    if (Math.hypot(Math.max(0, Math.abs(x - cx) - rx), Math.max(0, Math.abs(z - cz) - rz)) < r) return false;
+    if (walkBoxBlocks(x - cx, z - cz, rx, rz, r, contact)) return false;
   }
-  if (typeof marchVegetationAt === 'function' && marchVegetationAt(x, z, r)) return false;
+  if (typeof marchVegetationAt === 'function' && marchVegetationAt(x, z, r, contact)) return false;
   return true;
 }
-function marchStepFree(x, z, nx, nz, r = 0.34) {
-  if (!marchLocalFree(nx, nz, r)) return false;
-  const delta = marchFloor(nx, nz) - marchFloor(x, z);
-  return Math.abs(delta) < Math.hypot(nx - x, nz - z) * 1.28 + 0.08;
+function marchStepFree(x, z, nx, nz, r = 0.34, contact) {
+  if (!marchLocalFree(nx, nz, r, contact)) return false;
+  return walkGradeAllows(x, z, nx, nz, marchFloor, 1.28, .08, true, contact);
 }
 function marchMove(state, dx, dz) {
-  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.24)),
-    sx = dx / steps,
-    sz = dz / steps;
-  const ox = state.x,
-    oz = state.z;
-  for (let j = 0; j < steps; j++) {
-    const x = state.x,
-      z = state.z;
-    if (marchStepFree(x, z, x + sx, z + sz)) {
-      state.x += sx;
-      state.z += sz;
-      continue;
-    }
-    if (sx && marchStepFree(x, z, x + sx, z)) state.x += sx;
-    if (sz && marchStepFree(state.x, z, state.x, z + sz)) state.z += sz;
-  }
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.18));
+  const ox = state.x, oz = state.z, contact = {};
+  const radius = state === game?.march ? bodyRadius(game) : 0.34;
+  const allowed = (x,z,c) => marchStepFree(state.x, state.z, x, z, radius, c);
+  for (let i = 0; i < steps; i++) walkSlideStep(state, dx / steps, dz / steps, allowed, contact);
   return Math.hypot(state.x - ox, state.z - oz);
 }
 function validMarchSave(g) {

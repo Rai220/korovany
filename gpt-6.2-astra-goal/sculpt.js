@@ -669,6 +669,68 @@ function interpolateSections(rows, step) {
   out.push(rows[rows.length - 1]);
   return out;
 }
+// Bake the grip, swept furniture and peened cap into a single draw call for the near camera.
+function forgeSwordHilt(parent) {
+  carved(parent, (s) => {
+    const wrap = 0x573b2e, iron = 0x464454, edge = 0xbac0b2;
+    const grip = new THREE.LatheGeometry([
+      new THREE.Vector2(.020, -.133), new THREE.Vector2(.024, -.108),
+      new THREE.Vector2(.0256, -.046), new THREE.Vector2(.023, .055), new THREE.Vector2(.021, .107),
+    ], 16);
+    s.add(grip, wrap, 0, 0, 0, 1, 1, 1.08);
+    grip.dispose();
+    const cord = [];
+    for (let i = 0; i <= 136; i++) {
+      const t = i / 136, ang = Math.PI * 17 * t;
+      const radius = .0217 + .0038 * Math.sin(Math.PI * t);
+      cord.push(new THREE.Vector3(radius*Math.sin(ang), -.122+.219*t, radius*1.08*Math.cos(ang)));
+    }
+    const binding = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cord), 136, .0023, 5, false);
+    s.add(binding, 0x75523b, 0, 0, 0, 1, 1, 1);
+    binding.dispose();
+    // Eight sides leave a narrow polished arris between the broad faces of the guard.
+    const stations = [
+      [-.141, .152, .005, .007], [-.135, .153, .008, .009], [-.108, .141, .0058, .0064],
+      [-.052, .118, .0083, .009], [-.016, .12, .012, .013], [0, .123, .015, .015],
+      [.016, .12, .012, .013], [.052, .118, .0083, .009], [.108, .141, .0058, .0064],
+      [.135, .153, .008, .009], [.141, .152, .005, .007],
+    ];
+    const rim = [[-1, -.52], [-.70, -1], [.70, -1], [1, -.52], [1, .52], [.70, 1], [-.70, 1], [-1, .52]];
+    const corners = [], uv = [], faces = [];
+    const vertex = (row, facet) => {
+      const [x, y, ry, rz] = stations[row], [dy, dz] = rim[facet % rim.length];
+      corners.push(x, y + ry*dy, rz*dz);
+      uv.push(x*3.1 + .5, facet/rim.length);
+    };
+    for (let row = 1; row < stations.length; row++) {
+      for (let face = 0; face < rim.length; face++) {
+        const i = corners.length/3;
+        vertex(row-1,face); vertex(row-1,face+1); vertex(row,face+1); vertex(row,face);
+        faces.push(i,i+1,i+2,i,i+2,i+3);
+      }
+    }
+    for (const row of [0, stations.length-1]) {
+      const i = corners.length/3;
+      for (let f = 0; f < rim.length; f++) vertex(row,f);
+      for (let f = 1; f < 7; f++) faces.push(i,i+(row ? f : f+1),i+(row ? f+1 : f));
+    }
+    const guard = geometry(corners, uv, faces);
+    s.add(guard, iron, 0, 0, 0, 1, 1, 1);
+    guard.dispose();
+    const nut = new THREE.LatheGeometry([
+      new THREE.Vector2(.007, -.191), new THREE.Vector2(.019, -.185), new THREE.Vector2(.032, -.167),
+      new THREE.Vector2(.033, -.159), new THREE.Vector2(.026, -.144), new THREE.Vector2(.0175, -.134),
+    ], 10).toNonIndexed();
+    nut.computeVertexNormals();
+    s.add(nut, edge, 0, 0, 0, 1, 1, .68);
+    nut.dispose();
+    for (const y of [-.131, .104]) {
+      s.drum(iron, 0, y, 0, .024, .009, .025);
+      s.drum(0xb99762, 0, y+.0045, 0, .0242, .0018, .0252);
+    }
+    s.drum(iron, 0, -.191, 0, .007, .0038, .0055);
+  });
+}
 function polishedBlade() {
   const c = document.createElement('canvas');
   c.width = 256;

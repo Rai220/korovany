@@ -548,10 +548,9 @@ function ground(x, z) {
   z = wrapped(z);
   return upliftedGround(x, z, surveyedGround(x, z), rockUplift(x, z));
 }
-function canClimbStep(x, z, nx, nz) {
+function canClimbStep(x, z, nx, nz, contact) {
   if (Math.abs(rockUplift(nx, nz)) < 0.35) return true;
-  const change = ground(nx, nz) - ground(x, z);
-  return change <= Math.hypot(wrapped(nx - x), wrapped(nz - z)) * 1.08 + 0.012;
+  return walkGradeAllows(x, z, nearest(nx,x), nearest(nz,z), ground, 1.08, .012, false, contact);
 }
 class RealmGeometry {
   constructor() {
@@ -648,8 +647,8 @@ class RealmGeometry {
     const cells = PERIOD / 12;
     return (((i % cells) + cells) % cells) * cells + (((j % cells) + cells) % cells);
   }
-  free(x, z, r = 0.34) {
-    if (this.roadsideEnding && roadsideBlocked(this.roadsideEnding, x, z, r)) return false;
+  free(x, z, r = 0.34, contact) {
+    if (this.roadsideEnding && roadsideBlocked(this.roadsideEnding, x, z, r, contact)) return false;
     for (let i = Math.floor((x - r) / 12); i <= Math.floor((x + r) / 12); i++)
       for (let j = Math.floor((z - r) / 12); j <= Math.floor((z + r) / 12); j++) {
         const cell = this.obstacleCells.get(this.cellKey(i, j));
@@ -657,7 +656,7 @@ class RealmGeometry {
         for (const [left, right, top, bottom] of cell) {
           const dx = wrapped(x - (left + right) / 2),
             dz = wrapped(z - (top + bottom) / 2);
-          if (Math.abs(dx) < (right - left) / 2 + r && Math.abs(dz) < (bottom - top) / 2 + r) return false;
+          if (walkBoxBlocks(dx, dz, (right - left) / 2, (bottom - top) / 2, r, contact)) return false;
         }
       }
     return true;

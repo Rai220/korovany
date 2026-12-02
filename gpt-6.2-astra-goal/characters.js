@@ -540,7 +540,7 @@ function castArmor(style, add) {
         [w, 0, 1],
         [0, -h, 0.5],
       ]) {
-        points.push(held(off, v, d));
+        points.push(held(off, v, style.playerBlade ? .1 + (d - .1) * (.99/.73) : d));
         uv.push(u, d);
       }
     }
@@ -737,6 +737,10 @@ function costumeGeometry(style) {
 function appearance(kind, tag = '', unarmed = false, identity = null) {
   const style = roleCostume(kind, tag);
   dressFieldActor(style, personalCut(kind, tag, identity));
+  if (tag === 'hero' && !unarmed && style.blade) {
+    style.playerBlade = true;
+    style.id += '/hero-blade';
+  }
   if (tag === 'hero' && !unarmed && !style.shield) {
     style.shield = true;
     style.id += '/shield';

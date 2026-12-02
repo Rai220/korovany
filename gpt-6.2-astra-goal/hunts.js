@@ -57,14 +57,14 @@ function huntState(id) {
     hits: 0,
   });
 }
-function huntSolid(x, z, r, who) {
+function huntSolid(x, z, r, who, contact) {
   if (game.inside || game.delivery || !game.hunts) return false;
   return Object.values(game.hunts).some(
     (m) =>
       m !== who &&
       m.hp > 0 &&
-      Math.hypot(x - m.x, z - m.z) < r + (m.hunt === 'pale' ? 0.55 : 0.75) &&
-      !(who === game && game.air > 1.95),
+      !(who === game && game.air > 1.95) &&
+      walkDiscBlocks(wrapped(x - m.x), wrapped(z - m.z), r + (m.hunt === 'pale' ? 0.55 : 0.75), contact),
   );
 }
 function huntMove(m, dx, dz) {

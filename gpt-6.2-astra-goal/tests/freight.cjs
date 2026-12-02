@@ -162,8 +162,8 @@ async function checkFreight(
         );
       });
     await page.goto(url);
-    await page.locator('#begin:enabled').evaluate((button) => button.click());
-    await page.waitForFunction(() => active && !!world?.renderer.info.render.frame && !!freight, null, {
+    await page.locator('#relay-entry:enabled').evaluate((button) => button.click());
+    await page.waitForFunction(() => active && game.relay?.staffed && !!world?.renderer.info.render.frame && !!freight, null, {
       timeout: 120000,
     });
     await page.evaluate(() => {
@@ -172,6 +172,9 @@ async function checkFreight(
       closeModal();
       keys.clear();
       game.story.started = true;
+      game.horseRange = newHorseRange(game);
+      game.horseRange.witnessed = true;
+      game.horseRange.cooldown = 999;
       const dst = freight.yards.get('crossing');
       Object.assign(game, { x: dst.x + 2.55, z: dst.z + 2.64, air: 0, vy: 0, yaw: 0, pitch: 0 });
       window.weighAim = (p, y) => {

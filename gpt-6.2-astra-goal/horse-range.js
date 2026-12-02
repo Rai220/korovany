@@ -580,6 +580,9 @@ function horseRangeTick(g, dt) {
         9;
     if (
       !r.witnessed &&
+      !swing && !g.blockTime &&
+      !(map === 'road' ? g.actors : g.marchFauna || []).some(a => a.hp > 0 &&
+        (a.team === 'hostile' || a.marchFoe && a.engaged) && rangeMapDist(map,a,observer)<7) &&
       closest &&
       !atBarracks &&
       (nearestDistance < 20 ||

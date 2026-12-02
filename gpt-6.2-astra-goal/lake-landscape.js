@@ -43,12 +43,12 @@ function marchFlora() {
   }
   return marchTrees;
 }
-function marchVegetationAt(x, z, r) {
+function marchVegetationAt(x, z, r, contact) {
   marchFlora();
   for (let a = Math.floor((x - r - 0.4) / 8); a <= Math.floor((x + r + 0.4) / 8); a++)
     for (let b = Math.floor((z - r - 0.4) / 8); b <= Math.floor((z + r + 0.4) / 8); b++)
       for (const tree of marchTreeCells.get(a + ',' + b) || [])
-        if (Math.hypot(x - tree.x, z - tree.z) < r + tree.r) return true;
+        if (walkDiscBlocks(x - tree.x, z - tree.z, r + tree.r, contact)) return true;
   return false;
 }
 function marchPlacard(text, wide = 3.4) {
@@ -1544,8 +1544,12 @@ function renderMarch(realm, s, t, attackAnim, bob) {
       realm.guardKick.value,
       realm.guardLift.value,
     );
-    if (attackAnim > 0 && s.weapon === 'sword')
-      capturedBody(v.hero, playerSwordTake(s), 1 - attackAnim, v.hero.userData.heroBladePose ||= []);
+    if (attackAnim > 0 && s.weapon === 'sword') {
+      const phase = 1 - attackAnim;
+      capturedBody(v.hero,playerSwordTake(s),swordMotionPhase(activeSword,phase),v.hero.userData.heroBladePose ||= []);
+      swordBearingPose(v.hero,activeSword,phase);
+      alignSwordArm(v.hero,s,activeSword,phase);
+    }
     const dx = Math.sin(s.yaw) * 3.5 + Math.cos(s.yaw) * 0.69,
       dz = Math.cos(s.yaw) * 3.5 - Math.sin(s.yaw) * 0.69;
     let fraction = 1;
