@@ -51,8 +51,7 @@ const { chromium } = require('playwright'),
     assert.ok(sources.length > 10);
     for (const source of sources) assert.ok(new URL(source, url).href.startsWith(base.href), source);
     await page.addInitScript(() => {
-      // The scripted pursuit assumes an able-bodied runner. Keep the opponents reproducible
-      // across this playthrough, including new games created after a reload.
+      // Replay the same opponents and escort patterns after a reload.
       const sample = crypto.getRandomValues.bind(crypto);
       crypto.getRandomValues = (values) => {
         if (values instanceof Uint32Array && values.length === 1) {
@@ -81,7 +80,7 @@ const { chromium } = require('playwright'),
         soundOn = false;
         window.nativeRAF = window.requestAnimationFrame.bind(window);
         // The first real frame dismisses the loading screen. Simulation after that frame uses tick().
-        window.requestAnimationFrame = callback =>
+        window.requestAnimationFrame = (callback) =>
           $('entry-loading').hidden ? 0 : window.nativeRAF(callback);
         window.tick = (n) => {
           for (let i = 0; i < n; i++) {
@@ -111,7 +110,7 @@ const { chromium } = require('playwright'),
             keys.add('ShiftLeft');
             tick(1);
             keys.clear();
-            if (distance(p, game) < 0.1) {
+            if (distance(p, game) < 0.012) {
               plan = detour(game, t);
               via = plan.shift();
             }
@@ -119,36 +118,100 @@ const { chromium } = require('playwright'),
           }
           return false;
         };
+        window.convoyThreat = () => {
+          const shots = game.wagon.convoy?.shots || [];
+          return shots.find(
+            (a) =>
+              distance(a, game) < 5.8 && wrapped(game.x - a.x) * a.dx + wrapped(game.z - a.z) * a.dz > 0,
+          );
+        };
+        window.guardAgainst = (target) => {
+          if (game.weapon !== 'sword') key('Digit1');
+          face(target);
+          keys.add('KeyR');
+        };
         window.battle = (tag, limit = 4200) => {
           for (let i = 0; i < limit; i++) {
             if (game.health <= 0 || $('dialog').open)
               throw Error('Cannot fight ' + game.health + ' ' + $('dialog-title').textContent);
             const enemies = game.actors
-              .filter((a) => a.tag === tag && a.hp > 0)
+              .filter(
+                (a) => a.hp > 0 && (tag ? a.tag === tag : a.team === 'hostile' && distance(a, game) < 10.5),
+              )
               .sort((a, b) => distance(a, game) - distance(b, game));
             if (!enemies.length) {
               if (game.weapon !== 'sword') key('Digit1');
               game.pitch = 0;
               return true;
             }
-            const t = enemies[0];
+            const t = enemies[0],
+              dist = distance(t, game);
+            const cut = enemies
+              .filter((e) => e.windup > 0 && distance(e, game) < 3.55)
+              .sort((a, b) => a.windup - b.windup)[0];
+            const arrow = convoyThreat();
+            const protectWagon = !game.robbed && (tag === 'first' || tag === 'escort');
+            const w = game.wagon,
+              dx = wrapped(t.x - game.x),
+              dz = wrapped(t.z - game.z);
+            const cartX = wrapped(w.x - game.x),
+              cartZ = wrapped(w.z - game.z);
+            const along = clamp((cartX * dx + cartZ * dz) / Math.max(0.01, dist * dist), 0, 1);
+            const cartInLine = Math.hypot(cartX - along * dx, cartZ - along * dz) < 6.6;
             face(t);
-            const dist = distance(t, game);
-            if (dist > 3.2 && dist < 22 && game.arrows && game.arm !== 'lost' && visiblePath(game, t)) {
+            if (cut && (!arrow || cut.windup < 0.13)) {
+              // The blow lands when the wind-up ends. Keep the shield toward the attacker through contact.
+              guardAgainst(cut);
+            } else if (arrow) {
+              guardAgainst({ x: arrow.startX, z: arrow.startZ });
+            } else if (
+              protectWagon &&
+              (distance(w, game) < 8.2 || (dist > 3.2 && cartInLine && distance(w, game) < 16))
+            ) {
+              // The attackers and the wagon cross paths in the forest. Draw the fighters away from the
+              // horses and axle before committing a swing; a disabled cart tests a different raid.
+              const normalX = dz / Math.max(0.1, dist),
+                normalZ = -dx / Math.max(0.1, dist);
+              const flanks = [-1, 1]
+                .map((side) => ({ x: w.x + side * normalX * 9.5, z: w.z + side * normalZ * 9.5 }))
+                .filter((p) => world.free(p.x, p.z, bodyRadius(game)))
+                .sort((a, b) => distance(a, game) - distance(b, game));
+              const flank = flanks[0];
+              if (flank && distance(flank, game) > 0.65) {
+                face(flank);
+                keys.add('KeyW');
+              } else {
+                face(w);
+                keys.add('KeyS');
+              }
+            } else if (
+              !cartInLine &&
+              dist > 4.1 &&
+              dist < 22 &&
+              game.arrows &&
+              game.arm !== 'lost' &&
+              visiblePath(game, t)
+            ) {
               if (game.weapon !== 'bow') key('Digit2');
-              game.pitch = Math.atan2(ground(t.x, t.z) - ground(game.x, game.z) - 0.18, dist);
-              key('KeyF');
-            } else if (dist > 2.75) {
+              game.pitch = Math.atan2(
+                walkingSurface(t.x, t.z) - walkingSurface(game.x, game.z) - 0.39,
+                dist,
+              );
+              if (game.stamina > 25) key('KeyF');
+            } else if (dist > 2.7) {
+              if (game.weapon !== 'sword') key('Digit1');
               keys.add('KeyW');
-              keys.add('ShiftLeft');
+              if (dist > 5.6 && game.stamina > 40) keys.add('ShiftLeft');
             } else {
               if (game.weapon !== 'sword') key('Digit1');
               game.pitch = 0;
-              if (t.windup > 0.12) keys.add('KeyR');
-              else key('KeyF');
+              if (protectWagon && aimedEnemy(3.18, 0.82)?.tag !== tag) {
+                keys.add('KeyA');
+              } else if (game.stamina > 42 && (t.mind?.mode === 'guard' || t.kind === 'regent'))
+                key('KeyG');
+              else if (game.stamina > 23) key('KeyF');
             }
-            if (dist < 2.8 && i % 45 === 0) key('KeyG');
-            if (game.health < 53 && game.bandages) key('KeyH');
+            if ((game.bleed || game.health < 53) && game.bandages) key('KeyH');
             tick(1);
             keys.clear();
           }
@@ -163,9 +226,25 @@ const { chromium } = require('playwright'),
         await page.waitForTimeout(30);
       };
     const travel = async (i) => {
+      // A living opponent inside nine metres locks the travel map, also after resuming a save.
+      // Finish that nearby encounter, then make the map request with the same controls as a player.
+      await ev(() => {
+        if (game.actors.some((a) => a.team === 'hostile' && a.hp > 0 && distance(a, game) < 9))
+          battle(null);
+      });
       await press('m');
       await page.locator('[data-travel="' + i + '"]').click();
-      assert.equal(await ev(() => zoneAt(game.x, game.z)), i);
+      const region = await ev(() => zoneAt(game.x, game.z));
+      if (region !== i) {
+        const status = await ev(() => ({
+          note: $('map-note')?.textContent,
+          position: [game.x, game.z],
+          foes: game.actors
+            .filter((a) => a.team === 'hostile' && a.hp > 0 && distance(a, game) < 12)
+            .map((a) => [a.tag, a.kind, a.hp]),
+        }));
+        throw Error('Region ' + i + ' was not reached: ' + JSON.stringify(status));
+      }
     };
     const starts = [];
     await install();
@@ -184,18 +263,57 @@ const { chromium } = require('playwright'),
     assert.equal(await ev(() => game.air), 0);
     await ev(() => battle('first'));
     assert.equal(await ev(() => game.stage), 1);
-    assert.ok(await ev(() => walkTo(() => game.wagon, 3.6)));
-    await press('e');
+    // The first skirmish can spill onto the road. A stray arrow can sound the convoy alarm;
+    // pressing E at an already-alarmed tailboard would claim the cargo before this pursuit starts.
+    const convoyStatus = () =>
+      ev(() => ({
+        alarm: !!game.wagon.convoy?.alarm,
+        cargo: game.robbed,
+        stage: game.stage,
+        wounded: [game.arm, game.eye, game.leg],
+        hits: game.hits,
+        velocity: game.wagon.convoy?.speed,
+        archers: game.wagon.convoy?.archers.map((a) => a.hp),
+        axle: game.wagon.convoy?.axle,
+      }));
+    if (!(await convoyStatus()).alarm) {
+      assert.ok(await ev(() => walkTo(() => (game.wagon.convoy?.alarm ? game : game.wagon), 3.6)));
+      if (!(await convoyStatus()).alarm) await press('e');
+    }
+    const alarm = await convoyStatus();
+    console.log('Convoy alarm before fighting escorts', alarm);
+    assert.ok(alarm.alarm && alarm.cargo === 0 && alarm.stage === 1 && alarm.axle > 0);
     assert.ok(await ev(() => game.actors.some((a) => a.tag === 'escort' && a.team === 'hostile')));
-    await ev(() => battle('escort'));
     const pursuit = await ev(() => {
       const w = game.wagon;
       let road = nearestConvoyRoad(game),
-        guarded = 0;
-      for (let i = 0; i < 1200 && game.health > 0 && !$('dialog').open; i++) {
-        const rear = convoyPlace(w, 0, -3.1);
-        if (distance(game, rear) < 0.6 && interactable()?.a === w)
-          return { caught: true, guarded, speed: w.convoy.speed, elapsed: i * 0.04 };
+        guarded = 0,
+        layBy;
+      // On a broken leg, even a rested hero cannot outrun six metres per second.
+      // Choose a clear shoulder and watch one circuit if the wagon has already pulled away.
+      function interceptPoint() {
+        const start = nearestConvoyRoad(game);
+        for (const ahead of [9, 14, 4, -6, 20]) {
+          const p = convoyRoad(start + ahead);
+          for (const side of [-1.83, 1.83]) {
+            const point = { x: p.x + side * Math.cos(p.angle), z: p.z - side * Math.sin(p.angle) };
+            if (
+              world.free(point.x, point.z, bodyRadius(game)) &&
+              !game.actors.some((a) => a.hp > 0 && distance(a, point) < 2.8)
+            )
+              return point;
+          }
+        }
+        return convoyRoad(start + 9);
+      }
+      for (let i = 0; i < 2450 && game.health > 0 && !$('dialog').open; i++) {
+        const rear = convoyPlace(w, 0, -3.1),
+          local = convoyLocal(w, game.x, game.z);
+        const cargoInReach = local.z < -0.98 && Math.abs(local.x) < 2.85 && distance(game, w) < 4.05;
+        if (guarded && w.convoy.elapsed > 2.6 && cargoInReach && interactable()?.a === w)
+          return { caught: true, guarded, speed: w.convoy.speed, elapsed: i * 0.04, shoulder: !!layBy };
+        if (!layBy && (game.leg === 'lost' || (i > 400 && distance(game, w) > 28)))
+          layBy = interceptPoint();
         // Follow the ring road through its bends. Close on the tailboard from behind.
         if (i % 6 === 0) {
           let nearest = road,
@@ -209,14 +327,20 @@ const { chromium } = require('playwright'),
           }
           road = nearest;
         }
-        face(distance(game, rear) < 7 ? rear : convoyRoad(road + 3.8));
-        keys.add('KeyW');
-        const arrow = w.convoy.shots.find((a) => distance(a, game) < 4.4);
+        const arrow = convoyThreat();
         if (arrow) {
-          face({ x: arrow.startX, z: arrow.startZ });
-          keys.add('KeyR');
+          guardAgainst({ x: arrow.startX, z: arrow.startZ });
           guarded++;
-        } else keys.add('ShiftLeft');
+        } else if (layBy) {
+          if (distance(game, layBy) > 0.19) {
+            face(layBy);
+            keys.add('KeyW');
+          } else face(w);
+        } else {
+          face(distance(game, rear) < 7 ? rear : convoyRoad(road + 3.8));
+          keys.add('KeyW');
+          if (game.stamina > 26) keys.add('ShiftLeft');
+        }
         if ((game.bleed || game.health < 48) && game.bandages) key('KeyH');
         tick(1);
         keys.clear();
@@ -227,6 +351,9 @@ const { chromium } = require('playwright'),
         hero: [game.x, game.z, game.health, game.leg],
         wagon: [w.x, w.z, w.convoy.speed],
         road,
+        layBy,
+        hits: game.hits,
+        arms: [game.arm, game.eye],
         modal: $('dialog-title').textContent,
       };
     });
@@ -234,6 +361,12 @@ const { chromium } = require('playwright'),
     console.log('PASS caught the moving rear under fire', pursuit);
     await press('e');
     assert.equal(await ev(() => game.stage), 2);
+    // Take the moving load while still beside the team, then turn and fight the pursuers.
+    // The guards remain hostile after the bale has been cut from the cart.
+    await ev(() => battle('escort'));
+    assert.ok(await ev(() => game.actors.filter((a) => a.tag === 'escort').every((a) => a.hp <= 0)));
+    console.log('PASS guarded cargo claimed and escort defeated', await convoyStatus());
+
     await ev(() => {
       window.forestShop = () => game.actors.find((a) => a.tag === 'shop' && a.x < 0 && a.z > 0);
       return walkTo(forestShop, 2.5);
@@ -243,6 +376,11 @@ const { chromium } = require('playwright'),
     const money = await ev(() => game.coins);
     await page.click('[data-buy="0"]');
     assert.equal(await ev(() => game.coins), money - 6);
+    // Spend the wages from the actual cargo delivery on any injuries sustained in the raid.
+    for (const id of [6, 3, 4]) {
+      const part = page.locator('[data-buy="' + id + '"]');
+      if (await part.isEnabled()) await part.click();
+    }
     await page.click('#close');
     await ev(() => {
       world.lod(game.x, game.z);
@@ -357,6 +495,31 @@ const { chromium } = require('playwright'),
       await travel(0);
       await visit();
       await page.click('#reply0');
+      // Niv's testimony costs an actual bandage. The mill merchant shares Elda's yard and
+      // will trade once the initial conversation is over. Refit with earned wages before the road.
+      if (
+        await ev(
+          () =>
+            game.bandages < 5 ||
+            game.health < maxHealth() * 0.8 ||
+            game.leg === 'lost' ||
+            game.arm === 'lost',
+        )
+      ) {
+        assert.ok(
+          await ev(() =>
+            walkTo(() => game.actors.find((a) => a.tag === 'shop' && a.x < 0 && a.z < 0), 2.2),
+          ),
+        );
+        await press('e');
+        const bandage = page.locator('[data-buy="0"]');
+        while ((await ev(() => game.bandages < 5)) && (await bandage.isEnabled())) await bandage.click();
+        for (const id of [6, 3, 1, 4]) {
+          const treatment = page.locator('[data-buy="' + id + '"]');
+          if (await treatment.isEnabled()) await treatment.click();
+        }
+        await page.click('#close');
+      }
       await visit();
       await page.click('#reply0');
       assert.ok(await ev(() => walkTo(() => places.rider, 2.6)));
