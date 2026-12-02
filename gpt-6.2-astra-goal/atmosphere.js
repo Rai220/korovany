@@ -18,19 +18,7 @@ function waitForCountryHour(s, hour) {
   s.worldSeconds = now + (ahead < 1e-6 ? COUNTRY_DAY : ahead);
 }
 function countryWeather(s, seconds) {
-  const x = wrapped(s.x),
-    z = wrapped(s.z),
-    u = (x * 2 * Math.PI) / PERIOD,
-    v = (z * 2 * Math.PI) / PERIOD;
-  const ridge = (1 - rimBlend(x, z)) * terrainFade(10, 55, x) * terrainFade(11, 57, z);
-  const drift = seconds / COUNTRY_DAY;
-  // Overlapping fronts travel through the periodic map. Mountain passes force moisture out of the air.
-  const front =
-    0.4 +
-    0.23 * Math.sin(drift * 6.81 + 0.88 * Math.sin(u - v) + 0.66 * Math.cos(v)) +
-    0.17 * Math.sin(drift * 13.51 + u - 0.46 * Math.sin(v)) +
-    0.24 * ridge;
-  return terrainFade(0.44, 0.82, front);
+  return countryFront(s, seconds).rain;
 }
 function countryAlmanac(s) {
   const seconds = countrySeconds(s),
@@ -38,7 +26,7 @@ function countryAlmanac(s) {
   const day = Math.floor(seconds / COUNTRY_DAY) + 1,
     minute = Math.floor(hour * 60 + 1e-6);
   const sunHeight = 0.735 * Math.cos(((hour - 12) * Math.PI) / 12) + 0.047;
-  const rain = countryWeather(s, seconds),
+  const front = countryFront(s, seconds), rain = front.rain,
     night = 1 - terrainFade(-0.25, 0.023, sunHeight);
   const name =
     hour < 4.6 || hour >= 21.1
@@ -60,13 +48,14 @@ function countryAlmanac(s) {
     (1 - rain) *
     terrainFade(0.18, 0.82, 0.67 + 0.28 * Math.sin(day * 1.87));
   const weather =
-    rain > 0.65 ? 'Дождь' : rain > 0.27 ? 'Облачно' : aurora > 0.37 ? 'Северное сияние' : 'Ясно';
+    front.kind === 'fair' && aurora > 0.37 ? 'Северное сияние' : front.label;
   return {
     day,
     hour,
     time: String(Math.floor(minute / 60) % 24).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0'),
     name,
     weather,
+    front,
     night,
     aurora,
     rain,
@@ -112,6 +101,13 @@ function createCountrySky(realm, alpine = false) {
     keyTint: uniform(new THREE.Color()),
     wind: uniform(0),
     wet: uniform(0),
+    groundFilm: uniform(0),
+    groundPool: uniform(0),
+    weatherSite: uniform(new THREE.Vector2()),
+    regionalScale: uniform(0),
+    weatherTime: uniform(0),
+    weatherActive: uniform(0),
+    skyFlash: uniform(0),
     daylight: uniform(1),
     twilight: uniform(0),
     aurora: uniform(0),
@@ -139,6 +135,7 @@ function createCountrySky(realm, alpine = false) {
       uniform sampler2D daySky,eveningSky,starSky,stormSky,distantRelief; uniform float showRidges; uniform vec3 lightDirection;
       uniform vec3 sunny,moon,horizon,keyTint;
       uniform float wind,wet,daylight,twilight,aurora,dim,mobile;
+      ${frontSkyGLSL}
       float azimuth(vec3 v){return atan(v.z,v.x)*.15915494;}
       void main(){
         vec3 r=normalize(gaze);
@@ -191,7 +188,24 @@ function createCountrySky(realm, alpine = false) {
         vec3 over=texture2D(stormSky,vec2(a+.41+drift*2.,v*.998+.001)).rgb;
         float l=dot(over,vec3(.23,.59,.18));
         vec3 front=mix(horizon*.38,horizon*1.48,pow(clamp(l,0.,1.),1.45))+mix(vec3(.003,.005,.009),vec3(.018,.027,.047),daylight);
-        sky=mix(sky,front,wet*.88);
+        if(weatherActive>.5){
+          // Intersect the line of sight with the hanging underside of the weather band.
+          // Its low skirt and upper deck cross the player at different times.
+          vec2 groundRay=weatherSite+r.xz*min(160.,34./max(.16,r.y+.065));
+          float broad=cloudBank(groundRay);
+          float base=smoothstep(.14,.90,broad+.13*(l-.44));
+          vec3 billow=texture2D(stormSky,vec2(a+.43+weatherTime*.00017,v*.72+.11)).rgb;
+          float pockets=dot(billow,vec3(.24,.60,.16));
+          float veil=smoothstep(.42,.91,broad+.16*(pockets-.5))*(1.-smoothstep(.02,.26,y));
+          float ragged=.5+.5*sin(a*229.+2.6*sin(a*89.+weatherTime*.033)+y*11.);
+          float shaft=veil*(.63+.37*ragged)*(.69+.31*pockets);
+          float lip=smoothstep(.37,.71,broad)*(1.-smoothstep(.72,.92,broad));
+          vec3 deck=mix(front*.62,front*1.16,pockets);
+          deck+=keyTint*(.026+.117*pow(facing,6.))*lip*(.14+.86*daylight);
+          sky=mix(sky,deck,.93*base);
+          sky=mix(sky,horizon*vec3(.67,.77,.87),shaft*.66);
+          sky+=skyFlash*vec3(.30,.37,.49)*(.16+.84*base);
+        }else sky=mix(sky,front,wet*.88);
         sky=mix(horizon,sky,smoothstep(-.060,.078,r.y));
         if(showRidges>.5 && r.y<.55){
           float angle=asin(clamp(r.y,-.999,.999));
@@ -301,7 +315,7 @@ function lightSettlement(realm, s, t, lamp) {
       : 0;
     if (p) l.position.set(p.x, p.y, p.z);
   }
-  const pane = realm.matCache.get(0x364842);
+  const pane = realm.mat(0x364842);
   if (pane) {
     pane.emissive.setRGB(1, 0.38, 0.078);
     pane.emissiveIntensity = lamp * 0.92;
@@ -427,7 +441,7 @@ function updateCountryAir(realm, s, t) {
   const low = keys[hi - 1],
     high = keys[hi],
     mix = terrainFade(low[0], high[0], a.hour);
-  const storm = a.rain,
+  const storm = a.rain, front = a.front, overcast = front.cloud,
     altitude = ground(s.x, s.z);
   realm.air = a;
   const rise = ((a.hour - 6) * Math.PI) / 12,
@@ -453,15 +467,15 @@ function updateCountryAir(realm, s, t) {
   colour(realm.scene.fog.color, 1);
   const gray = (realm.stormColour ||= new THREE.Color());
   gray.setRGB(0.028 + 0.21 * daylight, 0.05 + 0.22 * daylight, 0.073 + 0.235 * daylight);
-  realm.scene.fog.color.lerp(gray, storm * 0.73);
+  realm.scene.fog.color.lerp(gray, overcast * .68 + storm * .14);
   const damp = 1 - terrainFade(3, 24, Math.abs(wrapped(s.z) - streamZ(s.x)));
   const dawn = 1 - terrainFade(0.25, 2.9, Math.abs(a.hour - 6.15));
   realm.scene.fog.density =
-    0.0042 + 0.0033 * storm + 0.0012 * night + 0.0015 * dawn * damp - 0.0008 * terrainFade(7, 26, altitude);
+    0.0042 + .0081 * front.fog + .0017 * storm + 0.0012 * night + 0.0015 * dawn * damp - 0.0008 * terrainFade(7, 26, altitude);
   realm.horizonHaze.value = 0.64 + 0.26 * storm;
   colour(realm.sun.color, 4);
   realm.sun.color.lerp(gray.setRGB(0.74, 0.81, 0.91), storm * 0.8);
-  realm.sun.intensity = THREE.MathUtils.lerp(low[5], high[5], mix) * (1 - 0.75 * storm);
+  realm.sun.intensity = THREE.MathUtils.lerp(low[5], high[5], mix) * (1 - .48 * overcast - .28 * storm);
   colour(realm.skylight.color, 2);
   colour(realm.skylight.groundColor, 3);
   countryLeafBounce.value
@@ -472,7 +486,7 @@ function updateCountryAir(realm, s, t) {
   u.keyTint.value.copy(realm.sun.color);
   u.dim.value = night;
   u.wet.value = storm;
-  facadeWeather.value = storm;
+  facadeWeather.value = front.wetness;
   u.daylight.value = daylight;
   u.twilight.value = bright;
   u.aurora.value = a.aurora;
@@ -486,10 +500,10 @@ function updateCountryAir(realm, s, t) {
     Math.min(1, night + 0.39 * (1 - terrainFade(-0.09, 0.17, a.sunHeight))),
   );
   lightSettlement(realm, s, t, lamp);
-  realm.rain.visible = storm > 0.15;
-  realm.rain.position.set(s.x, altitude + 4 - ((t * 7) % 4), s.z);
-  realm.rain.geometry.setDrawRange(0, prefs.quality === 'light' ? 120 : 460);
-  realm.rain.material.opacity = 0.29 * storm;
+  updateFrontView(realm, s, front, altitude + (s.air || 0), walkingSurface);
+  const flash = u.skyFlash.value;
+  realm.skylight.intensity += .52 * flash;
+  realm.sun.intensity += .37 * flash;
   realm.birds.visible = night < 0.66 && storm < 0.78;
   realm.motes.visible = storm < 0.68;
   if (realm.countryShafts) {

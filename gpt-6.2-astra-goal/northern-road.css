@@ -1,0 +1,51 @@
+#north-entry {
+  width: 100%;
+  min-height: 125px;
+  margin-bottom: 10px;
+  background:
+    linear-gradient(90deg, #101917ed 0%, #162021ae 38%, #26332b12 72%),
+    url('./assets/north/coast.webp') 59% 52% / cover;
+  border-color: #827b5e;
+}
+#north-entry strong {
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+}
+#north-entry small {
+  color: #edd293;
+}
+#north-entry .north-blurb {
+  display: block;
+  max-width: 38ch;
+  margin-top: 0.32rem;
+  color: #e8e1d2;
+  line-height: 1.35;
+}
+.north-sheet .field-print,
+.north-journal-cover {
+  background: #233633 url('./assets/north/coast.webp') 67% center / cover;
+}
+.north-journal-cover {
+  height: clamp(74px, 13vh, 120px);
+  margin: 0.4rem 0 0.8rem;
+  border: 1px solid #625e4d;
+}
+.north-dial {
+  display: flex;
+  gap: 0.35rem;
+  align-items: stretch;
+  margin: 0.5rem 0;
+}
+.north-dial span {
+  border: 1px solid #726d60;
+  flex: 1;
+  text-align: center;
+  padding: 0.4rem;
+  border-radius: 2px;
+}
+.north-dial .chalk {
+  border-bottom: 3px solid #e4ddc4;
+}
+.north-dial .chosen {
+  color: #211b10;
+  background: #d2b77a;
+}

@@ -38,6 +38,7 @@ function trailCompass(player, target) {
   pen.lineTo(width / 2, 27);
   pen.fill();
   if (!target || player.inside) return;
+  if (player.march) target = farlandRoute(player,target)?.waypoint || target;
   const dx = target.x - player.x,
     dz = target.z - player.z;
   const a = Math.atan2(-(player.march ? dx : wrapped(dx)), -(player.march ? dz : wrapped(dz)));

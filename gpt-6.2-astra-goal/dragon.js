@@ -154,6 +154,7 @@ function dragonMode(d, mode, span) {
   }
 }
 function beginDragon(d) {
+  if (dragonOutOnRange(game)) return;
   if (d.engaged || d.hp <= 0) return;
   d.engaged = true;
   d.far = 0;
@@ -435,6 +436,7 @@ function nextDragonMove(d) {
 function dragonTick(dt) {
   const s = game;
   if (!s || s.inside || s.dungeon || s.delivery || s.health <= 0) return;
+  if (dragonOutOnRange(s)) return;
   const home = distance(s, dragonSite);
   if (!s.dragon && home > 78) return;
   const d = wakeDragon(s);
@@ -491,7 +493,7 @@ function dragonTick(dt) {
 }
 function dragonTarget(range, cone) {
   const d = game?.dragon;
-  if (!d || game.inside || game.delivery || d.hp <= 0) return null;
+  if (!d || dragonOutOnRange(game) || game.inside || game.delivery || d.hp <= 0) return null;
   const dx = wrapped(d.x - game.x),
     dz = wrapped(d.z - game.z);
   if (Math.hypot(dx, dz) > range + 4.7) return null;
@@ -590,7 +592,7 @@ function dragonWingSurface(d, x, z) {
 }
 function dragonArrowHit(a) {
   const d = game?.dragon;
-  if (!d || game.inside || game.delivery || d.hp <= 0) return null;
+  if (!d || dragonOutOnRange(game) || game.inside || game.delivery || d.hp <= 0) return null;
   const dx = wrapped(a.x - d.x),
     dz = wrapped(a.z - d.z);
   if (Math.abs(dx) > 8 || Math.abs(dz) > 8) return null;
@@ -623,7 +625,7 @@ function dragonShell(d, zone, type) {
 }
 function dragonHit(amount, byPlayer, type = 'melee') {
   const d = wakeDragon();
-  if (!byPlayer || d.hp <= 0 || !(amount > 0) || game.inside || game.delivery) return false;
+  if (dragonOutOnRange(game) || !byPlayer || d.hp <= 0 || !(amount > 0) || game.inside || game.delivery) return false;
   if (heroLevel() < 5) {
     beginDragon(d);
     if (!d.warning) {
@@ -1400,7 +1402,7 @@ function plantDragonFoot(rig, leg, wave, gait, weight) {
   contact.set(hip.position.x + knee.position.x + ankle.position.x, 0, z);
   rig.g.localToWorld(contact);
   contact.y =
-    walkingSurface(contact.x, contact.z) +
+    (rig.rangeFloor || walkingSurface)(contact.x, contact.z) +
     0.015 +
     0.21 * gait * Math.max(0, Math.cos(Math.asin(clamp(wave, -1, 1)))) * Math.max(0, wave);
   rig.body.worldToLocal(contact);
@@ -1976,11 +1978,12 @@ function renderDragonEffects(scene, d, t, s) {
 function drawDragon(realm, s, t) {
   const d = s.dragon,
     range = d ? distance(d, s) : Infinity,
-    visible = !!d && !s.inside && !s.dungeon && range < 74;
+    visible = !!d && !dragonOutOnRange(s) && !s.inside && !s.dungeon && range < 74;
   if (!realm.sargat && !visible) return;
   const scene = (realm.sargat ||= buildDragonScene(realm));
   scene.rig.g.visible = scene.fx.visible = scene.shade.visible = visible;
   if (!visible) return;
+  scene.rig.rangeFloor = null;
   const g = scene.rig.g,
     floor = walkingSurface(d.x, d.z),
     c = Math.cos(d.yaw),

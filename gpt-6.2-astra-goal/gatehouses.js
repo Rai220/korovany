@@ -513,6 +513,11 @@ function leadedWindowMaterial() {
        diffuseColor.rgb*=mix(glass,pewter,lead);`,
         )
         .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+       totalEmissiveRadiance *= (1.-lead)*(.67+.33*tint);`,
+        )
+        .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
        roughnessFactor=mix(.15+.08*tint,.68,lead);`,

@@ -429,16 +429,22 @@ function campWait() {
   modal(
     'Привал',
     'Время в пути',
-    '<p>Выберите час, в который продолжите путь.</p>' +
-      actions(
-        [
-          [6, 'Рассвет · 06:00'],
-          [12, 'Полдень · 12:00'],
-          [18, 'Вечер · 18:00'],
-          [23, 'Ночь · 23:00'],
-        ].map(([h, s]) => ['wait-' + h, s]),
-      ),
+    frontForecastCard(game) +
+      actions([
+        ...[ [6, 'Рассвет · 06:00'], [12, 'Полдень · 12:00'], [18, 'Вечер · 18:00'], [23, 'Ночь · 23:00'] ]
+          .map(([h, title]) => ['wait-' + h, title]),
+        ...(countryFront(game).cloud >= .53 || countryFront(game).rain > .11
+          ? [['wait-front','Переждать непогоду']] : []),
+      ]),
   );
+  if ($('wait-front')) $('wait-front').onclick=()=>{
+    waitForFrontBreak(game);
+    game.stamina=100;
+    closeModal();
+    drawHud();
+    notify('Фронт прошёл · '+countryAlmanac(game).time);
+    capture();
+  };
   for (const h of [6, 12, 18, 23])
     $('wait-' + h).onclick = () => {
       waitForCountryHour(game, h);

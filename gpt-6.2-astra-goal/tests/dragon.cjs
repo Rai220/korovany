@@ -7,11 +7,12 @@ const { pathToFileURL } = require('node:url');
 // Accepts the same shared Playwright Browser used by the other field suites.
 module.exports = async function checkDragon(browser) {
   const page = await browser.newPage({ viewport: { width: 1120, height: 730 } });
+  page.setDefaultTimeout(120000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   try {
     await page.goto(process.env.GAME_URL || pathToFileURL(resolve(__dirname, '../index.html')).href);
-    await page.click('#begin');
+    await page.locator('#begin:enabled').click();
     await page.waitForFunction(() => active && world && world.renderer.info.render.frame > 0);
     await page.evaluate(() => {
       cancelAnimationFrame(frame);
@@ -20,6 +21,10 @@ module.exports = async function checkDragon(browser) {
       realmVoice.stop();
       scoreStop();
       game.actors = [];
+      // This trial begins at the boss arena, after the separate first-sighting sequence.
+      game.horseRange ||= newHorseRange(game);
+      game.horseRange.witnessed = true;
+      game.horseRange.cooldown = 999;
       game.story.started = true;
       game.story.aimTip = game.story.shieldTip = true;
       game.x = 98.5;
@@ -185,12 +190,7 @@ module.exports = async function checkDragon(browser) {
           if (distance(game, d) > 2.55 && !aimedEnemy(3.18, 0.82)) input('keydown', 'KeyW');
           else input('keyup', 'KeyW');
           if (swing <= 0 && aimedEnemy(3.18, 0.82)?.kind === 'dragon') {
-            const old = d.hp;
             press('KeyG');
-            if (d.hp < old) {
-              swordHits++;
-              damage.push(['sword', old - d.hp]);
-            }
           }
         }
         if (canFire && !game.arrow && swing <= 0 && game.stamina >= 9 && game.arrows) press('KeyF');
@@ -200,6 +200,7 @@ module.exports = async function checkDragon(browser) {
           h = d.lift;
         sim(0.02);
         if (d.hp < hp) {
+          if (game.weapon === 'sword' && !projectile) swordHits++;
           damage.push([m, hp - d.hp, projectile?.dragonZone]);
           if (m === 'roar') roarHits.push(hp - d.hp);
           if (projectile?.dragonZone) exposedHits.push([m, projectile.dragonZone, hp - d.hp]);

@@ -331,9 +331,10 @@ function soundscape(dt, moving, sprinting) {
     const deck = local ? marchDeck(local.x, local.z) : null,
       wood = deck != null && Math.abs(local.z - 5) > 2;
     const stone = local ? deck != null && !wood : zoneAt(game.x, game.z) === 1;
-    const wet = local
+    const weather = countryFront(game);
+    const wet = (local
       ? deck == null && marchFloor(local.x, local.z) < marchWater + 0.08
-      : creekDepth(game.x, game.z) > 0.32;
+      : creekDepth(game.x, game.z) > .32) || (!game.inside && !game.dungeon && weather.pools > .58);
     const pan = stepSide * 0.13;
     noiseFoley(wet ? 0.18 : 0.073, wet ? 2630 : stone ? 1850 : 900, wet ? 0.18 : 0.15, pan);
     noiseFoley(0.105, wet ? 1340 : stone ? 980 : 520, 0.063, pan, 0.044);

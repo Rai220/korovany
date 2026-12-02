@@ -386,3 +386,29 @@
       linear-gradient(90deg, #0c1914e8, #0d1b1688 55%, #0d1b1625);
   }
 }
+
+.front-forecast {margin: .5rem 0 1.1rem}
+.front-forecast figcaption {display: grid; gap: .32rem; margin-bottom: .65rem}
+.front-forecast figcaption span, .front-forecast div {color: #c1c7b6; font-size: .82rem}
+.front-forecast svg {display:block; width:100%; height:3.1rem}
+.front-forecast div {display:flex; justify-content:space-between; font-variant-numeric:tabular-nums}
+
+#play.horse-witness > :not(#view):not(#pause):not(#event) {
+  display: none !important;
+}
+#play.horse-witness::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-block: min(4.5vh, 32px) solid #101311;
+  box-sizing: border-box;
+}
+#play.horse-witness #event {
+  top: auto;
+  bottom: 7%;
+  color: #f6ebd7;
+  letter-spacing: .06em;
+  text-shadow: 0 2px 5px #101311;
+}

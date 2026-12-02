@@ -73,6 +73,7 @@ function countryReliefField(realm) {
 
 function installGroundSurfaces(realm, shader) {
   shader.uniforms.reliefField = { value: realm.woodland.relief };
+  bindFrontSurfaces(shader, realm.airUniforms);
   shader.uniforms.soilRain = realm.airUniforms.wet;
   shader.uniforms.soilSun = realm.airUniforms.lightDirection;
   shader.uniforms.soilDay = realm.airUniforms.daylight;
@@ -481,7 +482,7 @@ function woodlandStoneMaterial(realm) {
         '#include <begin_vertex>',
         '#include <begin_vertex>\nvAbbey=position;vAbbeyNormal=normal;',
       );
-    s.uniforms.masonryRain = realm.airUniforms.wet;
+    s.uniforms.masonryRain = realm.airUniforms.groundFilm;
     s.fragmentShader =
       'varying vec3 vAbbey; varying vec3 vAbbeyNormal; uniform float masonryRain;\n' +
       s.fragmentShader.replace(

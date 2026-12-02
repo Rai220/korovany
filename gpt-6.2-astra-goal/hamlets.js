@@ -662,20 +662,6 @@ class Borderlands extends FrontierLandscape {
       m.rotation.y = 0.23;
       this.scene.add(m);
     }
-    const points = [];
-    for (let j = 0; j < 230; j++) {
-      const x = this.rnd() * 23 - 11.5,
-        y = this.rnd() * 14 - 3,
-        z = this.rnd() * 23 - 11.5;
-      points.push(x, y, z, x + 0.025, y - 0.33, z);
-    }
-    const rainGeo = new THREE.BufferGeometry();
-    rainGeo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-    this.rain = new THREE.LineSegments(
-      rainGeo,
-      new THREE.LineBasicMaterial({ color: 0xc1d3d5, transparent: true, opacity: 0.29, depthWrite: false }),
-    );
-    this.scene.add(this.rain);
     this.storm = 0;
     this.weatherTick = 0;
   }
@@ -685,7 +671,7 @@ class Borderlands extends FrontierLandscape {
     updateCountryAir(this, s, t);
     this.smoke.forEach(({ m, vent, offset }) => {
       const p = (t * 0.15 + offset) % 1;
-      m.position.set(nearest(vent[0] + p * p * 1.8, s.x), vent[1] + p * 3, nearest(vent[2] + p * 0.35, s.z));
+      m.position.set(nearest(vent[0] + p * p * (1.2 + 4 * frontFoliage.value.x), s.x), vent[1] + p * 3, nearest(vent[2] + p * 0.35, s.z));
       m.scale.setScalar(0.4 + p * 1.9);
     });
     if (t - this.weatherTick > 0.09 || t < this.weatherTick) {
@@ -694,7 +680,7 @@ class Borderlands extends FrontierLandscape {
         const pos = mesh.geometry.attributes.position;
         for (let i = 0; i < pos.count; i++) {
           const y = pos.getY(i);
-          pos.setZ(i, Math.sin(t * 2 + y * 4 + pos.getX(i) * 1.6) * (0.5 - y / h) * 0.13);
+          pos.setZ(i, (Math.sin(t * (2 + this.air.front.gust * 3) + y * 4 + pos.getX(i) * 1.6) + .55 * this.air.front.windZ) * (0.5 - y / h) * (.11 + .24 * this.air.front.gust));
         }
         pos.needsUpdate = true;
       }

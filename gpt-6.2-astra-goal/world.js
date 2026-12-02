@@ -946,6 +946,7 @@ class RealmGeometry {
     drawExploration(this,s,t);
     drawHunts(this,s,t);
     drawDragon(this,s,t);
+    drawHorseRange(this,s,t);
     drawCountryFrame(this, c);
   }
   clearPeople() {

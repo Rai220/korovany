@@ -378,13 +378,13 @@ function draughtHorn(head, side) {
   horn.castShadow = true;
   head.add(horn);
 }
-function makeBeast(cow) {
+function makeBeast(cow, wildCoat = null) {
   const rig = new THREE.Group(),
     body = joint(rig, 'body'),
     ivory = 0xd9c7a5,
     russet = 0x984121;
-  const hide = cow ? 0xcabb9f : 0x945b40,
-    mane = cow ? 0x69321e : 0x4c2924;
+  const hide = wildCoat?.hide ?? (cow ? 0xcabb9f : 0x945b40),
+    mane = wildCoat?.mane ?? (cow ? 0x69321e : 0x4c2924);
   const form = shapes.pelt.clone(),
     points = form.attributes.position;
   for (let i = 0; i < points.count; i++) {
@@ -403,11 +403,13 @@ function makeBeast(cow) {
   }
   form.computeVertexNormals();
   const barrel = new THREE.Mesh(form, paintedSurface(cow ? 'hide-cow' : 'hide-horse', 0, 0.89));
+  if (wildCoat) barrel.material = horseHide(wildCoat, false);
   barrel.castShadow = barrel.receiveShadow = true;
   barrel.scale.set(0.43, cow ? 0.51 : 0.47, cow ? 0.99 : 1.03);
   barrel.position.y = 1.31;
   body.add(barrel);
   carved(body, (s) => {
+    if (wildCoat) return;
     s.oval(hide, 0, 1.39, 0.57, 0.342, 0.442, 0.413, -0.15);
     if (cow) s.oval(hide, 0, 1.44, 0.78, 0.175, 0.27, 0.196, -0.28);
     // Broad woven breast collar and drawn traces along each flank.
@@ -466,7 +468,7 @@ function makeBeast(cow) {
     body,
     'neck',
     interpolateSections(neck, 0.035),
-    paintedSurface(cow ? 'hide-cow' : 'hide-horse', 0, 0.88),
+    wildCoat ? horseHide(wildCoat, false) : paintedSurface(cow ? 'hide-cow' : 'hide-horse', 0, 0.88),
     32,
   );
   if (!cow) {
@@ -483,7 +485,7 @@ function makeBeast(cow) {
       body,
       'mane',
       interpolateSections(crest, 0.031),
-      new THREE.MeshStandardMaterial({ color: 0x51362e, roughness: 0.93 }),
+      new THREE.MeshStandardMaterial({ color: wildCoat?.mane ?? 0x51362e, roughness: 0.93 }),
       16,
     );
   }
@@ -519,7 +521,7 @@ function makeBeast(cow) {
     head,
     'muzzle',
     interpolateSections(muzzle, 0.024),
-    paintedSurface(cow ? 'animal-cow' : 'animal-horse', 0, 0.86),
+    wildCoat ? horseHide(wildCoat, true) : paintedSurface(cow ? 'animal-cow' : 'animal-horse', 0, 0.86),
     48,
   );
 
@@ -527,6 +529,18 @@ function makeBeast(cow) {
   carved(head, (s) => {
     if (!cow) {
       s.oval(mane, 0, 0.243, 0.047, 0.108, 0.069, 0.126, -0.33);
+      if (wildCoat) {
+        if (wildCoat.blaze) {
+          s.oval(0xc2b29d, 0, 0.15, 0.252, 0.025, 0.124, 0.013, -0.83);
+          s.oval(0xc8bba5, 0, 0.218, 0.179, 0.038, 0.046, 0.015, -0.81);
+        }
+        for (const side of [-1, 1]) {
+          s.oval(0x2a1e19, side * .183, .116, .161, .023, .028, .047);
+          s.oval(0xe9dfcb, side * .206, .123, .17, .003, .006, .006);
+          s.oval(0x352623, side * .1, -.186, .605, .028, .034, .017);
+        }
+        return;
+      }
       for (const sign of [-1, 1]) {
         const bridle = [
           [sign * 0.141, 0.235, 0.045],
@@ -578,7 +592,7 @@ function makeBeast(cow) {
       });
       legs.push({ hip, knee, foot, side, front });
     }
-  rig.userData = { body, head, legs, tail, ears };
+  rig.userData = { body, head, legs, tail, ears, barrel };
   return rig;
 }
 

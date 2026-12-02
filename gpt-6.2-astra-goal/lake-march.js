@@ -130,8 +130,10 @@ const marchEase = (a, b, v) => {
 };
 const marchWater = 0.81;
 function marchPath(x, z) {
-  let d2 = Infinity,
-    elevation = 0;
+  const north = z < -128 ? farlandPath(x, z) : null;
+  if (z < -185) return north;
+  let d2 = north ? north.d * north.d : Infinity,
+    elevation = north?.y || 0;
   for (const { a, b, dx, dz, len } of marchSteps) {
     const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / len));
     const u = x - a[0] - t * dx,
@@ -217,7 +219,9 @@ function marchOverWater(x, z) {
   return (Math.abs(z - 5) < 8 && x > -48 && x < 52) || (Math.abs(z - 134) < 5 && x > 14.5 && x < 37.5);
 }
 function marchGround(x, z, path = marchPath(x, z)) {
-  const wild = marchRawGround(x, z);
+  if (z <= -219) return farlandGround(x, z, path);
+  let wild = marchRawGround(x, z);
+  if (z < -174) wild += (farlandRawGround(x,z) - wild) * marchEase(174,219,-z);
   if (marchOverWater(x, z)) {
     // Preserve the void under the aqueduct and the river span. The deck is a separate walking surface.
     const lip = Math.abs(z - 5) < 8 ? Math.min(x + 48, 52 - x) : Math.min(x - 14.5, 37.5 - x);
@@ -252,6 +256,7 @@ const marchPads = [
   [0, 178, 12, 4, 3],
 ];
 function marchDeck(x, z) {
+  if (z < -242) return farlandDeck(x,z);
   if (x >= 46 && x <= 62 && Math.abs(z - 26) < 1.35) return 1.75 + 3.25 * marchEase(53, 62, x);
   if (x >= -57 && x <= 64 && Math.abs(z - 5) < 1.88) return 8.4;
   if (x >= 13 && x <= 39 && Math.abs(z - 134) < 1.85) return 3.8;
@@ -265,7 +270,7 @@ function marchWall(x, z, w, d) {
   marchSolids.push([x, z, w * 0.5, d * 0.5]);
 }
 function marchLocalFree(x, z, r = 0.34) {
-  if (Math.abs(x) > 179 - r || Math.abs(z) > 218 - r || marchFloor(x, z) < marchWater - 0.49) return false;
+  if (!farlandInside(x, z, r) || farlandRailAt(x,z,r) || marchFloor(x, z) < marchWater - 0.49) return false;
   for (const [cx, cz, rx, rz] of marchSolids) {
     if (Math.hypot(Math.max(0, Math.abs(x - cx) - rx), Math.max(0, Math.abs(z - cz) - rz)) < r) return false;
   }
@@ -323,12 +328,11 @@ function validMarchSave(g) {
   return (
     Number.isFinite(s.x) &&
     Number.isFinite(s.z) &&
-    Math.abs(s.x) < 179 &&
-    Math.abs(s.z) < 218 &&
+    farlandInside(s.x, s.z) &&
     !g.dungeon &&
     !g.inside &&
     !g.delivery &&
-    (s.mark == null || Object.hasOwn(marchSites, s.mark)) &&
+    (s.mark == null || Object.hasOwn(farlandSiteIndex, s.mark)) &&
     (shot == null || ['x', 'y', 'z', 'dx', 'dy', 'dz', 'life'].every((k) => Number.isFinite(shot[k])))
   );
 }
@@ -364,23 +368,36 @@ function marchAction() {
       ? { id: 'enter', label: 'По озёрной тропе · Озёрная марка' }
       : null;
   const p = game.march;
-  for (const [id, site] of Object.entries(marchSites)) {
-    if (Math.hypot(p.x - site.x, p.z - site.z) > 3.6) continue;
+  const passer = typeof northernPasserAction === 'function' ? northernPasserAction() : null;
+  for (const [id, site] of Object.entries(farlandSiteIndex)) {
+    const toSite = Math.hypot(p.x - site.x, p.z - site.z);
+    if (toSite > 3.6) continue;
+    if (passer && passer.distance < 2.65 && passer.facing < .65 && passer.distance + .25 < toSite) return passer;
     if (id === 'mouth') return { id, label: 'Вернуться к Старой переправе' };
-    const label = typeof marchQuestAction === 'function' ? marchQuestAction(id) : null;
+    const label = typeof frontierQuestAction === 'function' && frontierQuestAction(id) ||
+      (typeof marchQuestAction === 'function' ? marchQuestAction(id) : null);
     return { id, label: label || site.title + ' · осмотреть' };
   }
-  return null;
+  return passer;
 }
 function marchInteract() {
   const a = marchAction();
   if (!a) return;
+  if(a.passer) return northernPasserUse(a);
   if (a.id === 'enter') {
     marchEnter();
     return;
   }
   if (a.id === 'mouth') {
     marchLeave();
+    return;
+  }
+  if (typeof frontierQuestAction === 'function' && frontierQuestAction(a.id)) {
+    frontierQuestUse(a.id);
+    return;
+  }
+  if (farlandSites[a.id]) {
+    notify(farlandDescriptions[a.id], 6);
     return;
   }
   if (
@@ -402,6 +419,7 @@ function marchInteract() {
   notify(views[a.id], 4);
 }
 function marchTick(dt) {
+  if (typeof horseRangeTick === 'function' && horseRangeTick(game, dt)) return 0;
   const g = game,
     s = g.march,
     block = tickGuard(dt);
@@ -421,7 +439,7 @@ function marchTick(dt) {
     g.leg !== 'lost' &&
     g.leg !== 'chair' &&
     (keys.has('ShiftLeft') || keys.has('ShiftRight'));
-  const speed = g.leg === 'lost' ? 1.25 : g.leg === 'chair' ? 3.4 : sprint ? 9 : block ? 2.8 : 5.4;
+  const speed = g.leg === 'lost' ? 1.25 : g.leg === 'chair' ? 3.4 : sprint ? 9 * (1 - .12 * countryFront(g).wetness) : block ? 2.8 : 5.4;
   g.stamina = clamp(g.stamina + dt * (sprint ? -6 : block ? 2.5 : 14), 0, 100);
   let travelled = 0;
   if (len)
@@ -441,15 +459,18 @@ function marchTick(dt) {
     if (!g.health) death();
   }
   marchHuntTick(dt);
+  if (typeof frontierQuestTick === 'function') frontierQuestTick(dt);
   if (typeof oathTick === 'function') oathTick();
   if (gameTime > chapterUntil) $('chapter-toast').style.opacity = 0;
   soundscape(dt, !!travelled, sprint);
   if (gameTime > subtitleUntil && !realmVoice.active) $('subtitle').textContent = '';
   return travelled ? Math.sin(walking) * 0.035 : 0;
 }
-function marchMap() {
+function marchMap(sheet = game.march.z < -211 ? 'north' : 'lake') {
+  if (sheet === 'north') return farlandMap();
   const p = game.march,
-    focus = navigationGoal().target;
+    focus = navigationGoal().target,
+    route = farlandRoute(p,focus);
   const positions = (point) => [184 + point.x, 224 + point.z];
   const paths = marchRoads
     .map((road) => {
@@ -520,6 +541,7 @@ function marchMap() {
     '</g><g class="lake-roads">' +
     paths +
     '</g>' +
+    farlandRouteInk(route,x=>x+184,z=>z+224) +
     '<text x="184" y="180" text-anchor="middle" class="lake-water-name" transform="rotate(-79 184 180)">ОЗЁРНАЯ МАРКА</text>' +
     oathMap() +
     pins +
@@ -533,17 +555,23 @@ function marchMap() {
     '<g class="lake-scale" transform="translate(15 421)"><path d="M0 0v4h50v-4" fill="none" stroke="currentColor"/><text x="24" y="-3" text-anchor="middle">50 м</text></g>' +
     '<g class="lake-scale" transform="translate(343 24)"><path d="M0 2l-3 11 3-2 3 2Z" fill="currentColor"/><text y="-2" text-anchor="middle">С</text></g></svg>' +
     '<div class="lake-atlas-key"><h3>Указатель дорог</h3><p>Выберите место для отметки на компасе.</p>' +
-    waypoints +
-    '<small>Горизонтали через 4 м</small></div></div>'
+    farlandMileage(route) + waypoints +
+    '<button type="button" data-lake-sheet="north">↑ Карта Северного кряжа</button><small>Горизонтали через 4 м</small></div></div>'
   );
 }
 
 function marchNavigation() {
-  const pin = marchSites[game?.march?.mark];
-  return pin ? { text: 'Метка · ' + pin.title, target: pin } : null;
+  const pin = farlandSiteIndex[game?.march?.mark];
+  return pin ? { text: 'Метка · ' + pin.title, target: pin } :
+    typeof frontierQuestGoal === 'function' && frontierQuestGoal() || null;
 }
 function bindMarchMap() {
   const dialog = $('dialog');
+  for (const button of dialog.querySelectorAll('[data-lake-sheet]')) button.onclick = () => {
+    const sheet = button.dataset.lakeSheet;
+    modal('Пограничье', sheet === 'north' ? 'Северный кряж' : 'Озёрная марка', marchMap(sheet));
+    bindMarchMap();
+  };
   for (const el of document.querySelectorAll('[data-march-mark], [data-lake-list]')) {
     const choose = () => {
       if (!dialog.open || !game?.march) return;
@@ -551,7 +579,7 @@ function bindMarchMap() {
       game.march.mark = game.march.mark === id ? null : id;
       closeModal();
       drawHud();
-      if (game.march.mark) notify('Метка · ' + marchSites[id].title, 1.8);
+      if (game.march.mark) notify('Метка · ' + farlandSiteIndex[id].title, 1.8);
       capture();
     };
     el.addEventListener('click', choose);

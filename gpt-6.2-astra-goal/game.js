@@ -157,6 +157,8 @@ function start(load, post = false, explore = false, opening = false) {
     );
     return;
   }
+  northWelcome = null;
+  $('play').classList.remove('horse-witness');
   world.clearPeople();
   world.handTime = undefined;
   world.guardLift = { value: 0, speed: 0 };
@@ -224,7 +226,8 @@ function start(load, post = false, explore = false, opening = false) {
   if (opening === 'flood' || game.floodVoyage) {
     if (!saved) {game.frontierStart = true; floodToShore();}
     openFloodVoyage(game.floodVoyage);
-  } else if (opening === 'role') beginRoleOpening();
+  } else if (opening === 'north') northEntry();
+  else if (opening === 'role') beginRoleOpening();
   else if (opening === 'relay') {
     chapter('Второй оттиск', 'Соляной двор');
     checkpoint();
@@ -248,7 +251,7 @@ function valid(s) {
     ) &&
     (!s.oathRoadGift || (s.oathRoadGift === s.oath?.ending && Object.hasOwn(roadLegacies, s.oathRoadGift))) &&
     validTraining(s.training) &&
-    validFloodSave(s) &&
+    validFloodSave(s) && validNorthernRoad(s) && validNorthernHands(s) && validHorseRange(s) &&
     (typeof validMarchSave !== 'function' || validMarchSave(s)) &&
     (typeof validOath !== 'function' || validOath(s.oath)) &&
     validAdventureSave(s) &&
@@ -318,6 +321,7 @@ function save() {
   }
 }
 function menu() {
+  $('play').classList.remove('horse-witness');
   if (floodRun) closeFloodScene();
   if (prologue) endPrologue(false);
   scoreStop();
@@ -356,7 +360,7 @@ function pauseGame() {
     'Кампания',
     'Привал',
     (typeof countryAlmanac === 'function'
-      ? '<p class="camp-clock">' + countryAlmanac(game).time + ' · ' + countryAlmanac(game).name + '</p>'
+      ? '<p class="camp-clock">' + countryAlmanac(game).time + ' · ' + countryAlmanac(game).weather + '</p><p>' + countryForecast(game).summary + '</p>'
       : '') +
       actions([
         ['back', 'Продолжить игру'],
@@ -506,7 +510,7 @@ function navigationGoal() {
     return { text: 'Найдите вход · ' + houses[game.markHall].name, target: houses[game.markHall].door };
   }
   if (!game.inside && !game.delivery) {
-    const trail = fieldQuestGoal() || huntGoal() || (!game.dungeon && relayGoal());
+    const trail = frontierQuestGoal() || fieldQuestGoal() || huntGoal() || (!game.dungeon && relayGoal());
     if (trail) return trail;
   }
   return goal();
@@ -524,9 +528,9 @@ function drawHud() {
   else trailCompass(g, obj.target);
   $('side-label').textContent = sides[g.side].name;
   const calendar = typeof countryAlmanac === 'function' && countryAlmanac(g);
-  $('country-time').textContent = calendar ? calendar.time + ' · ' + calendar.name : '';
+  $('country-time').textContent = calendar ? calendar.time + ' · ' + calendar.name + ' · ' + calendar.weather : '';
   $('area').textContent = g.march
-    ? 'Озёрная марка'
+    ? farlandRegion(g.march)
     : g.dungeon
       ? underways[g.dungeon].name
       : g.inside
@@ -535,7 +539,7 @@ function drawHud() {
   $('quest').textContent = obj.text;
   $('direction').textContent = g.march
     ? obj.target
-      ? Math.round(Math.hypot(obj.target.x - g.march.x, obj.target.z - g.march.z)) + ' м · M — карта'
+      ? Math.round(farlandRoute(g.march, obj.target)?.metres ?? Math.hypot(obj.target.x - g.march.x, obj.target.z - g.march.z)) + ' м · M — карта'
       : 'M · Карта долины'
     : g.dungeon
       ? 'M · План разведанных ходов'
@@ -616,6 +620,7 @@ function drawHud() {
   return obj.target;
 }
 function mapDialog() {
+  if (horseWitnessActive(game)) return;
   if (game.march) {
     modal('Пограничье', 'Озёрная марка', marchMap());
     bindMarchMap();
@@ -667,7 +672,7 @@ function mapDialog() {
     '</div><p class="map-legend"><span>● Герой</span><span>◇ Цель</span><span>■ Караван</span>' +
     (['trail', 'choice'].includes(g.story.phase) && !g.story.aid ? '<span>✧ Свидетель</span>' : '') +
     (g.story.herbs === 'seek' ? '<span>✚ Травы</span>' : '') +
-    '<span>♜ Крепость</span><span>◆ Озёрная марка</span></p><div class="hall-routes"><button id="atlas-march">Западная переправа · Озёрная марка</button><button data-hall="palace">Затопленный склеп · ур. 2</button><button data-hall="fort">Шахты Чёрной жилы · ур. 3</button><button id="atlas-expeditions">Слухи и экспедиции</button></div><p id="map-note">' +
+    '<span>♜ Крепость</span><span>◆ Озёрная марка</span></p><div class="hall-routes"><button id="atlas-march">Западная переправа · Озёрная марка</button><button data-hall="palace">Затопленный склеп · ур. 2</button><button data-hall="fort">Шахты Чёрной жилы · ур. 3</button><button id="atlas-expeditions">Слухи и экспедиции</button><button id="atlas-north">Северный кряж · Дальний тракт</button></div><p id="map-note">' +
     goal().text +
     '</p>';
   modal('Пограничье', 'Карта мира', body);
@@ -678,6 +683,7 @@ function mapDialog() {
     drawHud();
     capture();
   };
+  $('atlas-north').onclick = () => journal('north');
   $('atlas-expeditions').onclick = () => journal('expeditions');
   for (const el of document.querySelectorAll('[data-hall]')) {
     const id = el.dataset.hall;
@@ -859,6 +865,7 @@ function interactable() {
     )[0];
 }
 function interact() {
+  if (horseWitnessActive(game)) return;
   if (game.march) return marchInteract();
   if (game.dungeon) {
     dungeonInteract();
@@ -1266,6 +1273,7 @@ function advanceSwing(g, dt) {
   if (!swing) activeSword = null;
 }
 function attack(heavy = false) {
+  if (horseWitnessActive(game)) return;
   if ((game?.inside && !game.dungeon) || game?.delivery) return;
   if (!active || $('dialog').open || game.health <= 0 || swing > 0) return;
   const g = game;
@@ -1612,6 +1620,7 @@ function step(dt) {
   game.riposteLeft = Math.max(0, (game.riposteLeft || 0) - dt);
   if (game.dungeon) return dungeonTick(dt);
   if (game.inside) return roomTick(dt);
+  if (horseRangeTick(game, dt)) return 0;
   if (!realmVoice.active && gameTime > Math.max(7, subtitleUntil + 2)) {
     if (game.weapon === 'bow' && !game.story.aimTip) {
       game.story.aimTip = true;
@@ -1749,6 +1758,14 @@ function loop(now) {
   drawImpactHud(game);
   world.display(game, gameTime, swing, prefs.motion ? bob : 0, navigationGoal().target);
   $('entry-loading').hidden = true;
+  // Let the rendered valley reach the screen before the first spoken line begins.
+  if (northWelcome === game) {
+    const owner = northWelcome;
+    northWelcome = null;
+    requestAnimationFrame(() => {
+      if (active && game === owner && game.march && !$('dialog').open) northPost();
+    });
+  }
   frame = requestAnimationFrame(loop);
 }
 function selectEntry(load, post = false, explore = false, opening = false) {
@@ -1775,6 +1792,7 @@ function selectEntry(load, post = false, explore = false, opening = false) {
 }
 editionBoot.ready();
 $('role-begin').onclick = () => selectEntry(false, false, false, 'role');
+$('north-entry').onclick = () => selectEntry(!!readSlot(), false, false, 'north');
 $('flood-entry').onclick = () => selectEntry(!!readSlot(), false, false, 'flood');
 $('relay-entry').onclick = () => selectEntry(false, false, false, 'relay');
 $('oath-begin').onclick = () => selectEntry(false, false, false, true);
@@ -1791,6 +1809,11 @@ $('map-key').onclick = mapDialog;
 document.addEventListener('keydown', (e) => {
   if (!active || $('dialog').open) return;
   if (floodRun) return floodKey(e);
+  if (horseWitnessActive(game)) {
+    if (e.code === 'Escape') pauseGame();
+    if (e.code === 'KeyK') save();
+    return;
+  }
   if (prologue) {
     if (!e.repeat) {
       if (e.code === 'Escape') offerLanding();
@@ -1884,7 +1907,7 @@ $('view').addEventListener('mousedown', (e) => {
   }
 });
 document.addEventListener('mousemove', (e) => {
-  if (active && !floodRun && !game.delivery && document.pointerLockElement && !$('dialog').open) {
+  if (active && !floodRun && !horseWitnessActive(game) && !game.delivery && document.pointerLockElement && !$('dialog').open) {
     const focus = game.weapon === 'bow' && keys.has('KeyR') ? 0.56 : 1;
     game.yaw -= e.movementX * 0.0024 * prefs.sensitivity * focus;
     game.pitch = clamp(game.pitch - e.movementY * 0.0021 * prefs.sensitivity * focus, -1.18, 1.18);
@@ -1957,7 +1980,7 @@ $('view').onpointerdown = (e) => {
   e.preventDefault();
 };
 $('view').onpointermove = (e) => {
-  if (e.pointerId !== lookId || !active || game.delivery || $('dialog').open) return;
+  if (e.pointerId !== lookId || !active || horseWitnessActive(game) || game.delivery || $('dialog').open) return;
   game.yaw -= (e.clientX - lookX) * 0.008 * prefs.sensitivity;
   game.pitch = clamp(game.pitch - (e.clientY - lookY) * 0.006 * prefs.sensitivity, -1.18, 1.18);
   lookX = e.clientX;
@@ -1975,7 +1998,7 @@ document.querySelectorAll('[data-key]').forEach(
 $('journal-key').onclick = journal;
 $('view').oncontextmenu = (e) => e.preventDefault();
 $('view').addEventListener('mousedown', (e) => {
-  if (e.button === 2 && active && !floodRun && !$('dialog').open) keys.add('KeyR');
+  if (e.button === 2 && active && !horseWitnessActive(game) && !floodRun && !$('dialog').open) keys.add('KeyR');
 });
 window.addEventListener('mouseup', (e) => {
   if (e.button === 2) keys.delete('KeyR');

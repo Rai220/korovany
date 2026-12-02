@@ -17,10 +17,11 @@
     <link rel="stylesheet" href="./frontier.css?v=highlands2" />
     <link rel="stylesheet" href="./salt.css?v=highlands2" />
     <link rel="stylesheet" href="./assets/oath/oath.css?v=highlands2" />
-    <link rel="stylesheet" href="./opening.css?v=highlands2" />
+    <link rel="stylesheet" href="./opening.css?v=north1" />
     <link rel="stylesheet" href="./muster.css?v=highlands2" />
     <link rel="stylesheet" href="./combat.css?v=highlands2" />
     <link rel="stylesheet" href="./flood.css?v=river1" />
+    <link rel="stylesheet" href="./northern-road.css?v=north1" />
   </head>
   <body>
     <header class="bar">
@@ -70,6 +71,10 @@
         </div>
         <div class="muster">
           <div class="muster-head"><h3>Другие начала</h3><span class="rule"></span></div>
+          <button type="button" class="chapter-entry-card" id="north-entry" disabled>
+            <span><small>Северный кряж · Дальний тракт</small><strong>Огонь на мысе</strong><span class="north-blurb">Один бочонок смолы на маяк и пристань. За гребнем холма исчезла табунщица.</span></span>
+            <i data-icon="arrow"></i>
+          </button>
           <button type="button" class="chapter-entry-card" id="flood-entry" disabled>
             <span><small>Спасательный рейс · Старая переправа</small><strong>Большая вода</strong><span>Два места в лодке. Два человека и лекарства выше по реке. Первый маршрут выбираете вы.</span></span>
             <i data-icon="arrow"></i>
@@ -207,21 +212,22 @@
       <script data-pack src="./assets/materials.js?v=highlands2"></script>
       <script src="./effects.js?v=highlands2"></script>
       <script src="./assets/environment/surveys.js?v=highlands2"></script>
-      <script src="./world.js?v=motion1"></script>
+      <script src="./world.js?v=north1"></script>
       <script data-pack src="./assets/environment/trail-pack.js?v=highlands2"></script>
       <script src="./assets/environment/mountains.js?v=highlands2"></script>
       <script src="./assets/environment/firmament.js?v=highlands2"></script>
-      <script src="./atmosphere.js?v=motion1"></script>
+      <script src="./weather-fronts.js?v=north1"></script>
+      <script src="./atmosphere.js?v=north1"></script>
       <script src="./roadside.js?v=highlands2"></script>
       <script data-pack src="./assets/environment/ground-surfaces.js?v=highlands2"></script>
-      <script src="./woodland.js?v=highlands2"></script>
-      <script src="./landscape.js?v=motion1"></script>
+      <script src="./woodland.js?v=north1"></script>
+      <script src="./landscape.js?v=north1"></script>
       <script src="./assets/environment/gatehouse-surfaces.js?v=motion1"></script>
-      <script src="./gatehouses.js?v=motion1"></script>
-      <script src="./hamlets.js?v=motion1"></script>
+      <script src="./gatehouses.js?v=north1"></script>
+      <script src="./hamlets.js?v=north1"></script>
       <script src="./buildings.js?v=highlands2"></script>
       <script src="./interiors.js?v=highlands2"></script>
-      <script src="./county.js?v=highlands2"></script>
+      <script src="./county.js?v=north1"></script>
       <script data-pack src="./assets/characters/cast-data.js?v=highlands2"></script>
       <script src="./assets/characters/travel-motion.js?v=motion1"></script>
       <script src="./assets/characters/blade-captures.js?v=motion1"></script>
@@ -230,41 +236,44 @@
       <script src="./witnesses.js?v=motion1"></script>
       <script src="./appearance.js?v=motion1"></script>
       <script src="./characters.js?v=motion1"></script>
-      <script src="./footwork.js?v=motion1"></script>
+      <script src="./footwork.js?v=north1"></script>
       <script src="./arms.js?v=motion1"></script>
-      <script src="./sculpt.js?v=highlands2"></script>
+      <script src="./sculpt.js?v=north1"></script>
       <script src="./cast.js?v=motion1"></script>
       <script src="./trails.js?v=highlands2"></script>
       <script src="./voice.js?v=motion1"></script>
       <script src="./cinematography.js?v=motion1"></script>
-      <script src="./chronicle.js?v=river1"></script>
+      <script src="./chronicle.js?v=north1"></script>
       <script data-pack src="./assets/field/recordings.js?v=highlands2"></script>
-      <script src="./field-sound.js?v=highlands2"></script>
-      <script src="./sound.js?v=highlands2"></script>
+      <script src="./field-sound.js?v=north1"></script>
+      <script src="./sound.js?v=north1"></script>
       <script src="./settings.js?v=motion1"></script>
       <script src="./freight-view.js?v=highlands2"></script>
       <script src="./freight.js?v=highlands2"></script>
       <script src="./traffic.js?v=highlands2"></script>
       <script src="./convoy.js?v=highlands2"></script>
       <script src="./dairy.js?v=highlands2"></script>
-      <script src="./compass.js?v=highlands2"></script>
+      <script src="./compass.js?v=north1"></script>
       <script src="./delivery.js?v=highlands2"></script>
       <script data-pack src="./assets/creatures/skulls.js?v=highlands2"></script>
       <script src="./creatures.js?v=motion1"></script>
       <script src="./dungeon.js?v=motion1"></script>
       <script src="./vaults.js?v=highlands2"></script>
       <script src="./assets/exploration/scenery.js?v=highlands2"></script>
-      <script src="./dragon.js?v=highlands2"></script>
+      <script src="./dragon.js?v=north1"></script>
+      <script src="./horse-range.js?v=north1"></script>
       <script src="./hunts.js?v=highlands2"></script>
       <script src="./exploration.js?v=highlands2"></script>
       <script src="./progression.js?v=highlands2"></script>
-      <script src="./lake-march.js?v=motion1"></script>
-      <script src="./lake-landscape.js?v=motion1"></script>
+      <script src="./lake-march.js?v=north1"></script>
+      <script src="./farlands.js?v=north1"></script>
+      <script src="./lake-landscape.js?v=north1"></script>
+      <script src="./farlands-view.js?v=north1"></script>
       <script src="./lake-wildlife.js?v=motion1"></script>
       <script src="./assets/oath/voice-clips.js?v=highlands2"></script>
       <script src="./assets/oath/articulation.js?v=highlands2"></script>
       <script src="./oath.js?v=highlands2"></script>
-      <script src="./prologue.js?v=highlands2"></script>
+      <script src="./prologue.js?v=north1"></script>
       <script src="./assets/roles/voice-clips.js?v=highlands2"></script>
       <script src="./portrait-lens.js?v=highlands1"></script>
       <script src="./role-opening.js?v=motion1"></script>
@@ -278,7 +287,11 @@
       <script src="./flood-scene.js?v=river1"></script>
       <script src="./flood-sound.js?v=river1"></script>
       <script src="./flood.js?v=motion1"></script>
-      <script src="./game.js?v=motion1"></script>
+      <script src="./assets/north/voices.js?v=north1"></script>
+      <script src="./northern-road.js?v=north1"></script>
+      <script src="./north-travelers.js?v=north1"></script>
+      <script src="./north-people.js?v=north1"></script>
+      <script src="./game.js?v=north1"></script>
     </template>
     <script>
       async function loadEditionScript(path) {
@@ -306,7 +319,7 @@
         button.onclick = () => location.reload();
         return false;
       }
-      loadEditionScript('./boot.js?v=river2').then(loaded => {
+      loadEditionScript('./boot.js?v=north1').then(loaded => {
         if (loaded) editionBoot.load(document.getElementById('edition-scripts').content);
       });
     </script>

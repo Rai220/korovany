@@ -43,14 +43,15 @@ function trailFoliage(name, sway, threshold) {
   });
   mat.onBeforeCompile = (s) => {
     s.uniforms.windClock = windClock;
+    s.uniforms.stormBend = frontFoliage;
     s.vertexShader =
-      'uniform float windClock;\n' +
+      'uniform float windClock; uniform vec2 stormBend;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
       #ifdef USE_INSTANCING
       float gust=sin(windClock*.89+instanceMatrix[3].x*.13+instanceMatrix[3].z*.16);
-      transformed.x += ${sway} * gust * transformed.y * transformed.y;
+      transformed.xz += ${sway} * (vec2(gust,0.)+stormBend*(1.05+1.85*gust)) * transformed.y * transformed.y;
       #endif`,
       );
   };

@@ -50,7 +50,7 @@ module.exports = async function testAtmosphere(browser) {
       for (const hour of [6.4, 12, 17.5, 19.6, 22.7]) {
         game.worldSeconds = (hour / 24) * COUNTRY_DAY;
         world.display(game, 20 + hour, 0, 0, null);
-        const pane = world.matCache.get(0x364842);
+        const pane = world.mat(0x364842);
         frames.push({
           name: world.air.name,
           light: luma(world.scene),

@@ -35,6 +35,12 @@ function marchFlora() {
       if (!marchTreeCells.has(key)) marchTreeCells.set(key, []);
       marchTreeCells.get(key).push(tree);
     }
+  for (const tree of farlandTrees()) {
+    marchTrees.push(tree);
+    const key = Math.floor(tree.x / 8) + ',' + Math.floor(tree.z / 8);
+    if (!marchTreeCells.has(key)) marchTreeCells.set(key, []);
+    marchTreeCells.get(key).push(tree);
+  }
   return marchTrees;
 }
 function marchVegetationAt(x, z, r) {
@@ -134,6 +140,7 @@ function marchTerrain(v) {
   geo.setAttribute('marchLayer', new THREE.Float32BufferAttribute(surf, 3));
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.94, map: texture('soil') });
   mat.onBeforeCompile = (s) => {
+    bindFrontSurfaces(s,v.airUniforms);
     s.uniforms.mRoad = { value: texture('road') };
     s.uniforms.mScree = { value: texture('scree') };
     s.uniforms.mGrass = { value: texture('meadow') };
@@ -154,6 +161,11 @@ function marchTerrain(v) {
       vec3 grass=texture2D(mGrass,p*.27).rgb*vec3(.70,.82,.57);
       vec3 soil=texture2D(map,p*.35).rgb*vec3(.91,.76,.56);
       vec3 land=mix(grass,soil,clamp(.28+moor*.45+.19*mLayer.z,0.,1.));
+      float northMoor=smoothstep(216.,266.,-p.y);
+      float moss=.49+.21*sin(p.x*.057+p.y*.038)+.16*cos(p.y*.063-p.x*.016);
+      vec3 moorgrass=mix(grass*vec3(.94,1.26,.82),soil*vec3(.94,1.05,.78),
+                         clamp(.11+.25*moss+.14*mLayer.z,.08,.62));
+      land=mix(land,moorgrass,northMoor);
       vec2 uv=axis.x>axis.z?mPos.zy:mPos.xy;
       vec2 fault=uv*vec2(.084,.092)+vec2(.037*mPos.y,.045*(p.x+p.y));
       vec2 lin=fract(fault);vec3 cliffA=texture2D(mStone,vec2(.002+.996*lin.x,.504+.492*lin.y)).rgb;
@@ -165,18 +177,31 @@ function marchTerrain(v) {
       float folded=abs(sin(uv.x*.058+uv.y*.15+.6*sin(uv.x*.097)));
       face*=.94+.055*smoothstep(.04,.37,folded);
       float bedding=.97+.035*sin((mPos.y+p.x*.11-p.y*.073)*1.3+.4*sin(uv.x*.58));
-      float exposed=max(cliff,smoothstep(18.,38.,mPos.y)*(.69+.22*split));
+      float exposed=max(cliff,smoothstep(18.+11.*northMoor,38.+13.*northMoor,mPos.y)*(.69+.22*split));
       land=mix(land,face*bedding,exposed);
       float snow=smoothstep(45.,57.,mPos.y+5.*mNorm.z+3.*sin(p.y*.097))*smoothstep(.24,.76,axis.y);
       land=mix(land,vec3(.57,.68,.71)*(.69+.36*clast.r),snow*.76);
       land=mix(mix(soil,texture2D(mScree,p*.36).rgb,.46)*vec3(.69,.8,.76),land,mLayer.y);
       vec3 trail=texture2D(mRoad,p*.32).rgb*vec3(1.08,.98,.82);
-      diffuseColor.rgb*=mix(land,trail,mLayer.x*(.81+.14*sin(p.y*.73)*cos(p.x*.99)))*(.92+.09*moor);`,
+      float soak=rainHollow(p,mLayer.x,axis.y);
+      diffuseColor.rgb*=mix(land,trail,mLayer.x*(.81+.14*sin(p.y*.73)*cos(p.x*.99)))*(.92+.09*moor)*(1.-.28*roadFilm-.14*soak);`,
+      ).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+        if(soak*roadFall>.025 && length(vViewPosition)<27.){
+          vec2 wake=rainWake(p)*.21*roadFall*soak;
+          normal=normalize(normal+mat3(viewMatrix)*vec3(wake.x,0.,wake.y));
+        }`
+      ).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+        roughnessFactor=mix(roughnessFactor,.45,roadFilm);
+        roughnessFactor=mix(roughnessFactor,.11,soak);`
+      ).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+        float grazing=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),2.7);
+        reflectedLight.indirectSpecular+=soak*(.022+.22*grazing)*vec3(.49,.63,.74);`,
       );
   };
   const groundMesh = new THREE.Mesh(geo, mat);
   groundMesh.receiveShadow = true;
   v.scene.add(groundMesh);
+  v.groundMaterial = mat;
 }
 function marchWaterSurface(v) {
   const target = new THREE.WebGLRenderTarget(480, 272, { depthBuffer: true });
@@ -189,6 +214,8 @@ function marchWaterSurface(v) {
       haze: { value: v.scene.fog.color },
       boatSpace: { value: new THREE.Matrix4() },
       t: time,
+      rainFall: v.airUniforms.wet,
+      waterGust: frontFoliage,
       projection: projector,
       mirror: { value: target.texture },
       sky: { value: texture('sky') },
@@ -202,7 +229,7 @@ function marchWaterSurface(v) {
     void main(){vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;depthBelow=bedDepth;reflected=projection*p;gl_Position=projectionMatrix*viewMatrix*p;}
   `,
     fragmentShader: `
-    varying vec3 wp;varying vec4 reflected;varying float depthBelow;uniform sampler2D mirror,sky;uniform float t,opacity,night;uniform vec3 sunDirection,sunColor,haze;uniform mat4 boatSpace;
+    varying vec3 wp;varying vec4 reflected;varying float depthBelow;uniform sampler2D mirror,sky;uniform float t,opacity,night,rainFall;uniform vec2 waterGust;uniform vec3 sunDirection,sunColor,haze;uniform mat4 boatSpace;
     void main(){
       vec3 inside=(boatSpace*vec4(wp,1.)).xyz;
       float u=abs((inside.z+1.36)/2.87);
@@ -214,7 +241,13 @@ function marchWaterSurface(v) {
       vec2 p=wp.xz;float a=sin(dot(p,vec2(.56,.47))+t*1.8);
       float gust=.62+.22*sin(p.x*.08-p.y*.04+t*.21)+.14*cos(p.y*.17+t*.33);
       float b=sin(dot(p,vec2(.2,1.21))-t*2.2+sin(p.y*.26+t*.18));float c=sin(p.y*2.5-p.x*1.18+t*2.7+b*.55);
-      vec2 ripple=vec2(a*.6+b*.31,a*.22+c*.44);vec3 n=normalize(vec3(ripple.x*.065*gust,1.,ripple.y*.073*gust));
+      vec2 ripple=vec2(a*.6+b*.31,a*.22+c*.44);
+      float gustLine=sin(dot(p,waterGust)*2.4-t*3.2);
+      vec2 cell=fract(p*1.83)-.5;float radial=length(cell);
+      float age=fract(t*1.31+fract(sin(dot(floor(p*1.83),vec2(28.4,71.7)))*2467.));
+      float ring=(radial-.57*age)*39.;
+      ripple+=.68*waterGust*gustLine+rainFall*cell/max(.025,radial)*exp(-min(15.,ring*ring))*(1.-age);
+      vec3 n=normalize(vec3(ripple.x*.075*gust,1.,ripple.y*.083*gust));
       vec3 view=normalize(cameraPosition-wp);float fres=pow(1.-clamp(dot(n,view),0.,1.),2.3);
       vec3 ray=reflect(-view,n);float sy=max(0.,ray.y);
       vec2 pano=vec2(atan(ray.z,ray.x)*.15915494+.71,.582+asin(sy)*.248);
@@ -1292,6 +1325,7 @@ function ensureMarchView(realm) {
   marchWindows(v, b);
   marchBoat(v, b);
   marchResidents(v, b);
+  buildFarlands(v, b);
   marchForest(v, b, realm);
   b.flush();
   return v;
@@ -1305,12 +1339,13 @@ function marchLighting(v, t) {
     hi = countryPalette[j],
     f = marchEase(lo[0], hi[0], a.hour);
   v.scene.fog.color.copy(lo[1]).lerp(hi[1], f);
-  v.scene.fog.density = 0.0039 + 0.0018 * a.rain + 0.0006 * a.night;
+  v.scene.fog.density = 0.0035 + .0071*a.front.fog + .0016*a.rain + .0006*a.night;
+  v.scene.fog.color.lerp(new THREE.Color(0x788994),a.front.cloud*(1-a.night)*.38);
   v.skylight.color.copy(lo[2]).lerp(hi[2], f);
   v.skylight.groundColor.copy(lo[3]).lerp(hi[3], f);
   v.skylight.intensity = (lo[6] + f * (hi[6] - lo[6])) * 1.3;
   v.sun.color.copy(lo[4]).lerp(hi[4], f);
-  v.sun.intensity = (lo[5] + f * (hi[5] - lo[5])) * (1 - 0.53 * a.rain);
+  v.sun.intensity = (lo[5] + f * (hi[5] - lo[5])) * (1 - .47 * a.front.cloud - .27 * a.rain);
   const rise = ((a.hour - 6) * Math.PI) / 12;
   u.sunny.value.set(Math.cos(rise), a.sunHeight, 0.33 * Math.sin(rise) - 0.1).normalize();
   u.moon.value
@@ -1334,6 +1369,13 @@ function marchLighting(v, t) {
   u.aurora.value = a.aurora;
   u.wind.value = t;
   u.mobile.value = prefs.quality === 'light' ? 1 : 0;
+  const site=game.march;
+  if(site){
+    v.air=a;
+    updateFrontView(v,game,a.front,marchFloor(site.x,site.z)+(game.air||0),marchFloor);
+    v.skylight.intensity+=.52*u.skyFlash.value;
+    v.sun.intensity+=.37*u.skyFlash.value;
+  }
   v.water.material.uniforms.night.value = a.night;
   v.water.material.uniforms.sunDirection.value.copy(u.lightDirection.value);
   v.water.material.uniforms.sunColor.value.copy(v.sun.color).multiplyScalar(v.sun.intensity * 0.45);
@@ -1346,6 +1388,7 @@ function marchLighting(v, t) {
 }
 function marchUpdate(v, t) {
   if (game) marchLighting(v, t);
+  updateFarlands(v, t);
   const state = typeof oathVisualState === 'function' && game ? oathVisualState(game) : null;
   const ending = state?.ending || null;
   if (v.lastEnding !== ending) {
@@ -1524,5 +1567,7 @@ function renderMarch(realm, s, t, attackAnim, bob) {
   }
   if (typeof renderMarchWildlife === 'function') renderMarchWildlife(v, s, t);
   impactCamera(c, s);
+  if (typeof drawFrontierPeople === 'function') drawFrontierPeople(realm,s,t);
+  if (typeof drawHorseRange === 'function') drawHorseRange(realm,s,t);
   renderMarchCamera(realm, c, t);
 }

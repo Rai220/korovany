@@ -99,13 +99,15 @@ function foliageMaterial(name) {
     if (name === 'birch-spray') fadeNearbyCrown(s);
     if (name === 'daisies') bendWoodlandBlades(s);
     s.uniforms.windClock = windClock;
+    s.uniforms.stormBend = frontFoliage;
     s.vertexShader =
-      'uniform float windClock;\n' +
+      'uniform float windClock; uniform vec2 stormBend;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
     #ifdef USE_INSTANCING
-      transformed.x+=${amplitude}*sin(windClock*1.52+instanceMatrix[3].x*.37+instanceMatrix[3].z*.21)*uv.y;
+      float breeze=sin(windClock*1.52+instanceMatrix[3].x*.37+instanceMatrix[3].z*.21);
+      transformed.xz+=${amplitude}*(vec2(breeze,0.)+stormBend*(1.8+2.7*breeze))*uv.y;
     #endif`,
       );
   };
@@ -122,6 +124,9 @@ function geometry(positions, uvs, indices) {
 }
 class FrontierLandscape extends RealmGeometry {
   prepareMaterials() {
+    // Start decoding the adjacent lake / northern terrain before its first visible frame.
+    // The shared texture cache uploads these tiles only when a material actually uses them.
+    for (const tile of ['soil', 'road', 'scree', 'meadow']) texture(tile);
     this.materialFamilies = new Map();
     const family = (hues, mat) => hues.forEach((h) => this.materialFamilies.set(h, mat));
     family([0x969384, 0x716e60, 0x66685c, 0x777766], gatehouseMaterial('ashlar', 0xf1eee5, 2.65));
@@ -314,10 +319,9 @@ class FrontierLandscape extends RealmGeometry {
       roadColor=mix(roadColor,cobble*(1.-.09*rut),palace*.96);
       float macro=.965+.055*sin(dot(pos,vec2(.041,-.063)))+.043*sin(dot(pos,vec2(.115,.097)));
       float exposure=survey.r;
-      float localRain=max(soilRain,.28*bank);
+      float localRain=max(roadFilm,.28*bank);
       float waterFilm=localRain*(.25+.61*road+.19*forest+.48*bank);
-      float pool=soilRain*road*smoothstep(.06,.55,rut)*smoothstep(-.25,.76,
-        sin(pos.x*1.38+pos.y*.51)+.54*sin(pos.y*1.21-pos.x*.28))*smoothstep(.78,.99,landAxis.y);
+      float pool=rainHollow(pos, max(rut*road, survey.g*.51),landAxis.y);
       float wetness=clamp(waterFilm+.78*pool,0.,1.);
       vec3 reliefVisibility=azimuthShadow(terrainPoint);
       diffuseColor.rgb*=mix(wild,roadColor,road)*macro*mix(.31,1.,exposure)*(1.-.32*wetness);`,
@@ -333,7 +337,8 @@ class FrontierLandscape extends RealmGeometry {
         vec3 structure=mix(mix(lawn,loam,forest*(.40+.56*grassCover)),basalt,max(mountain,bank));
         structure=mix(structure,roadStructure,road);
         vec2 gradient=(structure.rg*2.-1.)*(1.-smoothstep(18.,55.,length(vViewPosition)));
-        gradient*=1.36*(1.-.88*pool);
+        gradient*=1.36*(1.-.97*pool);
+        if(pool*roadFall>.025 && length(vViewPosition)<27.) gradient+=.23*rainWake(pos)*pool*roadFall;
         vec3 grain=vec3(gradient,sqrt(max(.08,1.-dot(gradient,gradient))));
         normal=normalize(getTangentFrame(-vViewPosition,normal,pos)*grain);
         vec3 planeNormal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
@@ -365,7 +370,10 @@ class FrontierLandscape extends RealmGeometry {
          float occluded=mix(1.,reliefVisibility.x*reliefVisibility.y,soilDay*(1.-soilRain*.66));
          reflectedLight.directDiffuse*=occluded;
          reflectedLight.directSpecular*=occluded;
-         reflectedLight.indirectDiffuse*=reliefVisibility.z;`,
+         reflectedLight.indirectDiffuse*=reliefVisibility.z;
+         // A view-dependent sky film fills ruts even in the shade of the trees.
+         float grazing=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),2.7);
+         reflectedLight.indirectSpecular+=pool*(.024+.24*grazing)*mix(vec3(.21,.29,.36),vec3(.55,.68,.77),soilDay);`,
       );
       installGroundSurfaces(this,shader);
     };

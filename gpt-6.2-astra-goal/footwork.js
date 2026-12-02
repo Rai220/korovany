@@ -11,6 +11,8 @@ function advanceFootwork(s, forward, right, targetSpeed, dt) {
     riderStride.set(s, gait);
   }
   if (dt <= 0) return gait;
+  const saturation = targetSpeed > 5.6 ? countryFront(s).wetness : 0;
+  targetSpeed *= 1 - .12 * saturation;
   const axis = Math.hypot(forward, right) || 1;
   const targetX = (targetSpeed * (Math.cos(s.yaw) * right - Math.sin(s.yaw) * forward)) / axis;
   const targetZ = (targetSpeed * (-Math.sin(s.yaw) * right - Math.cos(s.yaw) * forward)) / axis;

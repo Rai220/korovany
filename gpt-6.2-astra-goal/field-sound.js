@@ -46,6 +46,7 @@ function scoreAir(duck) {
     return;
   }
   const ctx = audioCtx;
+  mixFrontAudio(game, duck);
   if (!fieldAirNodes) {
     const layers = {};
     fieldAirNodes = layers;
@@ -99,6 +100,7 @@ function scoreAir(duck) {
   }
 }
 function stopScoreAir() {
+  stopFrontAudio();
   if (!fieldAirNodes) return;
   for (const { source, gain, pan } of Object.values(fieldAirNodes)) {
     source.stop();
@@ -107,4 +109,149 @@ function stopScoreAir() {
     pan.disconnect();
   }
   fieldAirNodes = null;
+}
+
+// Dry air, rain on leaves and distant thunder have different spectra. The same recorded
+// hour and position drive the rain bed and the bolt across a save or a change of camera.
+const frontAudioBuffers = new Map();
+let frontAudio = null;
+function frontNoiseBuffer(ctx, name) {
+  if (frontAudioBuffers.has(name)) return frontAudioBuffers.get(name);
+  const rate = 22050,
+    duration = name === 'thunder' ? 4.6 : name === 'wind' ? 5.3 : 4.77;
+  const buffer = ctx.createBuffer(2, Math.round(rate * duration), rate);
+  for (let side = 0; side < 2; side++) {
+    const out = buffer.getChannelData(side);
+    let brown = 0,
+      low = 0,
+      smooth = 0,
+      last = 0,
+      drop = 0,
+      seed = 54911 + 47891 * side;
+    for (let i = 0; i < out.length; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const white = seed / 2147483648 - 1,
+        t = i / rate;
+      brown = 0.979 * brown + 0.09 * white;
+      low += 0.039 * (white - low);
+      smooth += 0.087 * (low - smooth);
+      if (name === 'rain') {
+        drop = white > 0.996 ? 0.55 + 0.4 * white : drop * 0.956;
+        out[i] =
+          0.22 * white +
+          0.18 * (white - last) +
+          0.38 * low +
+          drop * (0.47 * white + 0.38 * Math.sin(i * 0.59));
+      } else if (name === 'wind') {
+        const gust =
+          0.69 +
+          0.18 * Math.sin((t * 2 * Math.PI) / duration) +
+          0.13 * Math.sin((4 * t * Math.PI) / duration + side * 0.37);
+        out[i] = gust * (0.89 * brown + 0.18 * low - 0.22 * smooth);
+      } else {
+        const edge = Math.min(1, t / 0.014);
+        const rolling = 0.64 + 0.25 * Math.cos(7 * t - 0.65 * side) + 0.11 * Math.sin(11.4 * t);
+        const echo = Math.exp(-9 * Math.abs(t - 0.52)) * 0.27 + Math.exp(-4 * Math.abs(t - 1.2)) * 0.21;
+        out[i] =
+          edge *
+          ((2.2 * smooth + 1.04 * brown) * rolling * (Math.exp(-t * 0.84) + echo) +
+            white * 0.44 * Math.exp(-t * 17) +
+            0.12 * Math.sin(t * frontTurn * (49 - 3.3 * t)) * Math.exp(-t * 1.1));
+      }
+      last = white;
+    }
+    // Protect the loop boundary without a step in the waveform.
+    for (let i = 0; i < 284; i++) {
+      out[i] *= i / 284;
+      out[out.length - 1 - i] *= i / 284;
+    }
+  }
+  frontAudioBuffers.set(name, buffer);
+  return buffer;
+}
+function stopFrontAudio() {
+  if (!frontAudio) return;
+  for (const l of Object.values(frontAudio.layers)) {
+    l.source.stop();
+    l.source.disconnect();
+    l.filter.disconnect();
+    l.level.disconnect();
+    l.pan.disconnect();
+  }
+  if (frontAudio.thunder) frontAudio.thunder.stop();
+  frontAudio = null;
+}
+function mixFrontAudio(s, duck) {
+  const ctx = audioCtx;
+  if (s.dungeon || s.delivery || !soundOn || !prefs.effects || !ctx || !active || document.hidden) {
+    stopFrontAudio();
+    return;
+  }
+  if (!frontAudio) {
+    frontAudio = { layers: {}, heard: null, thunder: null };
+    for (const name of ['rain', 'wind']) {
+      const source = ctx.createBufferSource(),
+        filter = ctx.createBiquadFilter(),
+        level = ctx.createGain(),
+        pan = ctx.createStereoPanner();
+      source.buffer = frontNoiseBuffer(ctx, name);
+      source.loop = true;
+      filter.type = 'lowpass';
+      filter.Q.value = 0.64;
+      level.gain.value = 0;
+      source.connect(filter).connect(level).connect(pan).connect(ctx.destination);
+      source.start(0, countrySeconds(s) % source.buffer.duration);
+      frontAudio.layers[name] = { source, filter, level, pan };
+    }
+  }
+  const weather = countryFront(s),
+    master = prefs.effects * (duck ? 0.37 : 1) * ($('dialog').open ? 0.48 : 1);
+  const lateral = weather.windX * Math.cos(s.yaw) - weather.windZ * Math.sin(s.yaw);
+  for (const [name, target, hz, pan] of [
+    [
+      'rain',
+      weather.rain ** 0.72 * (s.inside ? 0.095 : 0.21),
+      s.inside ? 960 : 4400 + weather.rain * 2700,
+      lateral * 0.17,
+    ],
+    [
+      'wind',
+      (s.inside ? 0.023 : 0.14) * weather.gust ** 1.42,
+      s.inside ? 330 : 480 + weather.gust * 1660,
+      lateral * 0.47,
+    ],
+  ]) {
+    const layer = frontAudio.layers[name];
+    layer.level.gain.setTargetAtTime(master * target, ctx.currentTime, 0.32);
+    layer.filter.frequency.setTargetAtTime(hz, ctx.currentTime, 0.37);
+    layer.pan.pan.setTargetAtTime(pan, ctx.currentTime, 0.29);
+  }
+  const strike = countryStrike(s);
+  if (
+    !strike ||
+    strike.id === frontAudio.heard ||
+    strike.age < strike.delay ||
+    strike.age > strike.delay + 0.62
+  )
+    return;
+  frontAudio.heard = strike.id;
+  const sound = ctx.createBufferSource(),
+    gain = ctx.createGain(),
+    pan = ctx.createStereoPanner();
+  sound.buffer = frontNoiseBuffer(ctx, 'thunder');
+  sound.playbackRate.value = 0.81 + 0.15 * frontHash(strike.slot, 4, 18);
+  gain.gain.value = master * (s.inside ? 0.3 : 0.61) * Math.exp(-strike.distance / 289);
+  pan.pan.value =
+    (((strike.x - weather.x) * Math.cos(s.yaw) - (strike.z - weather.z) * Math.sin(s.yaw)) /
+      Math.max(1, strike.distance)) *
+    0.79;
+  sound.connect(gain).connect(pan).connect(ctx.destination);
+  frontAudio.thunder = sound;
+  sound.onended = () => {
+    sound.disconnect();
+    gain.disconnect();
+    pan.disconnect();
+    if (frontAudio?.thunder === sound) frontAudio.thunder = null;
+  };
+  sound.start();
 }

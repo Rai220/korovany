@@ -495,13 +495,15 @@ function storyTick() {
   if (gameTime > chapterUntil) $('chapter-toast').style.opacity = 0;
 }
 function journal(tab = game.journalTab || 'expeditions') {
-  if (!['expeditions', 'story', 'hunts', 'oath','relay','flood'].includes(tab)) tab = game.journalTab || 'expeditions';
+  if (horseWitnessActive(game)) return;
+  if (!['expeditions', 'story', 'hunts', 'oath','relay','flood','north'].includes(tab)) tab = game.journalTab || 'expeditions';
   game.journalTab = tab;
   const s = game.story,
     obj = goal();
   const tabs =
     '<nav class="journal-tabs" aria-label="Разделы дневника">' +
     [
+      ['north', 'Северный кряж'],
       ['oath', 'Озёрная марка'],
       ['expeditions', 'Экспедиции'],
       ['story', 'История'],
@@ -531,7 +533,7 @@ function journal(tab = game.journalTab || 'expeditions') {
       : '');
   modal(
     'Полевой дневник',
-    tab === 'oath'
+    tab === 'north' ? 'Северный кряж' : tab === 'oath'
       ? 'Колокол подо льдом'
       : tab === 'story'
         ? 'Соляной тракт'
@@ -539,7 +541,7 @@ function journal(tab = game.journalTab || 'expeditions') {
           ? 'Охотничьи вести'
           : tab === 'relay' ? 'Второй оттиск' : tab === 'flood' ? 'Большая вода' : 'Записи путешественника',
     tabs +
-      (tab === 'oath'
+      (tab === 'north' ? northJournal() : tab === 'oath'
         ? oathJournal()
         : tab === 'story'
           ? story
@@ -555,6 +557,7 @@ function journal(tab = game.journalTab || 'expeditions') {
     journal('relay');
   };
   if (tab === 'flood' && $('flood-journal-launch')) $('flood-journal-launch').onclick = () => {closeModal();openFloodVoyage();};
+  if (tab === 'north') bindNorthJournal();
   if (tab === 'oath') bindOathJournal();
   if (tab === 'hunts') bindHuntJournal();
   if (tab === 'expeditions') bindFieldJournal();
