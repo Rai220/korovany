@@ -229,8 +229,11 @@ function advanceSwordGeometry(g, stroke, from, to) {
       stroke.pending = false;
       stroke.impact = hit;
       if (hit.kind === 'solid') {
-        fieldStrike('ring', 0.38, stroke.heavy);
-        if (!g.dungeon && !g.march) fieldImpact(hit.point.x, hit.point.y, hit.point.z);
+        const p = hit.point;
+        const groundHit = p.y <= swordFloor(g, p.x, p.z) + .026;
+        noiseFoley(groundHit ? .095 : .06, groundHit ? 710 : 1950, stroke.heavy ? .13 : .09);
+        if (!groundHit) resonantFoley(164, .085, .065, 92);
+        if (!g.dungeon && !g.march) fieldImpact(p.x, p.y, p.z, 'dust');
       } else if (hit.kind === 'freight') freight.strike(g, stroke.heavy, null, hit.cargo, hit.point);
       else if (g.march)
         marchHurt(

@@ -14,7 +14,7 @@ function effectPool(realm) {
   );
   const spark = new THREE.InstancedMesh(
     new THREE.SphereGeometry(1, 5, 3),
-    new THREE.MeshBasicMaterial({ color: 0xffcf73, toneMapped: false }),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
     56,
   );
   for (const cloud of [dust, spark]) {
@@ -31,6 +31,9 @@ function effectPool(realm) {
     time: 0,
     remainder: 0,
     dummy: new THREE.Object3D(),
+    sparkAxis: new THREE.Vector3(0, 1, 0),
+    sparkVelocity: new THREE.Vector3(),
+    sparkColor: new THREE.Color(),
   };
 }
 function updateFieldEffects(realm, s, t) {
@@ -51,7 +54,7 @@ function updateFieldEffects(realm, s, t) {
   while (fieldBursts.length) {
     const hit = fieldBursts.pop(),
       metal = hit.material === 'steel',
-      n = prefs.quality === 'light' ? 5 : metal ? 12 : 7;
+      n = prefs.quality === 'light' ? 4 : 7;
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2,
         p = 0.4 + Math.random() * (metal ? 3 : 1.65);
@@ -64,8 +67,8 @@ function updateFieldEffects(realm, s, t) {
         Math.cos(a) * p,
         0.5 + Math.random() * (metal ? 3.2 : 1),
         Math.sin(a) * p,
-        (metal ? 0.19 : 0.3) + Math.random() * 0.25,
-        metal ? 0.014 : 0.055,
+        metal ? 0.085 + Math.random() * 0.14 : 0.3 + Math.random() * 0.25,
+        metal ? 0.0024 + Math.random() * 0.0017 : 0.055,
       );
     }
   }
@@ -111,13 +114,23 @@ function updateFieldEffects(realm, s, t) {
         scale = p.size * (metal ? 1 - u : (0.65 + 2.5 * u) * (1 - u));
       const m = f.dummy;
       m.position.set(nearest(p.x, s.x), p.y, nearest(p.z, s.z));
-      m.rotation.set(metal ? Math.atan2(p.vz, p.vy) : u, p.angle, metal ? -Math.atan2(p.vx, p.vy) : u * 0.8);
-      m.scale.set(scale, scale * (metal ? 4 : 0.74), scale);
+      if (metal) {
+        const velocity = f.sparkVelocity.set(p.vx, p.vy, p.vz);
+        const trail = Math.max(scale, velocity.length() * .008 * (1 - u));
+        m.quaternion.setFromUnitVectors(f.sparkAxis, velocity.normalize());
+        m.scale.set(scale, trail, scale);
+        f.sparkColor.setRGB(1 - u * .43, .82 - u * .56, .46 * (1 - u));
+        mesh.setColorAt(live, f.sparkColor);
+      } else {
+        m.rotation.set(u, p.angle, u * .8);
+        m.scale.set(scale, scale * .74, scale);
+      }
       m.updateMatrix();
       mesh.setMatrixAt(live, m.matrix);
       list[live++] = p;
     }
     list.length = mesh.count = live;
     mesh.instanceMatrix.needsUpdate = true;
+    if (metal && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }
 }
