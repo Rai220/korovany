@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корованы: 3D-Экшон — Gemini 4 Neon</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 3D WebGL Viewport -->
+  <canvas id="gl-canvas"></canvas>
+  <!-- First-Person Hands / Weapon / Wheelchair 2D Overlay -->
+  <canvas id="fp-canvas"></canvas>
+
+  <!-- Half-screen blindness overlay when an eye is gouged out -->
+  <div id="blind-overlay" class="hidden" aria-hidden="true"></div>
+  <!-- Bleeding / damage red pulse overlay -->
+  <div id="blood-overlay" aria-hidden="true"></div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Bar: Zone, Mission/Order, LOD Info -->
+    <div id="hud-top">
+      <div id="zone-banner">
+        <div id="zone-name">Зона людей (Нейтрал)</div>
+        <div id="faction-badge">Лесные эльфы</div>
+      </div>
+      <div id="order-banner" class="hidden">
+        <span id="order-label">Приказ:</span>
+        <span id="order-text">Ожидайте указаний</span>
+      </div>
+      <div id="lod-badge" title="Нажмите L для подсветки LOD деревьев (спрайт ↔ 3D)">
+        Деревья: <span id="lod-3d-count">0</span> 3D / <span id="lod-2d-count">0</span> спрайтов
+      </div>
+    </div>
+
+    <!-- Top Right: Minimap -->
+    <div id="minimap-wrap">
+      <canvas id="minimap-canvas" width="164" height="164"></canvas>
+      <div id="minimap-hint">[M] Карта</div>
+    </div>
+
+    <!-- Crosshair & Interact Prompt -->
+    <div id="crosshair">+</div>
+    <div id="interact-prompt" class="hidden">[E] Взаимодействовать</div>
+
+    <!-- Notification Feed -->
+    <div id="notifications"></div>
+
+    <!-- Villain Troop Commands Bar (shown for Villain) -->
+    <div id="command-bar" class="hidden">
+      <div class="cmd-title">Команды войску:</div>
+      <button class="cmd-btn" data-cmd="palace">[1] На Дворец!</button>
+      <button class="cmd-btn" data-cmd="elves">[2] На Эльфов!</button>
+      <button class="cmd-btn" data-cmd="caravan">[3] Грабить корованы!</button>
+      <button class="cmd-btn" data-cmd="follow">[4] За мной!</button>
+    </div>
+
+    <!-- Bottom Left: Health, Stamina, Gold, Body Parts -->
+    <div id="hud-bottom-left">
+      <div class="stat-row">
+        <span class="stat-label">Здоровье</span>
+        <div class="bar-track"><div id="hp-bar" class="bar-fill hp"></div></div>
+        <span id="hp-text" class="stat-val">100/100</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Выносл.</span>
+        <div class="bar-track"><div id="stam-bar" class="bar-fill stam"></div></div>
+        <span id="stam-text" class="stat-val">100</span>
+      </div>
+      <div class="hud-meta-row">
+        <span class="gold-pill">💰 <span id="gold-text">50</span> зол.</span>
+        <span class="stat-pill">🐪 Корованы: <span id="caravans-text">0</span></span>
+        <span class="stat-pill">⚔️ Побед: <span id="kills-text">0</span></span>
+      </div>
+      <div id="body-status">
+        <span id="part-eye" class="part-badge ok" title="Глаз">👁️ Цел</span>
+        <span id="part-arm" class="part-badge ok" title="Рука">💪 Цела</span>
+        <span id="part-leg" class="part-badge ok" title="Нога">🦵 Цела</span>
+        <span id="part-bleed" class="part-badge hidden" title="Кровотечение">🩸 Кровотечение!</span>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Weapon & Quick Controls -->
+    <div id="hud-bottom-right">
+      <div id="weapon-box">
+        <div id="weapon-name">Клинок эльфа</div>
+        <div id="weapon-stats">Урон: 18 | ЛКМ: удар | ПКМ: выстрел</div>
+      </div>
+      <div id="quick-keys">
+        [I] Инвентарь &bull; [B] Торг/Лекарь &bull; [H] Бинт (<span id="bandage-count">2</span>) &bull; [Q] Зелье (<span id="potion-count">1</span>) &bull; [F5] Сохр. &bull; [Esc] Меню
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Menu / Faction Selection -->
+  <div id="main-menu" class="modal-backdrop">
+    <div class="menu-panel">
+      <div class="model-tag">Модель: Gemini 4 Neon</div>
+      <h1>КОРОВАНЫ: 3D-ЭКШОН</h1>
+      <p class="subtitle">«Я джва года хочу такую игру» — 4 зоны, густой лес с 2D→3D деревьями, грабёж корованов, торговля, расчленёнка и протезы</p>
+
+      <div class="faction-grid">
+        <div class="faction-card" data-faction="elf">
+          <div class="faction-icon">🏹</div>
+          <h3>Лесные эльфы</h3>
+          <p>Густой лес, деревянные домики. Набигают солдаты дворца и злодеи. Можно грабить корованы и вести партизанскую войну!</p>
+          <div class="faction-bonus">Старт: Зона эльфов &bull; Лук + Клинок &bull; +скорость</div>
+          <button class="btn primary start-btn" data-faction="elf">Играть за Эльфов</button>
+        </div>
+
+        <div class="faction-card" data-faction="guard">
+          <div class="faction-icon">🛡️</div>
+          <h3>Охрана дворца</h3>
+          <p>Слушайся командира! Защищай дворец Императора от Злого и шпионов-партизан эльфов, ходи в набеги по приказу.</p>
+          <div class="faction-bonus">Старт: Дворец &bull; Меч + Броня &bull; Приказы командира</div>
+          <button class="btn primary start-btn" data-faction="guard">Играть за Охрану</button>
+        </div>
+
+        <div class="faction-card" data-faction="villain">
+          <div class="faction-icon">💀</div>
+          <h3>Злой (имя не придумано)</h3>
+          <p>Ты сам себе командир! Горный старый форт, отбивайся от эльфов-шпионов и прикажи войску идти с тобой на штурм дворца!</p>
+          <div class="faction-bonus">Старт: Старый форт &bull; Секира + Отряд &bull; Полная свобода</div>
+          <button class="btn primary start-btn" data-faction="villain">Играть за Злого</button>
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-load-main" class="btn secondary">📂 Загрузить сохранение</button>
+        <button id="btn-controls-main" class="btn secondary">🎮 Управление</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause / Save / Load Modal -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="dialog-panel">
+      <h2>Пауза — Корованы (Gemini 4 Neon)</h2>
+      <div class="dialog-actions-col">
+        <button id="btn-resume" class="btn primary">▶ Продолжить игру</button>
+        <button id="btn-open-save" class="btn secondary">💾 Сохранить / Загрузить</button>
+        <button id="btn-toggle-lod" class="btn secondary">🌲 Подсветка 2D→3D деревьев (L)</button>
+        <button id="btn-open-controls" class="btn secondary">🎮 Управление</button>
+        <button id="btn-back-menu" class="btn danger">🏠 В главное меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save / Load Slots Modal -->
+  <div id="save-modal" class="modal-backdrop hidden">
+    <div class="dialog-panel wide">
+      <div class="modal-header">
+        <h2>Сохранения</h2>
+        <button class="btn small close-modal" data-close="save-modal">✕</button>
+      </div>
+      <p class="hint-text">Быстрое сохранение: <b>F5</b> &bull; Быстрая загрузка: <b>F9</b></p>
+      <div id="save-slots-list" class="slots-list"></div>
+    </div>
+  </div>
+
+  <!-- Shop / Healer / Prosthetics Modal (Daggerfall-style) -->
+  <div id="shop-modal" class="modal-backdrop hidden">
+    <div class="dialog-panel wide">
+      <div class="modal-header">
+        <h2 id="shop-title">Лавка, Лекарь и Мастер протезов</h2>
+        <div class="shop-gold">💰 <span id="shop-gold-val">0</span> зол.</div>
+        <button class="btn small close-modal" data-close="shop-modal">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="gear">⚔️ Снаряжение</button>
+        <button class="tab-btn" data-tab="healer">🩹 Лекарь</button>
+        <button class="tab-btn" data-tab="prosthetics">🦾 Протезы и Коляска</button>
+      </div>
+      <div id="shop-content" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- Inventory & Body Status Modal -->
+  <div id="inv-modal" class="modal-backdrop hidden">
+    <div class="dialog-panel wide">
+      <div class="modal-header">
+        <h2>Персонаж, Травмы и Инвентарь</h2>
+        <button class="btn small close-modal" data-close="inv-modal">✕</button>
+      </div>
+      <div class="inv-layout">
+        <div class="inv-col">
+          <h3>Состояние тела</h3>
+          <div id="inv-body-details"></div>
+        </div>
+        <div class="inv-col">
+          <h3>Сумка и протезы</h3>
+          <div id="inv-items-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full World Map Modal -->
+  <div id="map-modal" class="modal-backdrop hidden">
+    <div class="dialog-panel wide">
+      <div class="modal-header">
+        <h2>Карта мира (4 зоны)</h2>
+        <button class="btn small close-modal" data-close="map-modal">✕</button>
+      </div>
+      <div class="map-wrap">
+        <canvas id="fullmap-canvas" width="520" height="520"></canvas>
+        <div class="map-legend">
+          <div><span class="dot player"></span> Вы</div>
+          <div><span class="dot caravan"></span> Корован (грабить!)</div>
+          <div><span class="dot elf"></span> Эльфы</div>
+          <div><span class="dot guard"></span> Охрана дворца</div>
+          <div><span class="dot villain"></span> Войска Злого</div>
+          <div><span class="dot neutral"></span> Торговцы / Лекарь</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls Help Modal -->
+  <div id="controls-modal" class="modal-backdrop hidden">
+    <div class="dialog-panel wide">
+      <div class="modal-header">
+        <h2>Управление</h2>
+        <button class="btn small close-modal" data-close="controls-modal">✕</button>
+      </div>
+      <div class="controls-grid">
+        <div><b>W A S D</b> — движение</div>
+        <div><b>Мышь</b> (клик по экрану) или <b>← →</b> — обзор</div>
+        <div><b>Пробел</b> — прыжок (нужны ноги или протез)</div>
+        <div><b>Shift</b> — бег</div>
+        <div><b>ЛКМ / F</b> — удар ближнего боя</div>
+        <div><b>ПКМ / R</b> — выстрел (лук / арбалет / сгусток тьмы)</div>
+        <div><b>E</b> — взаимодействие (грабить корован/труп, торг, командир)</div>
+        <div><b>B</b> — быстрая торговля / лекарь (в мирной или своей зоне)</div>
+        <div><b>I / Tab</b> — инвентарь, травмы, установка протезов</div>
+        <div><b>H</b> — перевязать рану (бинт) &bull; <b>Q</b> — выпить зелье</div>
+        <div><b>M</b> — большая карта 4 зон &bull; <b>L</b> — подсветка 2D→3D деревьев</div>
+        <div><b>1–4</b> — команды войску (за Злого) &bull; <b>F5 / F9</b> — быстрое сохр./загр.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Death Screen -->
+  <div id="death-modal" class="modal-backdrop hidden">
+    <div class="dialog-panel">
+      <h2 class="danger-text">ВЫ ПОГИБЛИ</h2>
+      <p id="death-reason">Вас сразили в бою.</p>
+      <div class="dialog-actions-col">
+        <button id="btn-death-load" class="btn primary">📂 Загрузить последнее сохранение</button>
+        <button id="btn-death-respawn" class="btn secondary">🔄 Начать заново за эту фракцию</button>
+        <button id="btn-death-menu" class="btn danger">🏠 В главное меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (relative paths, works on GitHub Pages and locally) -->
+  <script src="js/math.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
