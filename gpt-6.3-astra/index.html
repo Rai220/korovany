@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101f20" />
+    <title>Корованы · gpt-6.3-astra</title>
+    <link rel="icon" href="assets/icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="assets/three.js"></script>
+    <script defer src="src/core.js"></script>
+    <script defer src="src/actors.js"></script>
+    <script defer src="src/vista.js"></script>
+    <script defer src="src/world.js"></script>
+    <script defer src="src/game.js"></script>
+    <script defer src="src/ui.js"></script>
+  </head>
+  <body>
+    <canvas id="vista" aria-hidden="true"></canvas>
+    <canvas id="scene" tabindex="-1" aria-label="Игровой мир"></canvas>
+    <main id="menu">
+      <div class="veil"></div>
+      <div class="column">
+        <header>
+          <svg class="crest" viewBox="0 0 300 44" aria-hidden="true">
+            <path
+              d="M0 30L111 29 118 32 126 30 118 28 110 30 M300 30L189 29 182 32 174 30 182 28 190 30M122 31l14-14 5 4 9-16 10 17 5-5 14 14-13-9-4 5 4 5-15-16-13 16 3-6-5-5z"
+              fill="currentColor"
+            />
+            <path
+              d="M102 26l19 1 12-14 7 4 10-16 11 17 6-5 12 14 19-1M125 34l17-1 8 6 8-6 17 1"
+              fill="none"
+              stroke="currentColor"
+              stroke-width=".8"
+            />
+            <path d="M150 20l2 8 6 1-6 2-2 5-2-5-6-2 6-1z" fill="currentColor" />
+          </svg>
+          <h1>Корованы <span>gpt-6.3-astra</span></h1>
+        </header>
+        <div class="label rule">Выберите сторону</div>
+        <div id="roles" role="group" aria-label="Сторона"></div>
+        <button id="start" class="primary"></button>
+        <button id="resume" class="subtle" hidden>Продолжить</button>
+      </div>
+      <div id="tools"></div>
+      <button id="controls" class="ghost"></button>
+      <div class="rotate-hint" aria-hidden="true"></div>
+    </main>
+    <div id="blind" hidden></div>
+    <div id="hurt"></div>
+    <div id="hud" hidden>
+      <div id="stats" class="glass">
+        <span id="badge"></span>
+        <div class="vitals">
+          <div class="statname"><b id="playername"></b><span id="hp"></span></div>
+          <div class="bar"><i id="health"></i></div>
+          <div class="bar thin"><i id="stamina"></i></div>
+        </div>
+      </div>
+      <div id="coins"></div>
+      <div id="injury"></div>
+      <div id="nav">
+        <div id="zone"></div>
+        <div id="compass"></div>
+      </div>
+      <button id="mini" aria-label="Карта мира">
+        <canvas id="radar" width="300" height="300"></canvas><span>M</span>
+      </button>
+      <div id="quest" class="glass"></div>
+      <div id="tags"></div>
+      <div id="aim"></div>
+      <div id="prompt"></div>
+      <div id="hotbar"></div>
+      <button id="pause" aria-label="Пауза">Ⅱ</button>
+      <div id="touch">
+        <div id="stick"><i></i></div>
+        <div id="tb"></div>
+      </div>
+    </div>
+    <div id="toast" aria-live="polite"></div>
+    <div id="overlay" hidden><section id="panel" role="dialog" aria-modal="true"></section></div>
+    <div id="loading">
+      <div>Корованы</div>
+      <div class="loader"></div>
+    </div>
+    <noscript>Для игры нужен JavaScript.</noscript>
+  </body>
+</html>
