@@ -1,0 +1,1323 @@
+{
+  "cast": {
+    "Риззи": {
+      "sample": "rizzi.flac",
+      "text": "Ну, пойдём! Я знаю короткую дорогу к мосту. А это что опять? Ой... Нам, кажется, туда.",
+      "direction": "A young Russian woman, a friendly relatable adventurer with an understated, mischievous sense of humor. Lively conversation. Clear dry studio recording.",
+      "seed": 8431,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Ива": {
+      "sample": "iva.flac",
+      "text": "Слышишь, как поёт вода? За водопадом есть пещера. Там ищи первый осколок звона.",
+      "direction": "Native Russian mature woman, 40, calm and low soft mezzo voice, discreet warmth and wisdom, speaking to a companion in confidence. Close studio recording, no background.",
+      "seed": 642,
+      "steps": 11,
+      "cfg": 2.0
+    },
+    "Марта": {
+      "sample": "marta.flac",
+      "text": "Садись у огня, я тебе похлёбки налью. Да ты вся продрогла, бедняжка!",
+      "direction": "A warm and motherly woman in her forties, native Russian, rich mid-low register, gentle and smiling. Clean, dry, close studio mic.",
+      "seed": 3415,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Федя": {
+      "sample": "driver.flac",
+      "text": "Выходим через западный мост, там до леса рукой подать. Эй, а где же сам погонщик?",
+      "direction": "Native Russian male, youthful bright tenor in his late twenties, a cheeky shepherd, relaxed self-assured, smiling as he talks, intimate natural projection. Clean studio mic.",
+      "seed": 1898,
+      "steps": 11,
+      "cfg": 2.0
+    },
+    "Лавр": {
+      "sample": "lavr.flac",
+      "text": "Вот ведь хитрые морды! Наверняка уже на лугу. Сначала накормим бурёнок, а потом и по сыру, а?",
+      "direction": "Mature man in his fifties with a deep warm hearty voice, talking jovially in native Russian. Expressive, conversational pace, quiet studio.",
+      "seed": 2143,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Брон": {
+      "sample": "bron.flac",
+      "text": "Вот оно, грозовое стекло. Подойди поближе. Слышишь? Оно ещё поёт.",
+      "direction": "Middle-aged man with a very low and powerful rough-edged Russian voice, speaking calmly like a craftsman. Clean dry recording.",
+      "seed": 3203,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Ратмир": {
+      "sample": "ratmir.flac",
+      "text": "Риззи, скорее! Разведка у ворот. Доложишь, как закончишь. И ещё... Береги себя.",
+      "direction": "Middle-aged Russian man, mature low masculine voice, quiet strength and authority, speaks directly to a companion at a brisk pace, dry studio.",
+      "seed": 2991,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Лист": {
+      "sample": "host00.flac",
+      "text": "Из-под водопада всё ещё доносится звон. Это Ива спрятала там первую ноту.",
+      "direction": "Gentle male in his fifties, quietly telling a secret, warm low register and a textured breath. Native Russian, natural and expressive as if talking to a friend in the same room. Clear close mic, dry studio without ambiance.",
+      "seed": 3351,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Лана": {
+      "sample": "host01.flac",
+      "text": "Видишь золотые искры над травой? Это зорянка. Двух горстей хватит на настой.",
+      "direction": "Young woman with a lilting light clear voice, patient, affectionate, an enthusiastic smile. Native Russian, natural and expressive as if talking to a friend in the same room. Clear close mic, dry studio without ambiance.",
+      "seed": 3524,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Финн": {
+      "sample": "host02.flac",
+      "text": "Какой бы ни был туман, корова дорогу найдёт. Ты свистни ей и подожди.",
+      "direction": "Young adult male, relaxed and knowing with a hint of laughter, deep resonant tenor. Native Russian, natural and expressive as if talking to a friend in the same room. Clear close mic, dry studio without ambiance.",
+      "seed": 2588,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Сойка": {
+      "sample": "host03.flac",
+      "text": "Каменные цветы любят солнце. Направь луч от цветка к цветку, до самой решётки.",
+      "direction": "An adult female storyteller, a clear and ringing mezzo, deliberate but confidential, friendly. Native Russian, natural and expressive as if talking to a friend in the same room. Clear close mic, dry studio without ambiance.",
+      "seed": 2761,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Роса": {
+      "sample": "host04.flac",
+      "text": "Как испечь эльфийский хлеб? Сверни крендель в форме рогов. Всё, ты эльф!",
+      "direction": "Gentle Russian woman, aged sixty, soft and warm with a sense of humor, amused and motherly, speaking slowly and precisely. Clean close studio recording of dialogue, dry voice.",
+      "seed": 8129,
+      "steps": 13,
+      "cfg": 1.92
+    },
+    "Хранительница света": {
+      "sample": "host10.flac",
+      "text": "Корона не подошла ни одному из принцев. Зато подошла корове Сметане. Славная была императрица!",
+      "direction": "Female in her forties, elegant, commanding precise alto with a dry sense of humour. Gently amused. Native Russian, natural and expressive as if talking to a friend in the same room. Clear close mic, dry studio without ambiance.",
+      "seed": 3107,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Грета": {
+      "sample": "host11.flac",
+      "text": "Запомни. Водопад на севере, крипта на западе, а печи ищи на юге.",
+      "direction": "Russian woman in her thirties, giving clear directions to another person, measured natural pace, articulate, clear studio voice. Clean close studio recording of dialogue, dry voice.",
+      "seed": 7144,
+      "steps": 13,
+      "cfg": 1.92
+    },
+    "Тим": {
+      "sample": "host12.flac",
+      "text": "Подними щит за миг до удара. Враг потеряет равновесие. Тут уж не зевай!",
+      "direction": "A soldier in his twenties with a clear masculine midrange voice. Calm, relaxed and speaking naturally in Russian, explaining quietly to a friend. Clean close studio recording of dialogue, dry voice.",
+      "seed": 8648,
+      "steps": 13,
+      "cfg": 1.92
+    },
+    "Хранитель углей": {
+      "sample": "host20.flac",
+      "text": "Бык спал на перевале, пока три ноты звучали вместе. А теперь даже горы дрожат.",
+      "direction": "A very old man with a deep, dry gravelly bass, gravely recalling a long distant memory. Native Russian, natural and expressive as if talking to a friend in the same room. Clear close mic, dry studio without ambiance.",
+      "seed": 3626,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Клин": {
+      "sample": "host21.flac",
+      "text": "В кузнице две гири. Сдвинь их на плиты, по одной. И береги ноги!",
+      "direction": "Native Russian male, deep baritone, mid forties, calm and strong, a craftsman giving clear instructions in a conversation. Clean close studio recording of dialogue, dry voice.",
+      "seed": 7663,
+      "steps": 13,
+      "cfg": 1.92
+    },
+    "Гул": {
+      "sample": "host22.flac",
+      "text": "Сначала медь. Потом хрусталь. И только за ним серебро. Слышишь разницу?",
+      "direction": "Older male teacher with a resonant soft midrange voice and wistful tone. Native Russian, natural and expressive as if talking to a friend in the same room. Clear close mic, dry studio without ambiance.",
+      "seed": 3972,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Семён": {
+      "sample": "host31.flac",
+      "text": "На Молочном дворе берут всё подряд. А ты проверь, где за твой груз дают больше.",
+      "direction": "Natural everyday native Russian, male about thirty-five, dry warm baritone with a conspiratorial edge, speaking to his best friend. Clean close studio recording of dialogue, dry voice.",
+      "seed": 8182,
+      "steps": 13,
+      "cfg": 1.92
+    },
+    "Лука": {
+      "sample": "host32.flac",
+      "text": "На мосту веди коров гуськом. А завидишь разбойников, перестрой их клином!",
+      "direction": "Robust adult man, vivid and playful like a shepherd talking to a good friend, warm and slightly rough. Native Russian, natural and expressive as if talking to a friend in the same room. Clear close mic, dry studio without ambiance.",
+      "seed": 4491,
+      "steps": 13,
+      "cfg": 2.0
+    },
+    "Арина": {
+      "sample": "host33.flac",
+      "text": "Видишь, листья кружатся над уступом? Прыгай прямо в вихрь. А наверху раскрой планер!",
+      "direction": "Bright, excited young woman, adult, speaks with youthful enthusiasm and delight. Native Russian, natural and expressive as if talking to a friend in the same room. Clear close mic, dry studio without ambiance.",
+      "seed": 5773,
+      "steps": 13,
+      "cfg": 2.0
+    }
+  },
+  "lines": {
+    "intro": {
+      "actor": "Риззи",
+      "text": "Караван из коров? Корован! А я-то думала, опечатка!",
+      "model": "vox",
+      "reading": "Караван из коров? Коро́ван! А я-то думала, опечатка!",
+      "direction": "playful, slightly incredulous, bursts into a delighted smile, lively and natural, speaking to a friend",
+      "seed": 2007,
+      "steps": 12,
+      "cfg": 1.953,
+      "pause": 0.53
+    },
+    "forest": {
+      "actor": "Риззи",
+      "text": "Солдаты бегут к деревне! Уходите, я прикрою!",
+      "model": "vox",
+      "direction": "serious stern voice, trying to save her friends and commanding them to leave, strong and determined, raised voice, natural vivid Russian dialogue, dry studio recording.",
+      "seed": 7823,
+      "steps": 12,
+      "cfg": 2.01
+    },
+    "guard": {
+      "actor": "Ратмир",
+      "text": "Риззи, к воротам! Есть разговор.",
+      "model": "vox",
+      "direction": "firm, calling across a courtyard, strong but not yelling",
+      "seed": 2997,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "evil": {
+      "actor": "Риззи",
+      "text": "Чёрный форт у меня есть... Теперь бы дворец.",
+      "model": "vox",
+      "direction": "Natural native Russian, mischievous, intimate studio dialogue, subtle and spontaneous",
+      "seed": 4863,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "steal": {
+      "actor": "Риззи",
+      "text": "А права на корову тут, надеюсь, не нужны?",
+      "model": "vox",
+      "direction": "wry smirk, quietly joking with a friend, conversational",
+      "seed": 10285,
+      "steps": 12,
+      "cfg": 1.953
+    },
+    "steal2": {
+      "actor": "Риззи",
+      "text": "По местам! Кто без седла, тот везёт сыр.",
+      "model": "fish",
+      "reading": "[upbeat] По местам! Кто без седла, тот везёт сыр.",
+      "seed": 3576,
+      "temperature": 0.66
+    },
+    "steal3": {
+      "actor": "Риззи",
+      "text": "Хвосты по ветру! Поехали!",
+      "model": "vox",
+      "direction": "Natural native Russian, full of energy, intimate studio dialogue, subtle and spontaneous",
+      "seed": 5442,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "sale": {
+      "actor": "Федя",
+      "text": "Так... Сыр есть. Молоко есть. Подожди, а погонщик-то где?",
+      "model": "fish",
+      "reading": "[puzzled] Так... Сыр есть. Молоко есть. Подожди, а погонщик-то где?",
+      "seed": 3962,
+      "temperature": 0.66,
+      "clean": true,
+      "pause": 0.355
+    },
+    "sale2": {
+      "actor": "Риззи",
+      "text": "Фух, успели! Даже молоко в масло не сбилось.",
+      "model": "vox",
+      "direction": "relieved, catching her breath after a run, soft laugh in her voice",
+      "seed": 4155,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "task": {
+      "actor": "Ива",
+      "text": "У водопада есть пещера. Первый осколок там.",
+      "model": "vox",
+      "direction": "quietly guiding the traveler, warm and mysterious, natural pace",
+      "seed": 4348,
+      "steps": 12,
+      "cfg": 1.98,
+      "level": -18.66
+    },
+    "orders": {
+      "actor": "Ратмир",
+      "text": "Они уже в городе. Держи ворота, я возьму дворец!",
+      "model": "fish",
+      "reading": "[firm] Они уже в городе. Держи ворота, я возьму дворец!",
+      "seed": 4541,
+      "temperature": 0.66
+    },
+    "assault": {
+      "actor": "Ратмир",
+      "text": "Бойцы пойдут за тобой. Жду нашего знамени над крепостью!",
+      "model": "fish",
+      "reading": "[determined] Бойцы пойдут за тобой. Жду нашего знамени над крепостью!",
+      "seed": 4734,
+      "temperature": 0.66
+    },
+    "raid": {
+      "actor": "Риззи",
+      "text": "Тревога! Враги у ворот!",
+      "model": "vox",
+      "direction": "Strong and authoritative, a loud clear warning to the town, natural vivid Russian dialogue, dry studio recording.",
+      "seed": 9946,
+      "steps": 12,
+      "cfg": 2.01
+    },
+    "heal": {
+      "actor": "Риззи",
+      "text": "Ух... Вот теперь жить можно.",
+      "model": "vox",
+      "direction": "first a relieved exhale, warm and natural as if talking to someone she knows, lively everyday Russian, crisp studio sound",
+      "seed": 8466,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "wet": {
+      "actor": "Риззи",
+      "text": "Ой, смотри! Вода светится!",
+      "model": "vox",
+      "direction": "soft first gasp of surprise, warm and natural as if talking to someone she knows, lively everyday Russian, crisp studio sound",
+      "seed": 8659,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "storm": {
+      "actor": "Риззи",
+      "text": "Гроза! Уводи стадо с холма!",
+      "model": "vox",
+      "direction": "Natural native Russian, loud urgent warning, intimate studio dialogue, subtle and spontaneous",
+      "seed": 7179,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "glide": {
+      "actor": "Риззи",
+      "text": "Ух ты! Я лечу! Эй, коровы, догоняйте!",
+      "model": "vox",
+      "direction": "gasp of joy, delighted, calls out in excitement",
+      "seed": 18563,
+      "steps": 12,
+      "cfg": 1.953
+    },
+    "echo": {
+      "actor": "Риззи",
+      "text": "Тише... Слышишь? Скала поёт.",
+      "model": "fish",
+      "reading": "[whisper] Тише... Слышишь? Скала поёт.",
+      "seed": 5892,
+      "temperature": 0.66,
+      "level": -20.4
+    },
+    "roots": {
+      "actor": "Риззи",
+      "text": "Хм... А если повернуть цветок к свету?",
+      "model": "vox",
+      "direction": "thinking aloud quietly, warm and natural as if talking to someone she knows, lively everyday Russian, crisp studio sound",
+      "seed": 9431,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "forge": {
+      "actor": "Риззи",
+      "text": "Две гири. Две плиты. Ага, ещё и огонь из пола.",
+      "model": "vox",
+      "direction": "Natural native Russian, investigative, intimate studio dialogue, subtle and spontaneous",
+      "seed": 7951,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "awake": {
+      "actor": "Риззи",
+      "text": "Ой... А кто-то всё-таки дома.",
+      "model": "vox",
+      "direction": "Natural native Russian, a surprised little gasp, intimate studio dialogue, subtle and spontaneous",
+      "seed": 8144,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "shard": {
+      "actor": "Риззи",
+      "text": "Слышишь? Вот она, первая нота!",
+      "model": "vox",
+      "direction": "whispers the question, warm and natural as if talking to someone she knows, lively everyday Russian, crisp studio sound",
+      "seed": 10010,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "shard2": {
+      "actor": "Риззи",
+      "text": "Слушай... Они же звучат в два голоса!",
+      "model": "vox",
+      "direction": "Natural native Russian, quiet amazement, intimate studio dialogue, subtle and spontaneous",
+      "seed": 8530,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "shard3": {
+      "actor": "Ива",
+      "text": "Веди стадо к звоннице. Пора будить Бурана.",
+      "model": "vox",
+      "direction": "Natural native Russian, encouraging but grave, intimate studio dialogue, subtle and spontaneous",
+      "seed": 8723,
+      "steps": 12,
+      "cfg": 1.86,
+      "level": -18.66
+    },
+    "boss": {
+      "actor": "Риззи",
+      "text": "Буран! А я думала, это гром.",
+      "model": "vox",
+      "direction": "startled exclamation, then a nervous disbelieving aside",
+      "seed": 7243,
+      "steps": 12,
+      "cfg": 1.98,
+      "pause": 0.53
+    },
+    "win": {
+      "actor": "Риззи",
+      "text": "Вся долина звенит! Я джва года этого ждала!",
+      "model": "vox",
+      "direction": "relieved, smiling with joyful disbelief, sincere and celebratory",
+      "seed": 7436,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "welcome": {
+      "actor": "Марта",
+      "text": "Заходи, милая! Только чур, колокольчики в суп не ронять.",
+      "model": "vox",
+      "direction": "Natural native Russian, jovial welcome with a dry joke, intimate studio dialogue, subtle and spontaneous",
+      "seed": 9302,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "hired": {
+      "actor": "Федя",
+      "text": "Ладно, уговорила. Встретимся у выхода!",
+      "model": "fish",
+      "reading": "[friendly] Ладно, уговорила. Встретимся у выхода!",
+      "seed": 7822,
+      "temperature": 0.66,
+      "clean": true
+    },
+    "race": {
+      "actor": "Риззи",
+      "text": "На старт! Кто первый — тому сыр!",
+      "model": "vox",
+      "direction": "gleeful challenge, warm and natural as if talking to someone she knows, lively everyday Russian, crisp studio sound",
+      "seed": 11361,
+      "steps": 12,
+      "cfg": 1.98,
+      "pause": 0.53
+    },
+    "raceWin": {
+      "actor": "Риззи",
+      "text": "Да мы же самый быстрый корован в долине!",
+      "model": "vox",
+      "reading": "Да мы же самый быстрый коро́ван в долине!",
+      "direction": "bubbling with laughter and triumph, warm and natural as if talking to someone she knows, lively everyday Russian, crisp studio sound",
+      "seed": 11554,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "escape": {
+      "actor": "Риззи",
+      "text": "За нами погоня! Держись крепче!",
+      "model": "vox",
+      "direction": "loud urgent warning to a friend on the run, clear, fast",
+      "seed": 8401,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "rob": {
+      "actor": "Риззи",
+      "text": "Да я всё на благое дело потрачу. На своё!",
+      "model": "vox",
+      "direction": "tongue in cheek, fake innocent then cheeky, brisk natural dialogue",
+      "seed": 8594,
+      "steps": 12,
+      "cfg": 1.98,
+      "pause": 0.53
+    },
+    "echoTune": {
+      "actor": "Ива",
+      "text": "Медь... Хрусталь... Серебро.",
+      "model": "fish",
+      "reading": "[hushed] Медь... Хрусталь... Серебро.",
+      "seed": 8787,
+      "temperature": 0.66,
+      "level": -18.66,
+      "pause": 0.53
+    },
+    "charge": {
+      "actor": "Риззи",
+      "text": "Эй! С дороги!",
+      "model": "vox",
+      "direction": "Forceful female shout, urgent and fierce, urgent warning without fear, natural vivid Russian dialogue, dry studio recording.",
+      "seed": 13999,
+      "steps": 12,
+      "cfg": 2.01,
+      "clean": true
+    },
+    "hearth": {
+      "actor": "Риззи",
+      "text": "Готово! Держи, пока горячее.",
+      "model": "vox",
+      "direction": "Natural native Russian, warm, intimate studio dialogue, subtle and spontaneous",
+      "seed": 10846,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "escort": {
+      "actor": "Федя",
+      "text": "Через западный мост и до самого леса. Побереги моих красавиц!",
+      "model": "fish",
+      "reading": "[instructing] Через западный мост и до самого леса. Побереги моих красавиц!",
+      "seed": 9366,
+      "temperature": 0.66
+    },
+    "horn": {
+      "actor": "Риззи",
+      "text": "Девочки, ко мне!",
+      "model": "fish",
+      "reading": "[calling out] Девочки, ко мне!",
+      "seed": 9559,
+      "temperature": 0.66
+    },
+    "iva": {
+      "actor": "Ива",
+      "text": "Мне бы четыре цветка зорянки до темноты. Ищи у дороги, в траве.",
+      "model": "fish",
+      "reading": "[friendly] Мне бы четыре цветка зорянки до темноты. Ищи у дороги, в траве.",
+      "seed": 9752,
+      "temperature": 0.66
+    },
+    "ratmir": {
+      "actor": "Ратмир",
+      "text": "Говорят, коровы медленные. А ты выиграй гонку, пусть утрутся!",
+      "model": "fish",
+      "reading": "[confident] Говорят, коровы медленные. А ты выиграй гонку, пусть утрутся!",
+      "seed": 9945,
+      "temperature": 0.66
+    },
+    "bron": {
+      "actor": "Брон",
+      "text": "Принесёшь грозовое стекло? Встань в круг и ударь в колокол до вспышки.",
+      "model": "vox",
+      "direction": "low measured instructions, slightly secretive with a little urgency at the end",
+      "seed": 10138,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "lavr": {
+      "actor": "Лавр",
+      "text": "Коровы вернулись, а телята где-то отстали. Найди хоть двоих, а?",
+      "model": "fish",
+      "reading": "[concerned] Коровы вернулись, а телята где-то отстали. Найди хоть двоих, а?",
+      "seed": 10331,
+      "temperature": 0.66
+    },
+    "award0": {
+      "actor": "Ива",
+      "text": "Зорянка! Да тут лекарства на всю зиму хватит!",
+      "model": "vox",
+      "direction": "Natural native Russian, warm, intimate studio dialogue, subtle and spontaneous",
+      "seed": 12197,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "award1": {
+      "actor": "Ратмир",
+      "text": "Да тебя верхом и сокол не догонит!",
+      "model": "vox",
+      "direction": "proud and impressed, friendly laugh in his voice",
+      "seed": 10717,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "award2": {
+      "actor": "Брон",
+      "text": "Слышишь? Даже остыв, оно поёт.",
+      "model": "vox",
+      "direction": "Natural native Russian, very quiet with deep reverence and awe, intimate studio dialogue, subtle and spontaneous",
+      "seed": 12583,
+      "steps": 12,
+      "cfg": 1.86,
+      "level": -18.66
+    },
+    "award3": {
+      "actor": "Лавр",
+      "text": "Вот вы где, мои хорошие! Я вас по всей долине ищу!",
+      "model": "vox",
+      "direction": "burst of joy, laughing with relief",
+      "seed": 11103,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "calf": {
+      "actor": "Риззи",
+      "text": "Ну что ты? Тише, малыш. Пойдём домой.",
+      "model": "vox",
+      "direction": "soothing a frightened animal with a gentle low voice, warm and natural as if talking to someone she knows, lively everyday Russian, crisp studio sound",
+      "seed": 14642,
+      "steps": 12,
+      "cfg": 1.98,
+      "level": -18.66
+    },
+    "thunderGlass": {
+      "actor": "Риззи",
+      "text": "Я поймала молнию! Нет, ты это видел?",
+      "model": "vox",
+      "direction": "amazed and breathless, warm and natural as if talking to someone she knows, lively everyday Russian, crisp studio sound",
+      "seed": 14835,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "flying": {
+      "actor": "Риззи",
+      "text": "Млечный путь? Да это же Молочный путь!",
+      "model": "vox",
+      "direction": "Natural native Russian, realization, intimate studio dialogue, subtle and spontaneous",
+      "seed": 13355,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "bureau": {
+      "actor": "Риззи",
+      "text": "Бюро коровьих дел... Значит, права всё-таки нужны.",
+      "model": "vox",
+      "direction": "reads a sign, pauses, then dry resigned humor",
+      "seed": 11875,
+      "steps": 12,
+      "cfg": 1.98,
+      "pause": 0.53
+    },
+    "licence": {
+      "actor": "Риззи",
+      "text": "Категория «МУ»! Папа будет гордиться.",
+      "model": "vox",
+      "reading": "Категория «му»! Папа будет гордиться.",
+      "direction": "Natural native Russian, pleased, intimate studio dialogue, subtle and spontaneous",
+      "seed": 13741,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "bell": {
+      "actor": "Риззи",
+      "text": "Целое созвездие колокольчиков... Красиво.",
+      "model": "vox",
+      "direction": "Natural native Russian, softly in wonder, intimate studio dialogue, subtle and spontaneous",
+      "seed": 13934,
+      "steps": 12,
+      "cfg": 1.86,
+      "level": -18.66
+    },
+    "answer0": {
+      "actor": "Риззи",
+      "text": "Четыре цветка. К закату вернусь, обещаю.",
+      "model": "fish",
+      "reading": "[sincere] Четыре цветка. К закату вернусь, обещаю.",
+      "seed": 12454,
+      "temperature": 0.66
+    },
+    "answer1": {
+      "actor": "Риззи",
+      "text": "Спорим, моя корова обгонит твоего сокола?",
+      "model": "vox",
+      "direction": "an amused challenge, a smile on the last word",
+      "seed": 12647,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "answer2": {
+      "actor": "Риззи",
+      "text": "Встать под молнию? А попроще поручений нет?",
+      "model": "vox",
+      "direction": "first incredulous, then a tongue in cheek half laugh",
+      "seed": 12840,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "answer3": {
+      "actor": "Риззи",
+      "text": "Двоих? Ладно. Свистни, если они сами придут.",
+      "model": "vox",
+      "direction": "understated amusement and affection, agrees to help",
+      "seed": 13033,
+      "steps": 12,
+      "cfg": 1.98,
+      "clean": true
+    },
+    "return0": {
+      "actor": "Ива",
+      "text": "Слышишь сверчков? Теперь я знаю, что лето вернулось.",
+      "model": "fish",
+      "reading": "[softly] Слышишь сверчков? Теперь я знаю, что лето вернулось.",
+      "seed": 13226,
+      "temperature": 0.66,
+      "level": -18.66
+    },
+    "return1": {
+      "actor": "Ратмир",
+      "text": "Эй, чемпионка! Сокол до сих пор с нами не разговаривает.",
+      "model": "vox",
+      "direction": "with a proud grin and a chuckle, teasing a good friend",
+      "seed": 13419,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "return2": {
+      "actor": "Брон",
+      "text": "Стекло пошло на колокол. Теперь он грозы не боится.",
+      "model": "fish",
+      "reading": "[satisfied] Стекло пошло на колокол. Теперь он грозы не боится.",
+      "seed": 13612,
+      "temperature": 0.66
+    },
+    "return3": {
+      "actor": "Лавр",
+      "text": "Представь, как я их теперь считаю? По хвостам.",
+      "model": "vox",
+      "direction": "confidential, funny little story with a pause before the punch line",
+      "seed": 13805,
+      "steps": 12,
+      "cfg": 1.98,
+      "clean": true
+    },
+    "myCow": {
+      "actor": "Риззи",
+      "text": "Погонщик? Да вот же я!",
+      "model": "vox",
+      "direction": "coy, feigning innocence at being caught, bright Russian",
+      "seed": 13998,
+      "steps": 12,
+      "cfg": 1.98,
+      "pause": 0.53
+    },
+    "milk": {
+      "actor": "Риззи",
+      "text": "Спасибо, красавица. Я тебе яблоко должна.",
+      "model": "vox",
+      "direction": "warm, quietly thanking a friendly animal",
+      "seed": 14191,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "train": {
+      "actor": "Риззи",
+      "text": "По одной, девочки! Мост у нас узкий!",
+      "model": "vox",
+      "direction": "Clear natural Russian, playful",
+      "seed": 21076,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "kidsHome": {
+      "actor": "Риззи",
+      "text": "Беги, беги! Видишь? Там тебя уже ждут.",
+      "model": "vox",
+      "direction": "encouraging a baby animal, gently and happily",
+      "seed": 14577,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "everyCalf": {
+      "actor": "Лавр",
+      "text": "Восемь! Все дома! Ну, иди сюда, дай обниму!",
+      "model": "vox",
+      "direction": "enormous relief, a joyous outburst of laughter, cheering",
+      "seed": 14770,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "firstWave": {
+      "actor": "Федя",
+      "text": "Засада! Не подпускай их к коровам!",
+      "model": "vox",
+      "direction": "directly addressing an ally during a fight, alarmed shout",
+      "seed": 14963,
+      "steps": 12,
+      "cfg": 1.98,
+      "clean": true
+    },
+    "secondWave": {
+      "actor": "Риззи",
+      "text": "А вот и вторая засада! Держите строй!",
+      "model": "vox",
+      "direction": "Clear natural Russian, warning a friend as she spots an ambush. surprised but determined to win",
+      "seed": 21848,
+      "steps": 12,
+      "cfg": 1.86,
+      "clean": true
+    },
+    "safe": {
+      "actor": "Федя",
+      "text": "Весь груз цел! Знаешь, я бы тебя ещё нанял.",
+      "model": "vox",
+      "direction": "relieved and genuinely smiling in a light hearted conversation, natural vivid Russian dialogue, dry studio recording.",
+      "seed": 20368,
+      "steps": 12,
+      "cfg": 2.01,
+      "clean": true
+    },
+    "seal": {
+      "actor": "Риззи",
+      "text": "Слышал? Это решётка у сокровищницы.",
+      "model": "vox",
+      "direction": "quietly sharing a secret, alert voice",
+      "seed": 15542,
+      "steps": 12,
+      "cfg": 1.98,
+      "level": -18.66
+    },
+    "revive": {
+      "actor": "Риззи",
+      "text": "Так... Руки, ноги, голова. Вроде всё на месте.",
+      "model": "vox",
+      "direction": "catching breath after a scare, counts quietly then smiles at her own joke",
+      "seed": 15735,
+      "steps": 12,
+      "cfg": 1.98,
+      "pause": 0.355
+    },
+    "gift": {
+      "actor": "Риззи",
+      "text": "Спасибо! С дороги я бы и ложку съела.",
+      "model": "vox",
+      "direction": "warmly grateful, a small laugh, brisk",
+      "seed": 15928,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "three": {
+      "actor": "Риззи",
+      "text": "Только не говори, что его надо будить в одиночку.",
+      "model": "vox",
+      "direction": "quietly worried under a brave front, slightly nervous",
+      "seed": 16121,
+      "steps": 12,
+      "cfg": 1.98
+    },
+    "jewel": {
+      "actor": "Ива",
+      "text": "Теперь и коровы могут летать. Держись крепче!",
+      "model": "vox",
+      "direction": "Clear natural Russian, encouraging and sincere",
+      "seed": 23006,
+      "steps": 12,
+      "cfg": 1.86
+    },
+    "stealth": {
+      "actor": "Риззи",
+      "text": "Я тебя тихонько угоню. Договорились?",
+      "model": "vox",
+      "reading": "Тсс... Я тебя тихонько угоню. Договорились?",
+      "direction": "mischievous, playful conspiratorial whisper to her cow at night",
+      "seed": 16507,
+      "steps": 12,
+      "cfg": 1.98,
+      "level": -20.4
+    },
+    "host00": {
+      "actor": "Лист",
+      "text": "Из-под водопада всё ещё доносится звон. Это Ива спрятала там первую ноту.",
+      "model": "reference"
+    },
+    "join00": {
+      "actor": "Лист",
+      "text": "А что? В лесу я любую тропу найду. Идём.",
+      "model": "fish",
+      "reading": "[friendly] А что? В лесу я любую тропу найду. Идём.",
+      "seed": 10333,
+      "temperature": 0.7
+    },
+    "host01": {
+      "actor": "Лана",
+      "text": "Видишь золотые искры над травой? Это зорянка. Двух горстей хватит на настой.",
+      "model": "reference"
+    },
+    "join01": {
+      "actor": "Лана",
+      "text": "С тобой? Конечно. Я только травы захвачу!",
+      "model": "fish",
+      "reading": "[friendly] С тобой? Конечно. Я только травы захвачу!",
+      "seed": 10362,
+      "temperature": 0.7
+    },
+    "host02": {
+      "actor": "Финн",
+      "text": "Какой бы ни был туман, корова дорогу найдёт. Ты свистни ей и подожди.",
+      "model": "fish",
+      "reading": "[warm] Какой бы ни был туман, корова дорогу найдёт. Ты свистни ей и подожди.",
+      "seed": 10391,
+      "temperature": 0.7,
+      "clean": true
+    },
+    "join02": {
+      "actor": "Финн",
+      "text": "Ну, веди. Только в болото нас опять не заведи.",
+      "model": "fish",
+      "reading": "[friendly] Ну, веди. Только в болото нас опять не заведи.",
+      "seed": 10391,
+      "temperature": 0.7
+    },
+    "host03": {
+      "actor": "Сойка",
+      "text": "Каменные цветы любят солнце. Направь луч от цветка к цветку, до самой решётки.",
+      "model": "reference"
+    },
+    "join03": {
+      "actor": "Сойка",
+      "text": "Возьми меня с собой. Я хорошо вижу в темноте.",
+      "model": "fish",
+      "reading": "[friendly] Возьми меня с собой. Я хорошо вижу в темноте.",
+      "seed": 10420,
+      "temperature": 0.7
+    },
+    "host04": {
+      "actor": "Роса",
+      "text": "Хочешь эльфийский хлеб? Испеки крендель с рожками. Всё, ты эльф!",
+      "model": "vox",
+      "direction": "Confiding in a friend, immersed in an informal conversation, naturally expressive and clean studio voice",
+      "seed": 12165,
+      "steps": 12,
+      "cfg": 1.91,
+      "clean": true
+    },
+    "join04": {
+      "actor": "Роса",
+      "text": "Сейчас! Только выну хлеб из печи.",
+      "model": "fish",
+      "reading": "[friendly] Сейчас! Только выну хлеб из печи.",
+      "seed": 10449,
+      "temperature": 0.7
+    },
+    "host10": {
+      "actor": "Хранительница света",
+      "text": "Корона не подошла ни одному из принцев. Зато подошла корове Сметане. Славная была императрица!",
+      "model": "reference"
+    },
+    "join10": {
+      "actor": "Хранительница света",
+      "text": "Дворец подождёт. Я иду с тобой.",
+      "model": "fish",
+      "reading": "[friendly] Дворец подождёт. Я иду с тобой.",
+      "seed": 10623,
+      "temperature": 0.7
+    },
+    "host11": {
+      "actor": "Грета",
+      "text": "Запомни. Водопад на севере, крипта на западе, а печи ищи на юге.",
+      "model": "reference",
+      "pause": 0.355
+    },
+    "join11": {
+      "actor": "Грета",
+      "text": "Хорошо. Карту я возьму, а ты веди.",
+      "model": "fish",
+      "reading": "[friendly] Хорошо. Карту я возьму, а ты веди.",
+      "seed": 10652,
+      "temperature": 0.7
+    },
+    "host12": {
+      "actor": "Тим",
+      "text": "Подними щит за миг до удара. Враг потеряет равновесие. Тут уж не зевай!",
+      "model": "fish",
+      "reading": "[warm] Подними щит за миг до удара. Враг потеряет равновесие. Тут уж не зевай!",
+      "seed": 10681,
+      "temperature": 0.7,
+      "clean": true
+    },
+    "join12": {
+      "actor": "Тим",
+      "text": "Вот это дело! А то я тут уже мхом порос.",
+      "model": "fish",
+      "reading": "[friendly] Вот это дело! А то я тут уже мхом порос.",
+      "seed": 10681,
+      "temperature": 0.7
+    },
+    "host20": {
+      "actor": "Хранитель углей",
+      "text": "Бык спал на перевале, пока три ноты звучали вместе. А теперь даже горы дрожат.",
+      "model": "reference"
+    },
+    "join20": {
+      "actor": "Хранитель углей",
+      "text": "Я в деле. Встретимся у ворот.",
+      "model": "fish",
+      "reading": "[friendly] Я в деле. Встретимся у ворот.",
+      "seed": 10913,
+      "temperature": 0.7
+    },
+    "host21": {
+      "actor": "Клин",
+      "text": "Видишь две гири у входа? Сдвинь их на плиты. И береги ноги!",
+      "model": "vox",
+      "direction": "Confiding in a friend, immersed in an informal conversation, naturally expressive and clean studio voice",
+      "seed": 12658,
+      "steps": 12,
+      "cfg": 1.91,
+      "clean": true
+    },
+    "join21": {
+      "actor": "Клин",
+      "text": "Секунду. Я только горн погашу.",
+      "model": "fish",
+      "reading": "[friendly] Секунду. Я только горн погашу.",
+      "seed": 10942,
+      "temperature": 0.7
+    },
+    "host22": {
+      "actor": "Гул",
+      "text": "Сначала медь. Потом хрусталь. И только за ним серебро. Слышишь разницу?",
+      "model": "reference",
+      "clean": true
+    },
+    "join22": {
+      "actor": "Гул",
+      "text": "Ох, давно я в походы не ходил. Пойдём!",
+      "model": "fish",
+      "reading": "[friendly] Ох, давно я в походы не ходил. Пойдём!",
+      "seed": 10971,
+      "temperature": 0.7,
+      "clean": true
+    },
+    "host30": {
+      "actor": "Марта",
+      "text": "Джва года вывеска пылилась в сарае! А вчера пришли пятеро гостей. Четверо ели сено.",
+      "model": "vox",
+      "direction": "Confiding in a friend, immersed in an informal conversation, naturally expressive and clean studio voice",
+      "seed": 12919,
+      "steps": 12,
+      "cfg": 1.91,
+      "clean": true
+    },
+    "join30": {
+      "actor": "Марта",
+      "text": "Погоди, фартук сниму. Ну всё, я готова.",
+      "model": "fish",
+      "reading": "[friendly] Погоди, фартук сниму. Ну всё, я готова.",
+      "seed": 11203,
+      "temperature": 0.7,
+      "clean": true
+    },
+    "host31": {
+      "actor": "Семён",
+      "text": "На Молочном дворе берут всё подряд. А ты проверь, где за твой груз дают больше.",
+      "model": "reference"
+    },
+    "join31": {
+      "actor": "Семён",
+      "text": "А кто за сыром присмотрит? А, ладно. Идём!",
+      "model": "vox",
+      "direction": "With a warm, confident smile, in natural and spontaneous conversational Russian",
+      "seed": 11232,
+      "steps": 12,
+      "cfg": 1.91
+    },
+    "host32": {
+      "actor": "Лука",
+      "text": "На мосту веди коров гуськом. А завидишь разбойников, перестрой их клином!",
+      "model": "fish",
+      "reading": "[warm] На мосту веди коров гуськом. А завидишь разбойников, перестрой их клином!",
+      "seed": 11261,
+      "temperature": 0.7,
+      "clean": true
+    },
+    "join32": {
+      "actor": "Лука",
+      "text": "Пожалуй, пойду с тобой. Вдвоём веселее!",
+      "model": "fish",
+      "reading": "[friendly] Пожалуй, пойду с тобой. Вдвоём веселее!",
+      "seed": 11261,
+      "temperature": 0.7
+    },
+    "host33": {
+      "actor": "Арина",
+      "text": "Видишь, как ветер крутит листья? Раскрой крылья на самом верху!",
+      "model": "vox",
+      "direction": "Natural informal speech, light tone",
+      "seed": 13292,
+      "steps": 12,
+      "cfg": 1.91
+    },
+    "join33": {
+      "actor": "Арина",
+      "text": "Я с тобой. Только уговор, давай без падений?",
+      "model": "fish",
+      "reading": "[friendly] Я с тобой. Только уговор, давай без падений?",
+      "seed": 11290,
+      "temperature": 0.7
+    },
+    "host34": {
+      "actor": "Федя",
+      "text": "Караван идёт по маршруту. А корован? Куда захочет!",
+      "model": "vox",
+      "direction": "Mischievous, smiling, stress the difference between two words, clear syllables, playful casual Russian.",
+      "seed": 14514,
+      "steps": 12,
+      "cfg": 1.98,
+      "clean": true
+    },
+    "call0": {
+      "actor": "Риззи",
+      "text": "Полегче, Искра! Я заказывала прогулку, а не полёт!",
+      "model": "vox",
+      "seed": 20046,
+      "reading": "Полегче, И́скра! Я заказывала прогулку, а не полёт!",
+      "cfg": 1.98,
+      "steps": 12
+    },
+    "call1": {
+      "actor": "Риззи",
+      "text": "Ого! А сыр-то, оказывается, твёрдый!",
+      "model": "vox",
+      "seed": 18566,
+      "direction": "Natural native Russian, bursts into a surprised chuckle, intimate studio dialogue, subtle and spontaneous",
+      "cfg": 1.86,
+      "steps": 12
+    },
+    "call2": {
+      "actor": "Риззи",
+      "text": "Только не спеши. Скользко же!",
+      "model": "vox",
+      "seed": 20432,
+      "cfg": 1.98,
+      "steps": 12,
+      "level": -18.34
+    },
+    "call3": {
+      "actor": "Риззи",
+      "text": "Дыши. Я рядом. Вот так.",
+      "model": "vox",
+      "seed": 18952,
+      "direction": "Natural native Russian, gentle words of comfort, intimate studio dialogue, subtle and spontaneous",
+      "cfg": 1.86,
+      "steps": 12,
+      "level": -18.34
+    },
+    "call4": {
+      "actor": "Риззи",
+      "text": "Ух ты! Фисташка, ну и нюх у тебя!",
+      "model": "vox",
+      "seed": 20818,
+      "cfg": 1.98,
+      "steps": 12
+    },
+    "call5": {
+      "actor": "Риззи",
+      "text": "Тучка! Я же просила маленький дождик!",
+      "model": "vox",
+      "seed": 21011,
+      "cfg": 1.98,
+      "steps": 12
+    },
+    "call6": {
+      "actor": "Риззи",
+      "text": "Ой, прилипли? А я предупреждала!",
+      "model": "fish",
+      "seed": 17858,
+      "reading": "[teasing] Ой, прилипли? А я предупреждала!",
+      "temperature": 0.66
+    },
+    "call7": {
+      "actor": "Риззи",
+      "text": "Мелкие, за мной! Кто отстал, мы подождём.",
+      "model": "vox",
+      "seed": 21397,
+      "cfg": 1.98,
+      "steps": 12
+    },
+    "call8": {
+      "actor": "Риззи",
+      "text": "Доброе утро, долина!",
+      "model": "vox",
+      "seed": 19917,
+      "direction": "Natural native Russian, a joyful greeting, intimate studio dialogue, subtle and spontaneous",
+      "cfg": 1.86,
+      "steps": 12
+    },
+    "call9": {
+      "actor": "Риззи",
+      "text": "Так вот откуда берутся облака!",
+      "model": "vox",
+      "seed": 20110,
+      "direction": "Natural native Russian, mischievous realization, intimate studio dialogue, subtle and spontaneous",
+      "cfg": 1.86,
+      "steps": 12
+    },
+    "call10": {
+      "actor": "Риззи",
+      "text": "Гречка! Поаккуратнее с рогами!",
+      "model": "vox",
+      "seed": 20303,
+      "direction": "Natural native Russian, loud, intimate studio dialogue, subtle and spontaneous",
+      "cfg": 1.86,
+      "steps": 12
+    },
+    "call11": {
+      "actor": "Риззи",
+      "text": "Дорогу её сметанному величеству!",
+      "model": "fish",
+      "seed": 18823,
+      "reading": "[playful] Дорогу её сметанному величеству!",
+      "temperature": 0.66
+    },
+    "ashRoad": {
+      "actor": "Риззи",
+      "text": "Искра, где твой бубенец? В амбаре остался?.. Ладно, я вернусь.",
+      "model": "vox",
+      "seed": 2409,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "worry creeping in after a narrow escape. She checks a rescued cow and makes a quiet decision. Natural native Russian. One speaker. Clean dry studio recording."
+    },
+    "ashBell": {
+      "actor": "Риззи",
+      "text": "Что за чёрная щепка в меди? Ива, пожалуй, разберётся.",
+      "model": "vox",
+      "seed": 12617,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "speaking softly to herself, surprised and a little suspicious. She turns the warm bell in her hand. Natural native Russian. One speaker. Clean dry studio recording."
+    },
+    "ashOath": {
+      "actor": "Ива",
+      "text": "Это чешуя дракона. Её вплавили в медь. Вот как Углекрыл нашёл стадо.",
+      "model": "vox",
+      "seed": 13419,
+      "cfg": 1.9,
+      "steps": 14,
+      "direction": "Intimate quiet and concerned. A mature woman explaining a discovery to a younger friend. One native Russian speaker, clear close studio microphone.",
+      "reading": "Это чешуя́ драко́на. Её впла́вили в медь. Вот как Углекры́л нашёл стадо."
+    },
+    "ashCall": {
+      "actor": "Ива",
+      "text": "Верни колоколу три ноты. Я встречу тебя на холме. Вдвоём мы его одолеем.",
+      "model": "vox",
+      "seed": 12197,
+      "cfg": 1.9,
+      "steps": 13,
+      "direction": "calm and reassuring mezzo, making a solemn promise to a friend. Natural native Russian. One speaker. Clean dry studio recording."
+    },
+    "ashForge": {
+      "actor": "Риззи",
+      "text": "Так вот где отлили бубенец. Вся наковальня в чёрной чешуе.",
+      "model": "vox",
+      "seed": 14223,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "a faint uneasy whisper, standing in the hot air of an abandoned foundry. Natural native Russian. One speaker. Clean dry studio recording."
+    },
+    "ashThird": {
+      "actor": "Риззи",
+      "text": "Все три ноты! Осталось собрать стадо и выманить дракона.",
+      "model": "vox",
+      "seed": 11437,
+      "cfg": 1.94,
+      "steps": 14,
+      "direction": "She has finally completed a harrowing task and is now resolved to face the one final challenge. One native Russian speaker, clear close studio microphone."
+    },
+    "ashHerd": {
+      "actor": "Риззи",
+      "text": "Ну, девочки... Ещё один перегон. А потом домой.",
+      "model": "vox",
+      "seed": 3013,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "kind and quietly apprehensive, reassuring a herd before a dangerous journey. Natural native Russian. One speaker. Clean dry studio recording."
+    },
+    "ashDuel": {
+      "actor": "Риззи",
+      "text": "Углекрыл! Слышишь звон? Теперь гонись за мной!",
+      "model": "vox",
+      "seed": 10285,
+      "cfg": 1.94,
+      "steps": 14,
+      "direction": "A fearless young warrior calling out to her nemesis, raising her voice with fierce defiance. One native Russian speaker, clear close studio microphone.",
+      "reading": "Углекры́л! Слы́шишь звон? Тепе́рь гони́сь за мной!"
+    },
+    "ashRing": {
+      "actor": "Ива",
+      "text": "Сейчас! Звони!",
+      "model": "vox",
+      "seed": 8463,
+      "cfg": 1.9,
+      "steps": 14,
+      "direction": "Urgent short instruction, firm, fast and clear, a strong native Russian woman. One native Russian speaker, clear close studio microphone.",
+      "reading": "Сейчас! Звони́!"
+    },
+    "ashBreak": {
+      "actor": "Ива",
+      "text": "Он упал! Не дай ему взлететь!",
+      "model": "vox",
+      "seed": 8723,
+      "cfg": 1.9,
+      "steps": 14,
+      "direction": "She speaks quickly, concerned, catching her breath as she encourages someone she trusts. One native Russian speaker, clear close studio microphone."
+    },
+    "ashFury": {
+      "actor": "Ива",
+      "text": "Осторожно! Загорится вся трава!",
+      "model": "vox",
+      "seed": 738,
+      "cfg": 1.9,
+      "steps": 13,
+      "direction": "shouts a brief frantic warning to a friend. Natural native Russian. One speaker. Clean dry studio recording."
+    },
+    "ashDead": {
+      "actor": "Риззи",
+      "text": "Всё, Искра... Больше он за вами не прилетит.",
+      "model": "vox",
+      "seed": 8441,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "soft relief after a bitter battle, catching her breath and speaking tenderly to her cow. Natural native Russian. One speaker. Clean dry studio recording."
+    },
+    "ashAfter": {
+      "actor": "Ива",
+      "text": "А я ведь думала, что останусь без дома. А осталась без цветов. Твои коровы всё съели!",
+      "model": "vox",
+      "seed": 12197,
+      "cfg": 1.9,
+      "steps": 14,
+      "direction": "Soft relief after a hard day, transitioning to dry humor at her friend's expense, with a rueful smile. One native Russian speaker, clear close studio microphone."
+    }
+  },
+  "reel": [
+    "intro",
+    "steal",
+    "awake",
+    "guard",
+    "host10",
+    "echo",
+    "host20",
+    "glide",
+    "licence"
+  ]
+}

@@ -1,0 +1,9 @@
+Serial run with one temporary Chromium process. Separate browser context for each check.
+
+> input
+Keyboard, pointer, chart, shop, dance, glider, photo PNG, simulated controller [ -2.1421452154558547, true ] [ true, 0.774614472123369, 0.833926453143535, true, 'map', '' ]
+Voice tracks decoded and non-silent 129
+Touch mount, formation, dismount, action palette, stick [ -25.719673053009092, 27.54011651786967 ] [ -28.407579499334766, 27.83564549887933 ]
+PASS input 31.90s
+
+Passed 1 / 1

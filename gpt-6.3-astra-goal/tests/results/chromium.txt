@@ -1,0 +1,977 @@
+Serial run with one temporary Chromium process. Separate browser context for each check.
+
+> opening
+1440 900 visible face, prompt, controls and resume [ 0.24959132453449256, -0.1190111834024909 ] [ 0.31277658909546585, -0.01165665307852109 ]
+390 844 visible face, prompt, controls and resume [ 0.061218302859945964, -0.07980654361365173 ] [ 0.18492073232268996, -0.010505942198626954 ]
+PASS opening 29.05s
+
+> raid
+Drake, hoof positions, separation, heat and roof [[2.42,[-11.76,-9.12,-6.49],2.638,0,8],[3.87,[-11.76,-9.12,-6.49],2.638,0,8],[5.68,[-11.76,-9.12,-6.49],2.638,1,8],[7.43,[-16.73,-13.5,-10.23],2.638,1,8],[8.49,[-21.82,-18.62,-15.43],3.221,1,8],[11.98,[-25.9,-24.16,-22.25],2.546,1,2]] {"saved":true,"clear":true,"call":"cinder","earned":25,"twice":false,"persist":true,"lit":0.9673764771923646,"cold":0}
+PASS raid 9.04s
+
+> dragon
+Approach, sightline, dragon breath {
+  stages: { arrive: 1, inhale: 1, breath: 1, circle: 1 },
+  maxAngle: 0.02779316300229787,
+  minHp: 100.55897033544201,
+  scars: 7,
+  heat: 20.25,
+  alive: 819,
+  visible: true
+}
+Disengagement, death, respawn [
+  true, true,  true,
+  true, false, 146,
+  0,    true
+]
+Without dodge, with dodge [
+  {
+    seconds: 2.11,
+    warned: true,
+    health: 112.1100626583072,
+    scars: 5,
+    roll: 0
+  },
+  {
+    seconds: 2.11,
+    warned: true,
+    health: 146,
+    scars: 5,
+    roll: 0.26999999999999935
+  }
+]
+Optional Buran [
+  'bull', true, true,
+  true,   true, true,
+  2,      true, ''
+]
+PASS dragon 10.17s
+
+> rehearsal
+{ width: 1280, height: 800 } [
+  'victory',
+  true,
+  true,
+  1,
+  [
+    'arrive', 'inhale',
+    'fall',   'down',
+    'rage',   'shower',
+    'embers', 'inhale',
+    'fall',   'down',
+    'fallen'
+  ]
+]
+{ width: 390, height: 844 } [
+  'victory',
+  true,
+  true,
+  1,
+  [
+    'arrive', 'inhale',
+    'fall',   'down',
+    'rage',   'shower',
+    'embers', 'inhale',
+    'fall',   'down',
+    'fallen'
+  ]
+]
+PASS rehearsal 22.09s
+
+> input
+Keyboard, pointer, chart, shop, dance, glider, photo PNG, simulated controller [ -2.1421452154558547, true ] [ true, 0.774614472123369, 0.833926453143535, true, 'map', '' ]
+Voice tracks decoded and non-silent 129
+Touch mount, formation, dismount, action palette, stick [ -25.719673053009092, 27.54011651786967 ] [ -28.407579499334787, 27.83564549887933 ]
+PASS input 29.59s
+
+> dialogue
+Speech playback {"events":[{"name":"charge","t":2.3866666666666667,"end":3.658666666666667,"rate":1},{"name":"horn","t":3.7893333333333334,"end":3.9326666666666665,"rate":1},{"name":"boss","t":3.9696666666666665,"end":4.172666666666666,"rate":1},{"name":"win","t":4.209666666666666,"end":4.343333333333333,"rate":1}],"mouthSpoke":true,"voiced":24,"peakMouth":0.232729789336342,"muted":true,"channels":1,"samples":129,"range":[1.272,7.008],"maxPeak":0.6803526878356934,"music":"meadow"}
+PASS dialogue 6.42s
+
+> soundstage
+Acoustic zones, seamless loops, master mute {
+  trace: [
+    [ 'morning', 0.077 ],
+    [ 'night', 0.029 ],
+    [ 'rain', 0.144 ],
+    [ 'river', 0.042 ],
+    [ 'fire', 0.23 ]
+  ],
+  muted: 0
+}
+PASS soundstage 5.63s
+
+> overtones
+{
+  meadow: [ 2, 73.846, 0.5221, 0.0868, 2474.74 ],
+  echo: [ 2, 67.368, 0.3855, 0.0697, 1870.28 ],
+  charge: [ 2, 50.861, 0.5813, 0.0991, 1786.85 ],
+  watch: [ 2, 66.207, 0.5211, 0.0866, 2261.99 ]
+} [ 'meadow', 'echo', 'charge', 'watch', 'meadow' ] 19 [ 1, 1 ] 0.34827399253845215 0.7556179761886597
+PASS overtones 5.81s
+
+> flame
+Temperature volume, pixel tests {
+  samples: 18464768,
+  stats: [
+    { lit: 71491, hot: 61436, xc: 124 },
+    { lit: 57176, hot: 39820, xc: 185 },
+    { lit: 57702, hot: 41620, xc: 154 },
+    { lit: 72826, hot: 55433, xc: 164 }
+  ],
+  still: 0,
+  change: 40.58620235954563,
+  wind: 22.21320610938117,
+  angle: 33.40693938862331
+}
+Interior fire sources [
+  [ '3-0', { 'embers-torch': 15, 'embers-hearth': 1 }, 0 ],
+  [ '1-0', { 'embers-torch': 37 }, 0 ],
+  [ 'echo', { 'embers-torch': 9 }, 0 ],
+  [ 'roots', { 'embers-torch': 13 }, 0 ],
+  [ 'forge', { 'embers-torch': 23, 'embers-vent': 16 }, 0 ]
+]
+PASS flame 4.32s
+
+> hazards
+Camp and seat, damage at 5 refresh rates, barn, clue {
+  shore: [ 60, 2.1333333333333333, 0 ],
+  sites: [ [ 22, 0 ], [ 22, 0 ], [ 22, 0 ], [ 22, 0 ], [ 22, 0 ], [ 22, 0 ] ],
+  hit: [
+    21.999999999999886,
+    22.00000000000003,
+    22.00000000000024,
+    21.999999999999602,
+    22.000000000000455
+  ],
+  hot: 36,
+  bell: 0,
+  visible: true,
+  label: 'Горите · перекат X'
+}
+Chamber fireplace [ 11.361751646846244, 2.617, false ]
+PASS hazards 4.06s
+
+> camp
+Camp, side, wrist displacement (m), fire and face in clip space [[0,1,0.229,-0.41,0.22],[1,1,0.227,-0.41,0.23],[2,1,0.227,-0.41,0.22],[3,1,0.228,-0.41,0.23],[4,1,0.228,-0.41,0.22],[5,1,0.227,0.41,-0.21],[0,-1,0.227,0.41,-0.2],[1,-1,0.229,-0.41,0.22],[2,-1,0.229,-0.41,0.23],[3,-1,0.228,-0.41,0.22],[4,-1,0.225,-0.41,0.22],[5,-1,0.228,-0.41,0.23]]
+PASS camp 9.70s
+
+> wool
+Cloak and relaxed arm positions [{"name":"idle","hz":30,"width":0.4361,"elbows":0.3632,"wrist":0.2072,"height":0.454,"rise":0,"rear":0.1577,"amplitude":0.0626,"velocity":0.8882,"spread":0.4481,"side":0.4429},{"name":"run","hz":30,"width":0.1823,"elbows":0.1389,"wrist":0.039,"height":0.4751,"rise":0,"rear":0.345,"amplitude":0.1634,"velocity":1.5556,"spread":0.4598,"side":0.4108},{"name":"turn","hz":30,"width":0.1738,"elbows":0.1869,"wrist":0.0172,"height":0.374,"rise":0,"rear":0.3088,"amplitude":0.1335,"velocity":2.621,"spread":0.4567,"side":0.3911},{"name":"stop","hz":30,"width":0.4275,"elbows":0.3545,"wrist":0.204,"height":0.4537,"rise":0,"rear":0.1768,"amplitude":0.0294,"velocity":0.8083,"spread":0.4489,"side":0.4419},{"name":"ride","hz":30,"width":0.29,"elbows":0.4024,"wrist":0.144,"height":0.6881,"rise":0,"rear":0.6284,"amplitude":0.0305,"velocity":0.8531,"spread":0.4545,"side":0.4302},{"name":"camp","hz":30,"width":0.2696,"elbows":0.3445,"wrist":0.1288,"height":0.4359,"rise":0,"rear":0.5067,"amplitude":0.0027,"velocity":0.0391,"spread":0.4484,"side":0.4465},{"name":"idle","hz":60,"width":0.4384,"elbows":0.3645,"wrist":0.2128,"height":0.485,"rise":0,"rear":0.1605,"amplitude":0.0547,"velocity":0.5377,"spread":0.4473,"side":0.4444},{"name":"run","hz":60,"width":0.1791,"elbows":0.1378,"wrist":0.039,"height":0.4723,"rise":0,"rear":0.3459,"amplitude":0.1505,"velocity":1.5897,"spread":0.46,"side":0.413},{"name":"turn","hz":60,"width":0.1756,"elbows":0.1883,"wrist":0.0186,"height":0.3746,"rise":0,"rear":0.3057,"amplitude":0.0928,"velocity":3.0018,"spread":0.4573,"side":0.3928},{"name":"stop","hz":60,"width":0.4266,"elbows":0.3545,"wrist":0.2036,"height":0.4524,"rise":0,"rear":0.1706,"amplitude":0.0356,"velocity":0.8562,"spread":0.4488,"side":0.4429},{"name":"ride","hz":60,"width":0.29,"elbows":0.4024,"wrist":0.1394,"height":0.6561,"rise":0,"rear":0.6307,"amplitude":0.0411,"velocity":0.7164,"spread":0.4577,"side":0.4133},{"name":"camp","hz":60,"width":0.2696,"elbows":0.3613,"wrist":0.1193,"height":0.4409,"rise":0,"rear":0.5049,"amplitude":0.0034,"velocity":0.1507,"spread":0.4484,"side":0.4472},{"name":"idle","hz":120,"width":0.4325,"elbows":0.3613,"wrist":0.208,"height":0.4802,"rise":0,"rear":0.1586,"amplitude":0.0569,"velocity":0.6376,"spread":0.4475,"side":0.4435},{"name":"run","hz":120,"width":0.1795,"elbows":0.1374,"wrist":0.0396,"height":0.4742,"rise":0,"rear":0.3497,"amplitude":0.1429,"velocity":1.5933,"spread":0.4598,"side":0.412},{"name":"turn","hz":120,"width":0.1748,"elbows":0.1875,"wrist":0.0183,"height":0.3791,"rise":0,"rear":0.2988,"amplitude":0.0903,"velocity":1.7387,"spread":0.4583,"side":0.4027},{"name":"stop","hz":120,"width":0.4258,"elbows":0.354,"wrist":0.2035,"height":0.4407,"rise":0,"rear":0.1598,"amplitude":0.0643,"velocity":0.8941,"spread":0.4493,"side":0.4398},{"name":"ride","hz":120,"width":0.29,"elbows":0.4025,"wrist":0.1395,"height":0.6502,"rise":0,"rear":0.6259,"amplitude":0.0475,"velocity":0.8318,"spread":0.4591,"side":0.4143},{"name":"camp","hz":120,"width":0.2696,"elbows":0.3492,"wrist":0.1226,"height":0.4313,"rise":0,"rear":0.5127,"amplitude":0.0036,"velocity":0.0455,"spread":0.4524,"side":0.4466}]
+PASS wool 9.95s
+
+> voices
+Listening room Риззи, Ива, Ратмир, Брон, Лавр, Лист, Лана, Финн, Сойка, Роса, Хранительница света, Грета, Тим, Хранитель углей, Клин, Гул, Марта, Семён, Лука, Арина, Федя 81 previews, mute and level recall, opening [["intro",1.8479999999999999,4.224,"Риззи Караван из коров? Корован! А я-то думала, опечатка!"],["steal",6.210666666666667,3.264,"Риззи А права на корову тут, надеюсь, не нужны?"]]
+PASS voices 15.00s
+
+> history
+Journal replay, interruption, mute and persistence [ 'intro', 'steal', 'call0' ]
+PASS history 4.71s
+
+> video
+Video files, captions and audio isolation [
+  {
+    players: 1,
+    time: 5.632,
+    duration: 24,
+    src: 'media/raid.mp4',
+    paused: true,
+    visible: true,
+    captions: 1,
+    mode: 'hidden',
+    link: 'media/raid.mp4',
+    order: true
+  },
+  {
+    players: 1,
+    time: 5.32,
+    duration: 55,
+    src: 'media/korovany.mp4',
+    paused: true,
+    visible: true,
+    captions: 11,
+    mode: 'hidden',
+    link: 'media/korovany.mp4',
+    order: true
+  },
+  {
+    players: 1,
+    time: 13.7,
+    duration: 40.2,
+    src: 'media/first-ride.mp4',
+    paused: true,
+    visible: true,
+    captions: 0,
+    mode: 'disabled',
+    link: 'media/first-ride.mp4',
+    order: true
+  },
+  {
+    players: 1,
+    time: 6.26,
+    duration: 21,
+    src: 'media/hearth.mp4',
+    paused: true,
+    visible: true,
+    captions: 0,
+    mode: 'disabled',
+    link: 'media/hearth.mp4',
+    order: true
+  },
+  {
+    players: 1,
+    time: 9.46,
+    duration: 26,
+    src: 'media/duel.mp4',
+    paused: true,
+    visible: true,
+    captions: 0,
+    mode: 'disabled',
+    link: 'media/duel.mp4',
+    order: true
+  },
+  {
+    players: 1,
+    time: 30.15,
+    duration: 39,
+    src: 'media/comparison.mp4',
+    paused: true,
+    visible: true,
+    captions: 0,
+    mode: 'disabled',
+    link: 'media/comparison.mp4',
+    order: true
+  },
+  {
+    players: 1,
+    time: 33.56,
+    duration: 67,
+    src: 'media/hunt.mp4',
+    paused: true,
+    visible: true,
+    captions: 11,
+    mode: 'hidden',
+    link: 'media/hunt.mp4',
+    order: true
+  },
+  {
+    players: 1,
+    time: 1.966,
+    duration: 46,
+    src: 'media/valley.mp4',
+    paused: true,
+    visible: true,
+    captions: 4,
+    mode: 'hidden',
+    link: 'media/valley.mp4',
+    order: true
+  },
+  {
+    players: 1,
+    time: 2.51,
+    duration: 35,
+    src: 'media/ground.mp4',
+    paused: true,
+    visible: true,
+    captions: 0,
+    mode: 'disabled',
+    link: 'media/ground.mp4',
+    order: true
+  },
+  {
+    players: 1,
+    time: 19.83,
+    duration: 55,
+    src: 'media/korovany.mp4',
+    paused: true,
+    visible: true,
+    captions: 11,
+    mode: 'hidden',
+    link: 'media/korovany.mp4',
+    order: true
+  }
+]
+PASS video 5.01s
+
+> conversations
+1280x800 Лист, Лана, Сойка, Финн, Роса, Хранительница света, Грета, Тим, Хранитель углей, Клин, Гул, Марта, Семён, Арина, Лука, Федя
+390x844 Хранительница света, Марта
+844x390 Хранительница света, Марта
+PASS conversations 23.36s
+
+> acting
+Live Iva 206 frames, maximum change per second [ 5.900000000000001, 0.1672471114646069, 5.009100000000002 ]
+Real mono takes at 24, 30, 60 and 120 Hz iva ratmir bron lavr host30 host03 host10
+PASS acting 7.63s
+
+> pledge
+Bell, Iva and the first target { width: 1280, height: 800 } {
+  x: 428.50595693462856,
+  y: 224.33173820485308,
+  z: 0.7761909566881826,
+  clear: true,
+  canTap: true
+} [
+  true,   5,
+  'echo', true,
+  110,    true,
+  5
+]
+Bell, Iva and the first target { width: 390, height: 844 } {
+  x: 220.76787751317428,
+  y: 97.7462087159678,
+  z: 0.7761909566881845,
+  clear: true,
+  canTap: true
+} [
+  true,   5,
+  'echo', true,
+  110,    true,
+  5
+]
+PASS pledge 21.77s
+
+> animation
+VRM samples [{"kind":"walk","hz":60,"speed":1.22,"pose":"ground","stride":0.639,"pelvis":0.03,"contacts":5,"alternate":5,"minFoot":0,"footMax":0.223,"supportMedian":0.01,"headRange":0.03,"bad":0},{"kind":"jog","hz":60,"speed":3.12,"pose":"ground","stride":0.692,"pelvis":0.08,"contacts":8,"alternate":8,"minFoot":0,"footMax":0.383,"supportMedian":0,"headRange":0.081,"bad":0},{"kind":"sprint","hz":60,"speed":4.6,"pose":"ground","stride":0.801,"pelvis":0.072,"contacts":8,"alternate":8,"minFoot":0,"footMax":0.467,"supportMedian":0,"headRange":0.076,"bad":0},{"kind":"crouch","hz":60,"speed":0.76,"pose":"ground","stride":0.654,"pelvis":0.059,"contacts":3,"alternate":3,"minFoot":0,"footMax":0.186,"supportMedian":0.003,"headRange":0.076,"bad":0},{"kind":"walk","hz":30,"speed":1.22,"pose":"ground","stride":0.638,"pelvis":0.03,"contacts":4,"alternate":4,"minFoot":0,"footMax":0.223,"supportMedian":0.011,"headRange":0.03,"bad":0},{"kind":"jog","hz":30,"speed":3.12,"pose":"ground","stride":0.692,"pelvis":0.08,"contacts":8,"alternate":8,"minFoot":0,"footMax":0.383,"supportMedian":0,"headRange":0.081,"bad":0},{"kind":"sprint","hz":30,"speed":4.6,"pose":"ground","stride":0.799,"pelvis":0.071,"contacts":8,"alternate":8,"minFoot":0,"footMax":0.464,"supportMedian":0,"headRange":0.076,"bad":0},{"kind":"crouch","hz":30,"speed":0.76,"pose":"ground","stride":0.653,"pelvis":0.059,"contacts":3,"alternate":3,"minFoot":0,"footMax":0.186,"supportMedian":0.008,"headRange":0.075,"bad":0},{"kind":"walk","hz":120,"speed":1.22,"pose":"ground","stride":0.635,"pelvis":0.03,"contacts":4,"alternate":4,"minFoot":0,"footMax":0.223,"supportMedian":0.015,"headRange":0.03,"bad":0},{"kind":"jog","hz":120,"speed":3.12,"pose":"ground","stride":0.692,"pelvis":0.08,"contacts":8,"alternate":8,"minFoot":0,"footMax":0.383,"supportMedian":0,"headRange":0.081,"bad":0},{"kind":"sprint","hz":120,"speed":4.6,"pose":"ground","stride":0.8,"pelvis":0.072,"contacts":8,"alternate":8,"minFoot":0,"footMax":0.467,"supportMedian":0,"headRange":0.079,"bad":0},{"kind":"crouch","hz":120,"speed":0.76,"pose":"ground","stride":0.653,"pelvis":0.059,"contacts":3,"alternate":3,"minFoot":0,"footMax":0.186,"supportMedian":0.004,"headRange":0.077,"bad":0}]
+Jump, glide, shot, roll, slide, dive, landing, swim [
+  [ 'air', 1.160333333333333 ],
+  [ true, true ],
+  [ 1, true, 0.2893333333333326 ],
+  [ 'roll', 0.9965406226635353 ],
+  [ 'slide', 0.9888910034617577 ],
+  [ 33.66767038754695, -18.489999999999995 ],
+  [ 0, false ],
+  [ 'swim', 0.9920400561512935 ],
+  [ 'swim', 0.9412900952280536 ]
+]
+PASS animation 8.61s
+
+> boots
+Boot lanes {"counts":[67,67],"result":[{"name":"stand","hz":30,"travel":0,"angle":-1.757,"steepest":-1,"ankles":0.216,"gap":0.1289,"wide":0.129,"depth":0.0055,"air":0.0058,"head":0.0004,"support":1,"drift":0.0006,"samples":2528,"steps":"","slopes":0,"sliding":0},{"name":"sprint","hz":30,"travel":9.0467,"angle":0,"steepest":0,"ankles":0.1639,"gap":0.0656,"wide":0.0693,"depth":-0.0014,"air":0.0475,"head":0.0738,"support":0.2273,"drift":0,"samples":335,"steps":"21212","slopes":0,"sliding":0},{"name":"climb","hz":30,"travel":3.669,"angle":28.5009,"steepest":0.5469,"ankles":0.1894,"gap":0.0975,"wide":0.103,"depth":-0.0097,"air":-0.0008,"head":0.0254,"support":0.7857,"drift":0.0491,"samples":578,"steps":"212121","slopes":0,"sliding":0},{"name":"descent","hz":30,"travel":4.1796,"angle":-28.1193,"steepest":-0.5035,"ankles":0.19,"gap":0.0989,"wide":0.1027,"depth":-0.0014,"air":0.0166,"head":0.0466,"support":0.6786,"drift":0.0002,"samples":2010,"steps":"121212","slopes":0,"sliding":0},{"name":"switchback","hz":30,"travel":2.8748,"angle":34.9617,"steepest":0.7582,"ankles":0.1894,"gap":0.1011,"wide":0.1099,"depth":-0.0116,"air":-0.0023,"head":0.0363,"support":0.8571,"drift":0.0448,"samples":562,"steps":"21212","slopes":0,"sliding":0},{"name":"sidestep","hz":30,"travel":3.976,"angle":0,"steepest":0,"ankles":0.153,"gap":0.0651,"wide":0.5024,"depth":-0.0011,"air":0.0122,"head":0.0293,"support":0.5,"drift":0,"samples":1407,"steps":"2121212","slopes":0,"sliding":0},{"name":"reverse","hz":30,"travel":3.976,"angle":0,"steepest":0,"ankles":0.2139,"gap":0.123,"wide":0.126,"depth":-0.0029,"air":0,"head":0.0295,"support":0.8393,"drift":0,"samples":2573,"steps":"212121","slopes":0,"sliding":0},{"name":"pivot","hz":30,"travel":0,"angle":0,"steepest":-1,"ankles":0.2889,"gap":0.0862,"wide":0.2144,"depth":-0.0024,"air":0.0021,"head":0.0321,"support":1,"drift":0.4851,"samples":2944,"steps":"12121","slopes":0,"sliding":0},{"name":"stop","hz":30,"travel":0,"angle":47.4657,"steepest":-1,"ankles":0.2169,"gap":0.1122,"wide":0.1123,"depth":-0.0056,"air":-0.0055,"head":0.0002,"support":1,"drift":0.0005,"samples":345,"steps":"","slopes":33,"sliding":0},{"name":"slide","hz":30,"travel":3.3071,"angle":-47.4571,"steepest":-1,"ankles":0.1168,"gap":0.0028,"wide":0.0191,"depth":0.006,"air":0.0494,"head":0.0944,"support":0,"drift":0,"samples":0,"steps":"","slopes":36,"sliding":36},{"name":"stand","hz":60,"travel":0,"angle":-1.757,"steepest":-1,"ankles":0.216,"gap":0.1288,"wide":0.1289,"depth":0.0025,"air":0.0026,"head":0.0003,"support":1,"drift":0.0007,"samples":5226,"steps":"","slopes":0,"sliding":0},{"name":"sprint","hz":60,"travel":8.97,"angle":0,"steepest":0,"ankles":0.1639,"gap":0.0656,"wide":0.0695,"depth":-0.0014,"air":0.071,"head":0.0766,"support":0.1705,"drift":0,"samples":670,"steps":"21212","slopes":0,"sliding":0},{"name":"climb","hz":60,"travel":3.6689,"angle":28.5014,"steepest":0.5469,"ankles":0.1891,"gap":0.0974,"wide":0.1027,"depth":-0.0101,"air":-0.0005,"head":0.0254,"support":0.7788,"drift":0.0519,"samples":1296,"steps":"212121","slopes":0,"sliding":0},{"name":"descent","hz":60,"travel":4.1801,"angle":-28.1281,"steepest":-0.5035,"ankles":0.19,"gap":0.0989,"wide":0.1027,"depth":-0.002,"air":0.016,"head":0.0476,"support":0.6814,"drift":0.0003,"samples":4446,"steps":"121212","slopes":0,"sliding":0},{"name":"switchback","hz":60,"travel":2.8745,"angle":34.9326,"steepest":0.7582,"ankles":0.1894,"gap":0.1009,"wide":0.1101,"depth":-0.0116,"air":-0.0021,"head":0.0373,"support":0.8496,"drift":0.0459,"samples":1199,"steps":"21212","slopes":0,"sliding":0},{"name":"sidestep","hz":60,"travel":3.976,"angle":0,"steepest":0,"ankles":0.153,"gap":0.065,"wide":0.5024,"depth":-0.0015,"air":0.0127,"head":0.0293,"support":0.4867,"drift":0,"samples":3216,"steps":"2121212","slopes":0,"sliding":0},{"name":"reverse","hz":60,"travel":3.976,"angle":0,"steepest":0,"ankles":0.2139,"gap":0.123,"wide":0.1262,"depth":-0.0029,"air":0,"head":0.0295,"support":0.8407,"drift":0,"samples":5550,"steps":"212121","slopes":0,"sliding":0},{"name":"pivot","hz":60,"travel":0,"angle":0,"steepest":-1,"ankles":0.2889,"gap":0.086,"wide":0.2166,"depth":-0.0031,"air":0.0024,"head":0.0324,"support":1,"drift":0.4883,"samples":6231,"steps":"12121","slopes":0,"sliding":0},{"name":"stop","hz":60,"travel":0,"angle":47.4657,"steepest":-1,"ankles":0.2169,"gap":0.1121,"wide":0.1121,"depth":-0.0057,"air":-0.0057,"head":0.0005,"support":1,"drift":0.0012,"samples":744,"steps":"","slopes":65,"sliding":0},{"name":"slide","hz":60,"travel":3.2308,"angle":-47.4578,"steepest":-1,"ankles":0.1168,"gap":0.003,"wide":0.0194,"depth":0.006,"air":0.0494,"head":0.1068,"support":0,"drift":0,"samples":0,"steps":"","slopes":71,"sliding":71},{"name":"stand","hz":120,"travel":0,"angle":-1.757,"steepest":-1,"ankles":0.2158,"gap":0.1286,"wide":0.1286,"depth":0.0028,"air":0.0029,"head":0.0001,"support":1,"drift":0.0007,"samples":10586,"steps":"","slopes":0,"sliding":0},{"name":"sprint","hz":120,"travel":8.9317,"angle":0,"steepest":0,"ankles":0.1637,"gap":0.0655,"wide":0.0696,"depth":-0.0019,"air":0.0686,"head":0.0766,"support":0.2,"drift":0,"samples":2010,"steps":"21212","slopes":0,"sliding":0},{"name":"climb","hz":120,"travel":3.6685,"angle":28.5017,"steepest":0.5469,"ankles":0.1888,"gap":0.0974,"wide":0.1028,"depth":-0.0102,"air":-0.0005,"head":0.0264,"support":0.7832,"drift":0.0504,"samples":2821,"steps":"212121","slopes":0,"sliding":0},{"name":"descent","hz":120,"travel":4.1819,"angle":-28.1314,"steepest":-0.5035,"ankles":0.1899,"gap":0.0988,"wide":0.1027,"depth":-0.0021,"air":0.0151,"head":0.0457,"support":0.6947,"drift":0.0003,"samples":9428,"steps":"121212","slopes":0,"sliding":0},{"name":"switchback","hz":120,"travel":2.8732,"angle":34.8852,"steepest":0.7582,"ankles":0.1888,"gap":0.1006,"wide":0.1102,"depth":-0.0117,"air":-0.002,"head":0.0376,"support":0.854,"drift":0.0474,"samples":2498,"steps":"21212","slopes":0,"sliding":0},{"name":"sidestep","hz":120,"travel":3.976,"angle":0,"steepest":0,"ankles":0.153,"gap":0.065,"wide":0.5154,"depth":-0.002,"air":0.0131,"head":0.0293,"support":0.4779,"drift":0,"samples":6767,"steps":"2121212","slopes":0,"sliding":0},{"name":"reverse","hz":120,"travel":3.976,"angle":0,"steepest":0,"ankles":0.2139,"gap":0.1232,"wide":0.126,"depth":-0.003,"air":0,"head":0.0294,"support":0.8319,"drift":0,"samples":11403,"steps":"212121","slopes":0,"sliding":0},{"name":"pivot","hz":120,"travel":0,"angle":0,"steepest":-1,"ankles":0.2889,"gap":0.0868,"wide":0.2164,"depth":-0.0032,"air":0.0048,"head":0.0323,"support":1,"drift":0.5024,"samples":12159,"steps":"12121","slopes":0,"sliding":0},{"name":"stop","hz":120,"travel":0,"angle":47.4657,"steepest":-1,"ankles":0.2164,"gap":0.1115,"wide":0.1115,"depth":-0.0055,"air":-0.0053,"head":0.0001,"support":1,"drift":0.0008,"samples":1371,"steps":"","slopes":129,"sliding":0},{"name":"slide","hz":120,"travel":3.1785,"angle":-47.4577,"steepest":-1,"ankles":0.1168,"gap":0.0032,"wide":0.0195,"depth":0.006,"air":0.05,"head":0.0869,"support":0,"drift":0,"samples":0,"steps":"","slopes":141,"sliding":141}],"limit":0.9325150861376615}
+PASS boots 11.52s
+
+> landscape
+Ground joins, garden piers and rendered tree pixels {"supports":4413,"foundations":4,"squares":[484,484,484],"mountains":[661092,661092],"expected":661092,"metres":1408,"stages":15,"piers":[["Сад ласточек",1155,-4.252,-1.389],["Облачная обитель",1347,-8.736,-1.389],["Пристань небес",1191,-4.629,-1.389],["Над истоками",1377,-6.576,-1.389]],"drawn":[[14471,13436,12116,11470,10978,10573,10319,9201,1311,1257,923,697,677],[14471,13436,12116,11470,10978,10573,10319,9201,3463,3229,2111,1480,1414],[14471,13436,12116,11470,10978,10573,10319,9201,6769,6416,4957,3525,3297]],"cut":{"treesVisible":18,"views":18,"submitted":966,"skipped":2310,"worstChannel":0,"changed":0},"arm":1.9959992633553632}
+PASS landscape 4.53s
+
+> decks
+Bridge mesh rays {"bridges":6,"stations":[{"where":"close","low":false,"peak":-0.01679,"count":3155},{"where":"across the valley","low":false,"peak":-0.01679,"count":3155},{"where":"close","low":true,"peak":-0.01679,"count":3155},{"where":"across the valley","low":true,"peak":-0.01679,"count":3155}],"feet":0.5617113740959895,"ground":0.5187113881111145,"walk":0.5617113740959895}
+PASS decks 6.53s
+
+> cascades
+Watercourses 13 reported rock stops 63 volume spans 3244 jets 67 spray 25393 near/far triangles 75360 6432 visible and moving pixels [[[10015,5696],[8608,6857]],[[1012,2564],[722,1665]],[[6943,3612],[5905,4442]],[[9785,5179],[8139,6340]],[[2177,1944],[1753,1964]],[[6926,4088],[6118,4879]],[[5989,3485],[4715,3661]],[[4820,4801],[3543,5060]],[[3737,2297],[2473,2046]],[[10538,5355],[9164,6918]],[[9847,5179],[8485,6515]],[[5226,2781],[4479,3371]],[[4628,2748],[3705,2810]]]
+PASS cascades 4.47s
+
+> camera
+Camera {"free":{"frames":280,"health":110,"foe":794,"metres":[0,0.051,0.1037,0.1259],"degrees":[0,0.5262,1.0698,1.2982],"fov":[0,0,0,0],"abrupt":0,"offscreen":0,"rolls":0,"ripostes":0},"marshal":{"frames":1352,"health":110,"foe":0,"metres":[0.0055,0.2424,0.2632,0.2638],"degrees":[0.0446,1.9728,2.1086,2.1202],"fov":[0,0,0,0],"abrupt":0,"offscreen":0,"rolls":5,"ripostes":7}}
+PASS camera 4.45s
+
+> steel
+Physical carry and contact {"draw":0.5833333333333331,"putBack":0.6833333333333311,"handOff":0,"wrist":5.551115123125783e-17,"fast":0.09377708222856333,"twist":0.42888435927956187,"taken":55,"maxGap":0.6860355743337806,"clearance":0.5240146894745195,"drawn":0.5833333333333313,"hit":0.7999999999999972,"slashStart":0.5833333333333313,"swings":1,"second":23,"doubleGap":0.00006014418559548297,"deep":0.07289537862089546,"sparks":46}
+PASS steel 4.96s
+
+> combos
+Damage, posture, buffers and defensive windows {"chains":{"LLL":{"seq":["dawn","return","cross"],"hits":4,"maxTrace":32,"damage":91},"LH":{"seq":["dawn","sweep"],"hits":2,"maxTrace":42,"damage":69},"LLH":{"seq":["dawn","return","divide"],"hits":4,"maxTrace":32,"damage":127},"HL":{"seq":["cleave","needle"],"hits":2,"maxTrace":32,"damage":88}},"glancing":4,"impact":35,"guard":{"loss":0,"damage":0,"stamina":85,"counter":false,"parries":0,"blocks":1,"evade":0,"step":false,"roll":false},"parry":{"loss":0,"damage":14,"stamina":100,"counter":true,"parries":1,"blocks":0,"evade":0,"step":false,"roll":false,"answer":true,"after":78},"broken":{"loss":22,"damage":0,"stamina":100,"counter":false,"parries":0,"blocks":0,"evade":0,"step":false,"roll":false},"evade":{"loss":0,"damage":0,"stamina":82,"counter":true,"parries":0,"blocks":0,"evade":1,"step":false,"roll":true,"answer":true,"after":64},"back":{"loss":14,"damage":0,"stamina":100,"counter":false,"parries":0,"blocks":0,"evade":0,"step":false,"roll":false},"finish":176}
+PASS combos 6.32s
+
+> rolls
+Red attack and sword roll [{"hz":30,"blockLoss":25,"avoided":0,"redRoll":true,"travel":2.4054,"minY":0.1425,"maxY":1.271,"grip":0,"tip":0.2111,"draw":1,"weight":1,"riposte":1,"harm":64},{"hz":60,"blockLoss":25,"avoided":0,"redRoll":true,"travel":2.5259,"minY":0.1425,"maxY":1.2713,"grip":0,"tip":0.1912,"draw":1,"weight":1,"riposte":1,"harm":64},{"hz":120,"blockLoss":25,"avoided":0,"redRoll":true,"travel":2.6032,"minY":0.1377,"maxY":1.272,"grip":0,"tip":0.1912,"draw":1,"weight":1,"riposte":1,"harm":64}]
+PASS rolls 3.94s
+
+> trials
+Same-yard rematch ms 2.9000000059604645
+Challenge {"index":0,"hz":30,"hp":110,"won":true,"time":15.267,"record":15.266666666666623,"moves":["slash","weight","lunge","reply","wheel"],"light":0,"heavy":0,"ripostes":3,"evades":2,"rolls":2,"parries":5,"broken":2,"finish":2,"blocks":0,"keys":12,"enterSecond":true,"screen":"verdict","timed":true,"largest":133,"reach":3.741676160045572}
+Challenge {"index":1,"hz":60,"hp":110,"won":true,"time":18.733,"record":18.733366666666885,"moves":["lunge","slash","reply","weight","feint","wheel"],"light":0,"heavy":0,"ripostes":3,"evades":2,"rolls":2,"parries":8,"broken":2,"finish":2,"blocks":0,"keys":17,"enterSecond":true,"screen":"verdict","timed":true,"largest":187,"reach":5.715579488735364}
+Challenge {"index":2,"hz":120,"hp":110,"won":true,"time":20.967,"record":20.966633333332787,"moves":["lunge","weight","slash","feint","reply","wheel"],"light":0,"heavy":0,"ripostes":7,"evades":5,"rolls":5,"parries":3,"broken":2,"finish":2,"blocks":0,"keys":23,"enterSecond":true,"screen":"verdict","timed":true,"largest":183,"reach":5.383971504027953}
+Defeat, next, rematch, separate scores, untouched campaign keys 4 {
+  screen: 'verdict',
+  won: false,
+  foe: 379,
+  pressed: 694,
+  maxDistance: 4.468000389507946
+}
+PASS trials 16.16s
+
+> fight-input
+Touch, simultaneous RT + X, LT, B, four sizes {
+  action: 'cleave',
+  held: false,
+  defending: true,
+  tap: true,
+  quick: true
+}
+PASS fight-input 6.29s
+
+> rigs
+Wardrobe edges, poses, monsters, halter gap {"figures":[["ranger",{"edges":29700,"worst":0.1343,"offset":0.5929}],["legion",{"edges":29589,"worst":0.0889,"offset":0.6317}],["ash",{"edges":29616,"worst":0.1378,"offset":0.6827}],["rogue",{"edges":29700,"worst":0.0345,"offset":0.5751}],["pilgrim",{"edges":29700,"worst":0.1282,"offset":0.6226}],["queen",{"edges":29700,"worst":0.035,"offset":0.6224}],["lord",{"edges":29631,"worst":0.0413,"offset":0.6759}],["dusk",{"edges":29499,"worst":0.0567,"offset":0.6167}],["iron",{"edges":29700,"worst":0.1292,"offset":0.6196}],["sage",{"edges":29697,"worst":0.0658,"offset":0.5596}],["priest",{"edges":29700,"worst":0.0812,"offset":0.2526}],["farmer",{"edges":29697,"worst":0.0752,"offset":0.5735}],["maid",{"edges":29697,"worst":0.0782,"offset":0.2221}],["mystic",{"edges":29700,"worst":0.1177,"offset":0.5326}],["norse",{"edges":29694,"worst":0.1803,"offset":0.5964}],["forge",{"edges":29700,"worst":0.1512,"offset":0.5851}],["dealer",{"edges":29700,"worst":0.0693,"offset":0.2712}],["seer",{"edges":29700,"worst":0.091,"offset":0.5358}],["widow",{"edges":29697,"worst":0.1176,"offset":0.2822}],["deserter",{"edges":29202,"worst":0.1384,"offset":0.6174}]],"monsters":[["arachnid",18,{"edges":40227,"worst":0.0792,"offset":0.5069}],["hound",18,{"edges":36297,"worst":0.0659,"offset":0.3198}],["drake",19,{"edges":47160,"worst":0.0736,"offset":1.4304}],["aurochs",19,{"edges":42300,"worst":0.1346,"offset":2.6826}]],"combat":[{"key":"legion","poses":5,"worst":[0.139,0.122,0.2447],"arc":2.116},{"key":"ash","poses":5,"worst":[0.102,0.1076,0.1693],"arc":2.441},{"key":"rogue","poses":5,"worst":[0.0638,0.138,0.1277],"arc":1.998},{"key":"dusk","poses":5,"worst":[0.1015,0.0968,0.0669],"arc":1.553},{"key":"queen","poses":5,"worst":[0.1278,0.0724,0.1533],"arc":2.256},{"key":"deserter","poses":5,"worst":[0.0898,0.0879,0.1187],"arc":2.557},{"key":"lord","poses":5,"worst":[0.2441,0.2161,0.2191],"arc":1.734},{"key":"ranger","poses":2,"worst":[0.0755,0.0783,0.1316],"arc":0}],"heads":24,"gap":[0.0015,0.0015]}
+PASS rigs 4.37s
+
+> company
+Five mills, three detail levels [[{"hits":[],"seats":[0.032,0.038],"gap":3.256,"moving":4219},{"hits":[],"seats":[0.032,0.033],"gap":3.256,"moving":347},{"hits":[],"seats":[0.029,0.033],"gap":3.256,"moving":53}],[{"hits":[],"seats":[0.063,0.074],"gap":3.287,"moving":4219},{"hits":[],"seats":[0.063,0.065],"gap":3.291,"moving":347},{"hits":[],"seats":[0.058,0.065],"gap":3.287,"moving":53}],[{"hits":[],"seats":[0.054,0.064],"gap":3.28,"moving":4219},{"hits":[],"seats":[0.054,0.056],"gap":3.28,"moving":347},{"hits":[],"seats":[0.05,0.056],"gap":3.28,"moving":53}],[{"hits":[],"seats":[0.054,0.064],"tower":8.918,"gap":3.413,"moving":4219},{"hits":[],"seats":[0.054,0.056],"tower":8.922,"gap":3.417,"moving":347},{"hits":[],"seats":[0.05,0.056],"tower":8.922,"gap":3.413,"moving":53}],[{"hits":[],"seats":[0.052,0.062],"gap":3.163,"moving":4219},{"hits":[],"seats":[0.052,0.054],"gap":3.168,"moving":347},{"hits":[],"seats":[0.048,0.054],"gap":3.163,"moving":53}]]
+Four allies at 30, 60 and 120 Hz [{"hz":30,"lag":5.684586442273388,"bridge":-11.125774555561675,"park":[0,0,0,0],"final":[2.0145086000949894,2.086082904862058,3.3789548747077887,3.4141228956017553],"joints":[[0,0.1395,0.004,0.0508,1.4345],[0,0.1395,0.004,0.0508,1.322],[0,0.1393,0.004,0.0498,1.3908],[0,0.1371,0.004,0.0484,1.4244]]},{"hz":60,"lag":5.761180952194889,"bridge":-11.129554727426598,"park":[0,0,0,0],"final":[2.01434136881163,2.086271807166246,3.3787832811309286,3.4147857331477236],"joints":[[0,0.0698,0.004,0.025,1.452],[0,0.0698,0.004,0.0257,1.3183],[0,0.0697,0.004,0.0256,1.3962],[0,0.0687,0.004,0.0239,1.4076]]},{"hz":120,"lag":5.79947922526914,"bridge":-11.111903341346927,"park":[0,0,0,0],"final":[2.014248597713306,2.0858140299274,3.3785091223973884,3.4144079286890454],"joints":[[0,0.0349,0.004,0.0127,1.4544],[0,0.0349,0.004,0.013,1.316],[0,0.0348,0.004,0.0128,1.4015],[0,0.0344,0.004,0.012,1.4149]]}]
+PASS company 11.00s
+
+> ranks
+Fort march and reversal with irregular frame intervals {"participants":6,"delays":[33.9,16,18.9,61.02,9.9,17.8,19.5,12.2,17.7,79.9,21,27.22,10.5],"frame":1015,"records":[{"name":"gather","z":33.38,"samples":98,"idles":[2,0,0,0,31,28],"toggles":1,"spin":7.638,"knee":9.877,"hip":12.05,"speed":0.462,"shift":8.321,"distance":4.707},{"name":"leave","z":24.144,"samples":136,"idles":[0,0,0,0,0,0],"toggles":0,"spin":7.497,"knee":9.89,"hip":12.05,"speed":1.208,"shift":9.511,"distance":5.073},{"name":"road","z":19.666,"samples":124,"idles":[0,0,0,0,0,0],"toggles":0,"spin":7.373,"knee":8.64,"hip":11.312,"speed":1.204,"shift":4.751,"distance":7.517},{"name":"still","z":19.666,"samples":45,"idles":[34,34,34,34,34,34],"toggles":1,"spin":0.012,"knee":4.489,"hip":3.058,"speed":0,"shift":1.001,"distance":7.278},{"name":"hold","z":16.764,"samples":74,"idles":[59,32,40,14,3,14],"toggles":1,"spin":6.491,"knee":10.624,"hip":12.05,"speed":0.013,"shift":4.751,"distance":5.568},{"name":"follow","z":11.738,"samples":136,"idles":[0,0,0,0,0,0],"toggles":0,"spin":7.348,"knee":10.754,"hip":12.05,"speed":1.279,"shift":4.761,"distance":7.533},{"name":"bridge","z":11.738,"samples":91,"idles":[79,79,79,79,79,79],"toggles":1,"spin":0,"knee":4.774,"hip":1.315,"speed":0,"shift":1.169,"distance":7.279},{"name":"turn","z":14.552,"samples":72,"idles":[0,0,0,0,0,0],"toggles":0,"spin":7.69,"knee":11.061,"hip":12.05,"speed":6.979,"shift":9.043,"distance":3.78},{"name":"stop","z":14.552,"samples":96,"idles":[77,86,76,85,48,37],"toggles":1,"spin":6.38,"knee":10.145,"hip":12.05,"speed":0,"shift":6.456,"distance":7.06}]}
+PASS ranks 7.24s
+
+> landings
+Defeated bodies 108 variants 18 posed vertices 12870068 standing 1228800 rays 180
+Clearance, rendered floor, standing and levels (m) 0.00293 0.004 0.00341 0.004 motion drift 0
+Detail extremes [{"name":"flat","key":"aurochs","big":true,"shift":0,"maxStep":0,"base":0.00588,"low":0.004,"torso":0.1677,"points":11664,"under":0,"mesh":0.09665,"ray":0.09665,"sole":0.33742,"rep":[0.09665,0.10019,0.09665]},{"name":"up","key":"drake","big":true,"shift":0,"maxStep":0.10295,"base":0.01891,"low":0.004,"torso":0.08104,"points":16292,"under":0,"mesh":0.004,"ray":0.004,"sole":null,"rep":[0.01343,0.01343,0.004]},{"name":"ridge","key":"iron","big":false,"shift":0,"maxStep":0,"base":0.005,"low":0.05504,"torso":0.0686,"points":12050,"under":0,"mesh":0.05504,"ray":0.05504,"sole":0.05889,"rep":[0.03835,0.004,0.05504]},{"name":"bridge","key":"aurochs","big":true,"shift":0,"maxStep":0,"base":0.0061,"low":0.004,"torso":0.06669,"points":11664,"under":0,"mesh":0.00823,"ray":0.00875,"sole":0.26239,"rep":[0.00823,0.01044,0.00823]},{"name":"flat","key":"drake","big":true,"shift":0,"maxStep":0,"base":0.09973,"low":0.004,"torso":0.06456,"points":16292,"under":0,"mesh":0.004,"ray":0.004,"sole":null,"rep":[0.01251,0.01251,0.004]}]
+Violations 0 []
+Water impact and interior stairs { wet: 0.004000052283092526, rings: 1, stone: 0.02384082262064191 }
+Reload, search and scene release {
+  movement: 0,
+  dust: 0,
+  extra: 9,
+  kind: 'search',
+  disposed: 1,
+  seen: 100,
+  cleared: true
+}
+PASS landings 19.84s
+
+> cinders
+Drake ground contacts 144 {
+  samples: 2346048,
+  minY: 0.010999569881958493,
+  maxY: 0.13876501232187977,
+  under: 0,
+  worstTip: 0.01399935618984749
+}
+Brazier fragments and heat after reload {
+  num: 2,
+  work: 628992,
+  underground: 0,
+  deepest: 0.003999020728507219,
+  maximum: 3.43102263888836,
+  temperatures: [ 0, 12 ],
+  reloaded: 2
+}
+Dissolution, camera release and persistent ground {
+  screen: 'victory',
+  won: true,
+  embers: 17,
+  highestAngle: 2.4935094588874587,
+  peakFrame: 203,
+  moves: true,
+  held: true,
+  radius: 3.78,
+  mark: 3.78,
+  front: 1.0851566666666623,
+  faded: true,
+  pillars: 2,
+  gl: 0
+}
+PASS cinders 9.59s
+
+> giant
+Weighted hooves, locked drift in m/s [{"boss":false,"kind":"walk","hz":30,"sequence":"10101","locked":77,"maxSlide":0,"height":0.00427,"low":-0.00094,"fast":5.67161},{"boss":false,"kind":"run","hz":30,"sequence":"1010101","locked":38,"maxSlide":0,"height":0.00427,"low":0,"fast":10.45529},{"boss":false,"kind":"dash","hz":30,"sequence":"10101","locked":5,"maxSlide":0,"height":0.00427,"low":0,"fast":23.35973},{"boss":false,"kind":"bend","hz":30,"sequence":"101010","locked":57,"maxSlide":0,"height":0.00427,"low":0,"fast":8.57605},{"boss":false,"kind":"loaded","hz":30,"sequence":"","locked":50,"maxSlide":0,"height":0.00427,"low":0,"fast":0},{"boss":false,"kind":"blocked","hz":30,"sequence":"","locked":54,"maxSlide":0,"height":0.00427,"low":0,"fast":0},{"boss":false,"kind":"walk","hz":60,"sequence":"10101","locked":160,"maxSlide":0,"height":0.00427,"low":-0.00094,"fast":5.68362},{"boss":false,"kind":"run","hz":60,"sequence":"1010101","locked":83,"maxSlide":0,"height":0.00427,"low":0,"fast":10.48133},{"boss":false,"kind":"dash","hz":60,"sequence":"10101","locked":16,"maxSlide":0,"height":0.00427,"low":0,"fast":23.56083},{"boss":false,"kind":"bend","hz":60,"sequence":"101010","locked":118,"maxSlide":0,"height":0.00427,"low":0,"fast":8.60026},{"boss":false,"kind":"loaded","hz":60,"sequence":"","locked":100,"maxSlide":0,"height":0.00427,"low":0,"fast":0},{"boss":false,"kind":"blocked","hz":60,"sequence":"","locked":110,"maxSlide":0,"height":0.00427,"low":0,"fast":0},{"boss":false,"kind":"walk","hz":120,"sequence":"10101","locked":326,"maxSlide":0,"height":0.00427,"low":-0.00096,"fast":5.68667},{"boss":false,"kind":"run","hz":120,"sequence":"1010101","locked":172,"maxSlide":0,"height":0.00427,"low":0,"fast":10.48436},{"boss":false,"kind":"dash","hz":120,"sequence":"10101","locked":37,"maxSlide":0,"height":0.00427,"low":0,"fast":23.6047},{"boss":false,"kind":"bend","hz":120,"sequence":"101010","locked":240,"maxSlide":0,"height":0.00427,"low":0,"fast":8.60659},{"boss":false,"kind":"loaded","hz":120,"sequence":"","locked":200,"maxSlide":0,"height":0.00427,"low":0,"fast":0},{"boss":false,"kind":"blocked","hz":120,"sequence":"","locked":220,"maxSlide":0,"height":0.00427,"low":0,"fast":0},{"boss":true,"kind":"walk","hz":30,"sequence":"10101","locked":78,"maxSlide":0,"height":0.00738,"low":-0.00292,"fast":5.84781},{"boss":true,"kind":"run","hz":30,"sequence":"10101","locked":59,"maxSlide":0,"height":0.00738,"low":0,"fast":13.11559},{"boss":true,"kind":"dash","hz":30,"sequence":"101","locked":11,"maxSlide":0,"height":0.00738,"low":0,"fast":24.85991},{"boss":true,"kind":"bend","hz":30,"sequence":"10101","locked":74,"maxSlide":0,"height":0.00738,"low":-0.00064,"fast":12.64881},{"boss":true,"kind":"loaded","hz":30,"sequence":"","locked":50,"maxSlide":0,"height":0.00738,"low":0,"fast":0},{"boss":true,"kind":"blocked","hz":30,"sequence":"","locked":54,"maxSlide":0,"height":0.00738,"low":0,"fast":0},{"boss":true,"kind":"walk","hz":60,"sequence":"10101","locked":161,"maxSlide":0,"height":0.00738,"low":-0.00306,"fast":6.08319},{"boss":true,"kind":"run","hz":60,"sequence":"10101","locked":118,"maxSlide":0,"height":0.00738,"low":0,"fast":13.12418},{"boss":true,"kind":"dash","hz":60,"sequence":"101","locked":26,"maxSlide":0,"height":0.00738,"low":0,"fast":24.89528},{"boss":true,"kind":"bend","hz":60,"sequence":"10101","locked":154,"maxSlide":0,"height":0.00738,"low":-0.00064,"fast":12.71464},{"boss":true,"kind":"loaded","hz":60,"sequence":"","locked":100,"maxSlide":0,"height":0.00738,"low":0,"fast":0},{"boss":true,"kind":"blocked","hz":60,"sequence":"","locked":110,"maxSlide":0,"height":0.00738,"low":0,"fast":0},{"boss":true,"kind":"walk","hz":120,"sequence":"10101","locked":328,"maxSlide":0,"height":0.00738,"low":-0.00306,"fast":6.13643},{"boss":true,"kind":"run","hz":120,"sequence":"10101","locked":243,"maxSlide":0,"height":0.00738,"low":-0.00013,"fast":13.13918},{"boss":true,"kind":"dash","hz":120,"sequence":"101","locked":55,"maxSlide":0,"height":0.00738,"low":0,"fast":24.91324},{"boss":true,"kind":"bend","hz":120,"sequence":"10101","locked":313,"maxSlide":0,"height":0.00738,"low":-0.00064,"fast":12.73675},{"boss":true,"kind":"loaded","hz":120,"sequence":"","locked":200,"maxSlide":0,"height":0.00738,"low":0,"fast":0},{"boss":true,"kind":"blocked","hz":120,"sequence":"","locked":220,"maxSlide":0,"height":0.00738,"low":0,"fast":0}]
+PASS giant 4.40s
+
+> roads
+12 minutes of live dispatch {
+  peak: 4,
+  cows: 14,
+  maxCluster: 1,
+  peakStart: 1,
+  stops: 0,
+  closest: 37.03923418546534,
+  samples: 1440,
+  seen: 12,
+  shifts: 12
+}
+3 x 280 seconds at 30Hz in 277 ms. ID, nodes reached/total, metres, stopped outside waits, collisions, lag, max span, max lift
+0 9 9 270 0.5 0 0 5.11 0
+1 9 9 375 0.5 0 0 7.67 0
+2 9 9 360 0 0 0 5.11 0
+3 9 9 406 0.5 0 0 7.67 0
+4 9 9 353 0.5 0 0 5.12 0
+5 9 9 385 0.5 0 0 7.67 0
+6 9 9 409 0.5 0 0 5.15 0
+7 9 9 446 0.5 0 0 7.67 0
+8 9 9 349 0.5 0 0 5.11 0
+9 9 9 385 0.5 0 0 7.67 0
+10 9 9 409 0 0 0 5.11 0
+11 9 9 446 0 0 0 7.67 0
+PASS roads 4.94s
+
+> footpaths
+Roads on foot {"length":1603,"segments":82,"lanes":54,"goes":492,"metres":9590,"steps":161924,"motion":4.6,"sweeps":320625,"worst":40.04,"probes":[],"failures":[],"steepest":[{"key":"81,-15:81,15","source":"lane","maxAngle":40.04},{"key":"-21,-48:21,-48","source":"lane","maxAngle":38.28},{"key":"48,-28:48,28","source":"lane","maxAngle":37.16},{"key":"69,28:81,15","source":"lane","maxAngle":36.61}]}
+PASS footpaths 4.25s
+
+> caravans
+Herd ID / metres / rotation / jump / formation / size / unique individuals [
+  [ 0, 1.8502605685697147, 1.394868750799878, true, true, true, true ],
+  [ 1, 1.8502605685697306, 1.3948687507998785, true, true, true, true ],
+  [ 2, 1.8502605685697133, 1.3948687507998785, true, true, true, true ],
+  [ 3, 1.8502605685697342, 1.3948687507998785, true, true, true, true ],
+  [ 4, 1.8502605685696831, 1.3948687507998787, true, true, true, true ],
+  [ 5, 1.8502605685697133, 1.394868750799878, true, true, true, true ],
+  [ 6, 1.8502605685697344, 1.394868750799879, true, true, true, true ],
+  [ 7, 1.8502605685697133, 1.3948687507998787, true, true, true, true ],
+  [ 8, 1.8502605685696831, 1.3948687507998787, true, true, true, true ],
+  [ 9, 1.8502605685697133, 1.394868750799878, true, true, true, true ],
+  [ 10, 1.8502605685697344, 1.394868750799879, true, true, true, true ],
+  [
+    11,
+    1.8502605685697133,
+    1.3948687507998787,
+    true,
+    true,
+    true,
+    true
+  ]
+]
+Course {"idx":0,"log":[[0,0],[1,0],[2,1],[3,2.4],[4,4.6],[5,6.9],[6,8.6],[7,9.9],[8,12.1],[9,13.4],[10,15.3]],"best":17.47222222222233,"cups":1,"position":[-24.432901884492942,24.95526505627176],"saved":17.47222222222233}
+Course {"idx":1,"log":[[0,0],[1,0],[2,1.1],[3,2.7],[4,4.6],[5,6.4],[6,8.1],[7,9.6],[8,11.7],[9,13.1],[10,15]],"best":17.27222222222233,"cups":2,"position":[25.31616557297433,-25.98354305921611],"saved":17.27222222222233}
+Course {"idx":2,"log":[[0,0],[1,0],[2,1.9],[3,3.9],[4,6.1],[5,8.3],[6,11.3],[7,13.5],[8,16],[9,17.5]],"best":19.622222222222362,"cups":4,"position":[44.88146916992241,28.245833510832995],"saved":19.622222222222362}
+PASS caravans 12.44s
+
+> reins
+Coast, turn overshoot, braking (dry, wet) [
+  [ 'coast', 0, 0.391807377246602, 0, 0.39067007327258807 ],
+  [ 'brake', 0, 4.154844650868796, 0, 0.238613968263806 ],
+  [ 'turn', 0, 9.444351732276466, 2.308499951334778, 0 ],
+  [ 'coast', 0.9, 0.439106676271134, 0, 0.43795926841548294 ],
+  [ 'brake', 0.9, 4.082087553891675, 0, 0.26892744575348004 ],
+  [ 'turn', 0.9, 9.423069473181096, 2.3081921339863944, 0 ]
+]
+Filtered hoof RMS delta, dB -9.052756957380279 turn across refresh rates [
+  109.95207575955936,
+  111.6850242367366,
+  109.82104447804414,
+  109.81315377157294
+]
+PASS reins 4.41s
+
+> sightline
+Sightline after sale, 150 frames {
+  yaw: 6.824999999999997,
+  step: 0.09540977647813687,
+  highest: 0.9274948276445717,
+  blocked: [],
+  rest: 0
+}
+PASS sightline 11.49s
+
+> train
+{
+  status: [
+    [
+      0,
+      18.016981458688022,
+      1.1981167716099328,
+      -43.80905993487628,
+      27.869058945719384
+    ],
+    [
+      2,
+      57.93924286517896,
+      6.076323951448013,
+      -39.766507987283404,
+      24.91256188470564
+    ],
+    [
+      10,
+      108.99074837581068,
+      11.825069011281105,
+      -38.27603494461006,
+      18.272690451339813
+    ]
+  ],
+  time: 9.256399999999992,
+  mode: 'cash',
+  sold: 3,
+  cash: 314,
+  saved: 3,
+  hp: 107,
+  screen: ''
+}
+{
+  log: [
+    [ 'Ириска', 3.765753576643062, true, 0.033210313509209104, '' ],
+    [ 'Ёлка', 4.643027029858861, true, 0.031156915841766164, '' ],
+    [ 'Снежок', 5.523087904424478, true, 0.008017262240869627, '' ],
+    [ 'Крошка', 6.404787272033315, true, 0.008063301336392215, '' ],
+    [ 'Шоколадка', 7.287530445905528, true, 0.008017210537921926, '' ],
+    [ 'Бусинка', 8.170979133494344, true, 0.008014439716049537, '' ],
+    [ 'Ромашка', 9.054926835706624, true, 0.17066008476346983, '' ],
+    [ 'Морошка', 9.980224773927299, true, 0.00804332553519771, '' ]
+  ],
+  reunited: 255,
+  crown: true
+}
+PASS train 16.81s
+
+> calls
+12 calls, effect, cooldown, save and actions [ 100, 13.554536900251055, true, false ] [
+  'Ватрушка · Сырный щит',
+  'Метель · Стужа',
+  'Брусника · Живая роса',
+  'Фисташка · Нюх на травы',
+  'Тучка · Громовой хор',
+  'Карамель · Смоляной след',
+  'Плюшка · Ясли',
+  'Зорька · Рассвет',
+  'Пенка · Восходящий поток',
+  'Гречка · Железные рога',
+  'Сметана · Печать старосты'
+]
+PASS calls 5.46s
+
+> flight
+Updraft, leader, followers, wings [
+  'glide',
+  35.86445383575913,
+  [ 33.53127704913924, 33.60539949254763 ],
+  6
+]
+Glide after releasing A, degrees 3.335757340737721
+Grounded and safely regrouped [
+  true,
+  0,
+  [
+    [
+      1.095968289190995e-61,
+      0.03337326996032601,
+      2.545915940741021,
+      false
+    ],
+    [
+      5.016922053184154e-62,
+      0.03337326996032601,
+      5.07044179682676,
+      false
+    ]
+  ],
+  12.716792357974999
+]
+PASS flight 6.57s
+
+> escort
+{
+  steps: [
+    [ 'false-0', 0, 100, 28 ],
+    [ 'true-0', 1, 100, 28 ],
+    [ 'true-1', 4, 100, 21 ],
+    [ 'true-2', 15, 100, -3 ]
+  ],
+  delivered: 1,
+  time: 26.422600000000234,
+  left: null,
+  player: {
+    x: -49.42999999936498,
+    z: -29.517686057491993,
+    f: 3,
+    yaw: 3.1415926561662055,
+    health: 110,
+    maxHp: 110,
+    stam: 100,
+    resonance: 28.174689999999647,
+    lift: 0,
+    vy: 0,
+    wounds: { arm: 0, leg: 0, eye: 0 },
+    bleed: 0,
+    nextInjury: 0,
+    hits: 0,
+    gold: 138,
+    potions: 5,
+    range: true,
+    power: 0,
+    kills: 5,
+    loot: 0,
+    injuries: 0,
+    thefts: 0,
+    rideMeters: 0,
+    burning: 0,
+    heatTime: 0,
+    swimming: false,
+    gliding: false,
+    skyTarget: null,
+    dance: false,
+    stealth: false
+  },
+  screen: ''
+}
+[
+  [ 'rob', false, 1, 0, 2 ],
+  [ 'leave', false, 0, 0, 0 ],
+  [ 'map', false, 0, 0, 0 ]
+]
+PASS escort 8.91s
+
+> market
+Four keepers, four paid purchases and restores [ 'Злата', 'Арам', 'Темир', 'Ермолай' ]
+PASS market 7.13s
+
+> relay
+Nine fire sites. Ignition ticks, waves, lamp and gold [
+  [ 1, 53, 0.993, 1, 1, 1, 4.225299999999989, true ],
+  [ 2, 53, 0.996, 3, 1, 1, 12.784000000000043, true ],
+  [ 3, 48, 0.997, 7, 2, 1, 18.450600000000122, true ]
+] [ 1, 1, 18.32292222222634, 188, null, 4, 1 ]
+PASS relay 5.91s
+
+> saves
+Manual and autosave pairs [
+  [ 3, 3, 3, true, true, 0 ],
+  [ 0, 0, 0, true, true, -1 ],
+  [ 2, 2, 2, true, true, -1 ],
+  [ 1, 1, 1, true, true, -1 ]
+] wounds, recovery, invalid storage, original key [ true, 'private legacy slot', 11 ]
+PASS saves 11.47s
+
+> migration
+Legacy mount, route assignments, three retained herds {
+  loc: [ 83, -47.90829713535203, 9.357596882307092 ],
+  bit: 1096,
+  owned: [ 3, 6, 10 ],
+  roster: [ [ 0, 5 ], [ 3, 6 ], [ 6, 4 ], [ 10, 7 ] ],
+  count: 13
+}
+PASS migration 4.08s
+
+> budget
+Forced sustained pressure, full resolution lock, recovery, drying {
+  steady: 0,
+  active: true,
+  slow: [ 90, '2,5 FPS', 'P95 400,0 мс' ],
+  fast: '60,0 FPS',
+  high: [ 0, 1, 1280, 1280, 1280 ],
+  low: [ 3, 0.663, 849, 1280, 1280 ],
+  locked: [ 0, 1, 1280, 1280, 1280 ],
+  delay: 3,
+  after: [ 0, 1, 1280, 1280, 1280 ],
+  dry: [ 0.9230570902713322, 0.922731683016599, 0.32400046006177513 ],
+  fallback: [ 927, 706, 927, 1280, 1280 ]
+}
+PASS budget 4.44s
+
+> rain
+Rain, instances, packed indices, bright pixels, maximum channel delta {
+  count: 7214,
+  states: [
+    [ 4263, 25578, 713, 0 ],
+    [ 7214, 43284, 1262, 0 ],
+    [ 5843, 35058, 759, 0 ]
+  ]
+}
+PASS rain 3.62s
+
+> valley
+Reachable and enterable [
+  '0-0',   '0-1',  '0-3',
+  '0-2',   '0-4',  '1-0',
+  '1-1',   '1-2',  '2-0',
+  '2-1',   '2-2',  '3-0',
+  '3-1',   '3-3',  '3-2',
+  '3-4',   'echo', 'roots',
+  'forge'
+]
+Inn, hire, crafting, reading, time, treasure [ 130, 18.16, 0, 'Марта', 184 ]
+Wind pads and glider [
+  [
+    [ 0, 'jewel', 0.33065121295409367, 31, 31 ],
+    [ 1, 'jewel', 0.10292421476472144, 47, 47 ],
+    [ 2, 'jewel', 0.3034065770932689, 38, 38 ],
+    [ 3, 'jewel', 0.27932499609979483, 54, 54 ]
+  ],
+  15
+]
+Contextual movement [
+  [ 'vault', 'vault', -37.6195, 0, false ],
+  [ 'climb', 'climb', -40.415, 1.1899999999999995, false ],
+  [ 'sit', 'sit', 22.403, 0, false ]
+]
+Lightning and reward [ 1, 0, 3, false ]
+PASS valley 10.73s
+
+> archive
+Echo → Registry → 3 seals → МУ → Roots [ true, true, 116 ]
+PASS archive 10.48s
+
+> story
+{
+  log: [
+    [ 'farm', 3, 110, 0, 115 ],
+    [ 'ember', 10, 110, 0, 115 ],
+    [ 'Iva', 34, 110, 0, 115 ],
+    [ 'echo enter', 47, 110, 0, 120 ],
+    [ 'echo gate', 52, 110, 0, 120 ],
+    [ 'echo relic', 64, 122, 1, 207 ],
+    [ 'roots enter', 103, 98, 3, 217 ],
+    [ 'roots gate', 110, 98, 3, 217 ],
+    [ 'roots relic', 122, 134, 4, 304 ],
+    [ 'forge enter', 205, 134, 6, 314 ],
+    [ 'forge gate', 214, 134, 6, 314 ],
+    [ 'forge relic', 228, 146, 7, 401 ],
+    [ 'tower', 255, 131, 8, 406 ],
+    [ 'battle', 270, 131, 8, 406 ],
+    [ 'final', 302, 146, 9, 506 ]
+  ],
+  paths: [
+    [ 'arrive', 819, 21 ],
+    [ 'inhale', 819, 10 ],
+    [ 'breath', 819, 10 ],
+    [ 'fall', 819, 10 ],
+    [ 'down', 819, 6 ],
+    [ 'lunge', 417, 2 ],
+    [ 'rage', 410, 2 ],
+    [ 'shower', 410, 8 ],
+    [ 'embers', 410, 8 ],
+    [ 'inhale', 410, 9 ],
+    [ 'fall', 410, 9 ],
+    [ 'down', 410, 6 ],
+    [ 'lunge', 8, 2 ],
+    [ 'fallen', 0, 2 ]
+  ],
+  battle: {
+    rings: 1,
+    shots: 3,
+    charges: 0,
+    groundings: 2,
+    time: 25.97868000000022
+  },
+  finished: true,
+  won: true,
+  screen: 'victory',
+  stored: true,
+  keys: 7
+}
+PASS story 22.93s
+
+> mounted
+{
+  log: [
+    [ 'farm', 3, 110, 0, 115 ],
+    [ 'ember', 10, 110, 0, 115 ],
+    [ 'Iva', 34, 110, 0, 115 ],
+    [ 'echo enter', 47, 110, 0, 120 ],
+    [ 'echo gate', 52, 110, 0, 120 ],
+    [ 'echo relic', 64, 122, 1, 207 ],
+    [ 'roots enter', 103, 110, 3, 217 ],
+    [ 'roots gate', 110, 110, 3, 217 ],
+    [ 'roots relic', 122, 134, 4, 304 ],
+    [ 'forge enter', 228, 130, 7, 319 ],
+    [ 'forge gate', 236, 130, 7, 319 ],
+    [ 'forge relic', 248, 146, 8, 406 ],
+    [ 'tower', 272, 126, 8, 406 ],
+    [ 'battle', 288, 126, 8, 406 ],
+    [ 'final', 332, 146, 9, 506 ]
+  ],
+  paths: [
+    [ 'arrive', 819, 21 ], [ 'inhale', 819, 11 ],
+    [ 'fall', 819, 11 ],   [ 'down', 819, 6 ],
+    [ 'lunge', 521, 1 ],   [ 'claw', 471, 1 ],
+    [ 'leap', 446, 1 ],    [ 'inhale', 446, 8 ],
+    [ 'fall', 446, 8 ],    [ 'down', 446, 6 ],
+    [ 'rage', 410, 2 ],    [ 'shower', 410, 7 ],
+    [ 'embers', 410, 9 ],  [ 'inhale', 410, 12 ],
+    [ 'fall', 410, 12 ],   [ 'down', 410, 21 ],
+    [ 'lunge', 237, 1 ],   [ 'claw', 212, 1 ],
+    [ 'leap', 187, 1 ],    [ 'shower', 187, 8 ],
+    [ 'embers', 187, 4 ],  [ 'inhale', 187, 2 ],
+    [ 'fall', 187, 2 ],    [ 'down', 187, 4 ],
+    [ 'fallen', 0, 1 ]
+  ],
+  battle: {
+    rings: 4,
+    shots: 0,
+    charges: 4,
+    groundings: 4,
+    time: 37.96144444444527
+  },
+  finished: true,
+  won: true,
+  screen: 'victory',
+  stored: true,
+  keys: 7
+}
+PASS mounted 25.80s
+
+> ridge
+Crest on return to gate {"hill":[false,false],"path":true,"contact":2.6,"remaining":0,"change":4.204784337756899,"walked":21.50865742536636,"reached":"talk","role":1}
+PASS ridge 4.66s
+
+> factions
+{
+  role: 0,
+  won: true,
+  stage: 2,
+  forts: [ 2 ],
+  stages: [ [ 0, 0 ], [ 1, 11 ], [ 2, 14 ] ],
+  hero: 'Rizzi',
+  raid: 4,
+  loot: 1,
+  wonSaved: true,
+  screen: 'victory'
+}
+{
+  role: 1,
+  won: true,
+  stage: 4,
+  forts: [ 2 ],
+  stages: [ [ 0, 0 ], [ 1, 0 ], [ 2, 11 ], [ 3, 12 ], [ 4, 68 ] ],
+  hero: 'Rizzi',
+  raid: 5,
+  loot: 0,
+  wonSaved: true,
+  screen: 'victory'
+}
+{
+  role: 2,
+  won: true,
+  stage: 0,
+  forts: [ 1 ],
+  stages: [ [ 0, 0 ] ],
+  hero: 'Rizzi',
+  raid: 0,
+  loot: 0,
+  wonSaved: true,
+  screen: 'victory'
+}
+PASS factions 24.12s
+
+> quality
+Visible and hidden actor, light count, terrain program, loaded programs [
+  [ 3, 97, 106 ],
+  [ 3, 97, 106 ],
+  [ 3, 97, 106 ],
+  [ 3, 97, 106 ],
+  [ 3, 97, 106 ]
+]
+12 completed swings without recompilation, independent overlapping trails { materials: 1, shapes: 1, stable: true }
+First visit, inside and outside [lite, geometries, textures] [ [ true, 407, 146 ], [ false, 421, 147 ] ]
+Twelve renderer changes [lite, objects, geometries, textures, programs] [
+  [ true, 135, 430, 151, 180 ],
+  [ false, 135, 440, 151, 188 ],
+  [ true, 135, 430, 151, 188 ],
+  [ false, 135, 440, 151, 188 ],
+  [ true, 135, 430, 151, 188 ],
+  [ false, 135, 440, 151, 188 ],
+  [ true, 135, 430, 151, 188 ],
+  [ false, 135, 440, 151, 188 ],
+  [ true, 135, 431, 152, 188 ],
+  [ false, 135, 441, 152, 188 ],
+  [ true, 135, 431, 152, 188 ],
+  [ false, 135, 441, 152, 188 ]
+]
+PASS quality 6.37s
+
+> performance
+Start to first tick (ms) 2292
+{
+  gpu: 'ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)',
+  size: [ 1440, 900, 0 ],
+  lowDetail: false
+}
+farm {"n":180,"fps":60,"median":16.8,"p95":20,"p99":22.9,"draws":245,"triangles":951092,"memory":{"geometries":417,"textures":127},"time":3.5497999999999945,"screen":"","combat":false,"player":110}
+gallop {"n":180,"fps":60,"median":16.4,"p95":22.4,"p99":28.3,"draws":275,"triangles":1143766,"memory":{"geometries":427,"textures":131},"time":7.033000000000028,"screen":"","combat":false,"player":110}
+crossing {"n":180,"fps":60,"median":16.7,"p95":22.2,"p99":25.5,"draws":392,"triangles":1422182,"memory":{"geometries":464,"textures":141},"time":10.499600000000006,"screen":"","combat":false,"player":110}
+attack {"n":180,"fps":60,"median":16.6,"p95":20,"p99":28.5,"draws":317,"triangles":1585290,"memory":{"geometries":272,"textures":147},"time":3.3662000000000005,"screen":"","combat":true,"player":95}
+7 rebuilds [geometries,textures,programs,save characters] [[344,167,100,58362],[344,167,100,58374],[344,167,100,58382],[344,167,100,58352],[344,167,100,58381],[344,167,100,58305],[344,167,100,58382]]
+PASS performance 25.45s
+
+Passed 58 / 58

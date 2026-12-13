@@ -1,0 +1,9 @@
+ground 1360 px, scenes 8 measurements 108 rendered views 18 frame step and crop OK
+ground 390 px, scenes 8 measurements 108 rendered views 18 frame step and crop OK
+ground 320 px, scenes 8 measurements 108 rendered views 18 frame step and crop OK
+motion 1360 px, views 12 overflow 0
+motion 390 px, views 12 overflow 0
+motion 320 px, views 12 overflow 0
+frames 1360 px, views 47 overflow 0
+frames 390 px, views 47 overflow 0
+frames 320 px, views 47 overflow 0

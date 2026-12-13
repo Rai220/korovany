@@ -1,0 +1,7 @@
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0
+mediapipe==1.4.0
+pyloudnorm==0.2.0
+soundfile==0.14.0
+meshoptimizer==0.2.30a0

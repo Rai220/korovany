@@ -1,0 +1,18 @@
+{
+  "name": "korovany-rizzi-valley",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run.cjs",
+    "test:smoke": "node tests/run.cjs input dialogue story",
+    "pack:rizzi": "node tools/pack.mjs",
+    "test:portable": "node tests/portable.cjs",
+    "test:profile": "node tests/profile.cjs",
+    "test:files": "node tests/files.cjs",
+    "test:session": "node tests/session.cjs",
+    "test:field": "node tests/field-falls.cjs",
+    "test:reports": "node tests/reports.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,48 @@
+Serial run with one temporary Chromium process. Separate browser context for each check.
+
+> opening
+Software start to first tick (ms) 12528
+1440 900 visible face, prompt, controls and resume [ 0.29082070581219244, -0.1050663075031694 ] [ 0.303514930410109, -0.025385762323850387 ]
+Software start to first tick (ms) 9109
+390 844 visible face, prompt, controls and resume [ 0.059934951803749394, -0.08808188044580494 ] [ 0.13290929963083212, 0.003709898444058259 ]
+Software start to first tick (ms) 9314
+PASS opening 58.23s
+
+> dialogue
+Software start to first tick (ms) 10652
+Speech playback {"events":[{"name":"charge","t":23.88,"end":25.151999999999997,"rate":1},{"name":"horn","t":25.656,"end":26.002000000000002,"rate":1},{"name":"boss","t":26.039,"end":26.295333333333335,"rate":1},{"name":"win","t":26.332333333333334,"end":26.583333333333336,"rate":1}],"mouthSpoke":true,"voiced":5,"peakMouth":0.22661605585626324,"muted":true,"channels":1,"samples":129,"range":[1.272,7.008],"maxPeak":0.6803526878356934,"music":"meadow"}
+PASS dialogue 28.52s
+
+> history
+Software start to first tick (ms) 10816
+Journal replay, interruption, mute and persistence [ 'intro', 'steal', 'call0' ]
+PASS history 16.17s
+
+> rain
+Software start to first tick (ms) 10563
+Rain, instances, packed indices, bright pixels, maximum channel delta {
+  count: 7214,
+  states: [
+    [ 780, 4680, 137, 0 ],
+    [ 1320, 7920, 234, 0 ],
+    [ 1069, 6414, 167, 0 ]
+  ]
+}
+PASS rain 12.39s
+
+> performance
+Software start to first tick (ms) 12189
+Start to first tick (ms) 12191
+{
+  gpu: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)',
+  size: [ 927, 579, 0 ],
+  lowDetail: true
+}
+farm {"n":24,"fps":4,"median":238.6,"p95":422.2,"p99":451.3,"draws":227,"triangles":336891,"memory":{"geometries":370,"textures":75},"time":2.6999999999999944,"screen":"","combat":false,"player":110}
+gallop {"n":24,"fps":2,"median":401.5,"p95":678.5,"p99":894.7,"draws":136,"triangles":235366,"memory":{"geometries":387,"textures":80},"time":5.699999999999984,"screen":"","combat":false,"player":110}
+crossing {"n":24,"fps":3,"median":251.1,"p95":393.5,"p99":506.6,"draws":198,"triangles":290776,"memory":{"geometries":390,"textures":83},"time":8.299999999999976,"screen":"","combat":false,"player":110}
+attack {"n":24,"fps":3,"median":283.3,"p95":486.7,"p99":495.3,"draws":154,"triangles":231502,"memory":{"geometries":206,"textures":71},"time":2.3999999999999955,"screen":"","combat":true,"player":95}
+7 rebuilds [geometries,textures,programs,save characters] [[275,95,74,58362],[281,96,74,58368],[281,96,74,58368],[281,96,74,58368],[281,96,74,58368],[281,96,74,58368],[281,96,74,58368]]
+PASS performance 74.97s
+
+Passed 5 / 5

@@ -1,0 +1,1101 @@
+{
+  "library/ancient-ruins.glb": {
+    "bytes": 3594088,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/ancient-ruins",
+    "sha256": "5bbd0e1d29e089704a7f8e58168879688a5b4a9e297ce0ea1bd05845cf922d8f",
+    "url": "https://mint.gg/free-3d-models/download/ancient-ruins"
+  },
+  "library/armored-skeleton-knight.glb": {
+    "bytes": 1909516,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/armored-skeleton-knight",
+    "sha256": "4cb57fff5d10744a24361f638c19caf9bfb6b8a0aacfb6c3995441b1e9af3500",
+    "url": "https://mint.gg/free-3d-models/download/armored-skeleton-knight"
+  },
+  "library/barbarian-warrior-character.glb": {
+    "bytes": 2378000,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/barbarian-warrior-character",
+    "sha256": "89a7a20e87074be28df56cd319b7f02190839ee94340ac920730f87e36c67e21",
+    "url": "https://mint.gg/free-3d-models/download/barbarian-warrior-character"
+  },
+  "library/black-dragon.glb": {
+    "bytes": 1712580,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/black-dragon",
+    "sha256": "bb46b62d3276170ae7eba417c258dd8771ad28f07e9b2fce8a45f3298b232e46",
+    "url": "https://mint.gg/free-3d-models/download/black-dragon"
+  },
+  "library/brass_pot_01-Diffuse.jpg": {
+    "bytes": 648842,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brass_pot_01",
+    "sha256": "6694da42ed8df023265a8245e125fb5048ea6ff998fdc8fc0ece6d61ca359780",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_pot_01/brass_pot_01_diff_1k.jpg"
+  },
+  "library/brass_pot_01-nor_gl.jpg": {
+    "bytes": 313819,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brass_pot_01",
+    "sha256": "1de8554794d82812bd35b68655c38d81bea1554736d3cba4b1b28bdd911c6c5f",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_pot_01/brass_pot_01_nor_gl_1k.jpg"
+  },
+  "library/brass_pot_01.bin": {
+    "bytes": 94560,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brass_pot_01",
+    "sha256": "ffa78e52e5138d37b3184ceb5b2f95459f7a7a251bb645b12f935715fa58c654",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/brass_pot_01/brass_pot_01.bin"
+  },
+  "library/brass_pot_01.gltf": {
+    "bytes": 2681,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brass_pot_01",
+    "sha256": "972fa20a81e322159a79cadf3812e1513a0001424198c7d9b423ced4cbf84473",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/brass_pot_01/brass_pot_01_1k.gltf"
+  },
+  "library/brass_pot_02-Diffuse.jpg": {
+    "bytes": 548206,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brass_pot_02",
+    "sha256": "723ec51238cc800cf18bb85a91c406600ea5e9a91ec4a2af2bc1d7ba73bd2634",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_pot_02/brass_pot_02_diff_1k.jpg"
+  },
+  "library/brass_pot_02-nor_gl.jpg": {
+    "bytes": 329928,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brass_pot_02",
+    "sha256": "8eb46dc1588ffbe0a2d535aa15a33f8dc366a1006a7401120af1f510eb14e5b1",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_pot_02/brass_pot_02_nor_gl_1k.jpg"
+  },
+  "library/brass_pot_02.bin": {
+    "bytes": 86816,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brass_pot_02",
+    "sha256": "11f32d175485d541850f96e7a84fedd057ba564bfbf7c25d471b67db0a7b85d9",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/brass_pot_02/brass_pot_02.bin"
+  },
+  "library/brass_pot_02.gltf": {
+    "bytes": 2683,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brass_pot_02",
+    "sha256": "cde8f5999217e71fa6153a7ace0f2c17fb485b9b2b6787993b003b1cc722c06d",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/brass_pot_02/brass_pot_02_1k.gltf"
+  },
+  "library/brown-swiss-cow.glb": {
+    "bytes": 1811900,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/brown-swiss-cow",
+    "sha256": "a9c7903bc9f76830049b9f45ffae7801d4513b64097e0ff8da88e408ddcbd276",
+    "url": "https://mint.gg/free-3d-models/download/brown-swiss-cow"
+  },
+  "library/brown_leather-Diffuse.jpg": {
+    "bytes": 503348,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brown_leather",
+    "sha256": "7e9e1d6566d1fd91d4ceb4966c4820361e85d53a7a828b6bab3b2a093a876cd1",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_albedo_1k.jpg"
+  },
+  "library/brown_leather-nor_gl.jpg": {
+    "bytes": 863280,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brown_leather",
+    "sha256": "506a0b7650c2dea285e247f26ed2d0d6ec38fc10dd584359f0d203e9c082236d",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_nor_gl_1k.jpg"
+  },
+  "library/brown_mud_dry-Diffuse.jpg": {
+    "bytes": 920456,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brown_mud_dry",
+    "sha256": "a56281b644de614787340f3db45e28d2f72ec32fc19a442f99002bae0ab11398",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_dry/brown_mud_dry_diff_1k.jpg"
+  },
+  "library/brown_mud_dry-nor_gl.jpg": {
+    "bytes": 1539092,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brown_mud_dry",
+    "sha256": "4dd82ecb3e810d4de49d34c7d6cc30152129434a58b3bd786bc9952bc8874877",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_dry/brown_mud_dry_nor_gl_1k.jpg"
+  },
+  "library/brown_mud_rocks_01-Diffuse.jpg": {
+    "bytes": 887215,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brown_mud_rocks_01",
+    "sha256": "805675195f875f75b8f34410d8ead8b75c25643cdb2c0a8b0936d0f2698cce8c",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_rocks_01/brown_mud_rocks_01_diff_1k.jpg"
+  },
+  "library/brown_mud_rocks_01-nor_gl.jpg": {
+    "bytes": 1400087,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/brown_mud_rocks_01",
+    "sha256": "755bb531b62b3395879d6df2aeb435d1c97104a0c61b6c0e50a428ce676af738",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_rocks_01/brown_mud_rocks_01_nor_gl_1k.jpg"
+  },
+  "library/calf.glb": {
+    "bytes": 1876768,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/calf",
+    "sha256": "76477b4b98da7b2cdf945d10efaf9a91db5727148ad9777b567833a24e6fb029",
+    "url": "https://mint.gg/free-3d-models/download/calf"
+  },
+  "library/castle-ruins.glb": {
+    "bytes": 3486432,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/castle-ruins",
+    "sha256": "892074b6489a8ece7910c4c22a2881b1fcbbd23ae1fa7d450449aa45a7882ad4",
+    "url": "https://mint.gg/free-3d-models/download/castle-ruins"
+  },
+  "library/ceramic_pot-Diffuse.jpg": {
+    "bytes": 664480,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/ceramic_pot",
+    "sha256": "583e49e8be2ba460700f2dcd6466ab347f5285ccc651dd9054b59ef6a78d812b",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ceramic_pot/ceramic_pot_diff_1k.jpg"
+  },
+  "library/ceramic_pot-nor_gl.jpg": {
+    "bytes": 252874,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/ceramic_pot",
+    "sha256": "2102b4345882c9648de7ee3b3e547bf7a2a3c9fd35db0ded322df60df16a5c57",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ceramic_pot/ceramic_pot_nor_gl_1k.jpg"
+  },
+  "library/ceramic_pot.bin": {
+    "bytes": 87952,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/ceramic_pot",
+    "sha256": "f47636aa57f9a258c0ae6874763b9fe5dc87943ea932367e9d5526cdf914ff04",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/ceramic_pot/ceramic_pot.bin"
+  },
+  "library/ceramic_pot.gltf": {
+    "bytes": 2990,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/ceramic_pot",
+    "sha256": "7d8c28f171f701a422341c82322d439ea5041a6edd4443a85e3c8f88ce12ab0e",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ceramic_pot/ceramic_pot_1k.gltf"
+  },
+  "library/coastal_cliff_04-Diffuse.jpg": {
+    "bytes": 802870,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/coastal_cliff_04",
+    "sha256": "c3af6c8768139b74dd4658a57487114e2caacb8035858ccd9b66077109a49fab",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coastal_cliff_04/coastal_cliff_04_diff_1k.jpg"
+  },
+  "library/coastal_cliff_04-nor_gl.jpg": {
+    "bytes": 1190406,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/coastal_cliff_04",
+    "sha256": "6b1937ab6c8e8084ef69a492272c2d6aadc11b667bb5278c58d00a360c9c7d9b",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coastal_cliff_04/coastal_cliff_04_nor_gl_1k.jpg"
+  },
+  "library/coastal_cliff_04.bin": {
+    "bytes": 43704136,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/coastal_cliff_04",
+    "sha256": "f7c3a18acc848552b91b0de931ba8439d5f2a8849bd0d4ac718878aa4a90abcf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/coastal_cliff_04/coastal_cliff_04.bin"
+  },
+  "library/coastal_cliff_04.gltf": {
+    "bytes": 2828,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/coastal_cliff_04",
+    "sha256": "645cadf494f60e247434451af6a88291d3be3019aa0973d635596810b0fe2d11",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/coastal_cliff_04/coastal_cliff_04_1k.gltf"
+  },
+  "library/dairy-cow.glb": {
+    "bytes": 1324744,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/dairy-cow",
+    "sha256": "8d62195b458fdb46b902e7fb6dcd4361e726e0979b567e0cddddeb64d689b430",
+    "url": "https://mint.gg/free-3d-models/download/dairy-cow"
+  },
+  "library/dark-elf-warrior.glb": {
+    "bytes": 2123996,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/dark-elf-warrior",
+    "sha256": "c6ccb67cd0e17862904df8e3fa11052fe4005fcdc5727ddea5d035cccebdf112",
+    "url": "https://mint.gg/free-3d-models/download/dark-elf-warrior"
+  },
+  "library/dark-fantasy-castle.glb": {
+    "bytes": 1459424,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/dark-fantasy-castle",
+    "sha256": "414f32a074cd0f95e8cf9c6b028e0e84c5589c906a839658e411a47109936d56",
+    "url": "https://mint.gg/free-3d-models/download/dark-fantasy-castle"
+  },
+  "library/dark_rock_02-Diffuse.jpg": {
+    "bytes": 592452,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/dark_rock_02",
+    "sha256": "09cf66947bfe49fa1278ff341159063a43d96aae0bdf9f21536ff94feddef322",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_rock_02/dark_rock_02_diff_1k.jpg"
+  },
+  "library/dark_rock_02-nor_gl.jpg": {
+    "bytes": 1028835,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/dark_rock_02",
+    "sha256": "011bec5690fa6bba771e745603cbd400d4cbe21ae254af0330680b3a1a7d9a92",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_rock_02/dark_rock_02_nor_gl_1k.jpg"
+  },
+  "library/dead_tree_trunk-Diffuse.jpg": {
+    "bytes": 713480,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/dead_tree_trunk",
+    "sha256": "bc31d7d23db90d90cfb568c583914eeec11b29716b79096818b706a9e3e0216c",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_tree_trunk/dead_tree_trunk_diff_1k.jpg"
+  },
+  "library/dead_tree_trunk-nor_gl.jpg": {
+    "bytes": 1053075,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/dead_tree_trunk",
+    "sha256": "b7c393204c93f0c67535ff3b5d723b26598f9dbb2b5110b74249ab88189f026f",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_tree_trunk/dead_tree_trunk_nor_gl_1k.jpg"
+  },
+  "library/dead_tree_trunk.bin": {
+    "bytes": 2293788,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/dead_tree_trunk",
+    "sha256": "c1ac6b3195246e8647a28eee2fbfdd4712a045c7cf2dcb4f5abcc2d40a446ca6",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dead_tree_trunk/dead_tree_trunk.bin"
+  },
+  "library/dead_tree_trunk.gltf": {
+    "bytes": 2812,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/dead_tree_trunk",
+    "sha256": "8baaf1ff66ba1f79acdceed0dc3797a882990a3abb10b18abe56762f34c26e39",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dead_tree_trunk/dead_tree_trunk_1k.gltf"
+  },
+  "library/dire-wolf.glb": {
+    "bytes": 2360544,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/dire-wolf",
+    "sha256": "cdebae7d276e45ed9e10ed29b217d19e4d515d7e942f7c26f32419e0509f8a82",
+    "url": "https://mint.gg/free-3d-models/download/dire-wolf"
+  },
+  "library/dwarven-mountain-gate.glb": {
+    "bytes": 3358988,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/dwarven-mountain-gate",
+    "sha256": "9c0ce3617a3336d555e65e50fb8dfd256c4a7a736c0b5ebf1d1508882d2a7cf5",
+    "url": "https://mint.gg/free-3d-models/download/dwarven-mountain-gate"
+  },
+  "library/elf-mage-character.glb": {
+    "bytes": 1638168,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/elf-mage-character",
+    "sha256": "a0415b210f948e23783d5bd518a6b73d1bbba47cc0a45495febdca77d48c4b08",
+    "url": "https://mint.gg/free-3d-models/download/elf-mage-character"
+  },
+  "library/fabric_leather_01-Diffuse.jpg": {
+    "bytes": 510537,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/fabric_leather_01",
+    "sha256": "19d8935e5f9ece35b422290b1a0333cc438fabab88990d8217ee37408bc33c64",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_01/fabric_leather_01_diff_1k.jpg"
+  },
+  "library/fabric_leather_01-nor_gl.jpg": {
+    "bytes": 679548,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/fabric_leather_01",
+    "sha256": "a6ce4658c551d6c1576b9e0253791322ac02fc1ccf5c836d7e7e8d168ea30e51",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_01/fabric_leather_01_nor_gl_1k.jpg"
+  },
+  "library/fantasy-paladin-character.glb": {
+    "bytes": 2279016,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/fantasy-paladin-character",
+    "sha256": "9226e50a8100e1fd9db3a0802254613054363aa6b06e6a51a4c647ab75aca35b",
+    "url": "https://mint.gg/free-3d-models/download/fantasy-paladin-character"
+  },
+  "library/fantasy-rune-stone.glb": {
+    "bytes": 3093672,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/fantasy-rune-stone",
+    "sha256": "c18ffed07a455cb9ceb9f6c95d8d3bbd80e798d49bab60e9205aefd30553169c",
+    "url": "https://mint.gg/free-3d-models/download/fantasy-rune-stone"
+  },
+  "library/female-fantasy-warrior.glb": {
+    "bytes": 2047624,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/female-fantasy-warrior",
+    "sha256": "ca3ee2f3d993c1f296917ec4d8d54a53fc697737fdd58c115af8d7c4aad4e6fb",
+    "url": "https://mint.gg/free-3d-models/download/female-fantasy-warrior"
+  },
+  "library/female-knight-in-armor.glb": {
+    "bytes": 2114516,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/female-knight-in-armor",
+    "sha256": "8b00434177fbfc201b168d8d2e057aa9de1d09e14e030e1e577c0e11087d0e43",
+    "url": "https://mint.gg/free-3d-models/download/female-knight-in-armor"
+  },
+  "library/female-sorceress.glb": {
+    "bytes": 1670876,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/female-sorceress",
+    "sha256": "35de869102383ff7fd051d8b9609165112aafee8cfd943f56cfb9e8da5e5ce89",
+    "url": "https://mint.gg/free-3d-models/download/female-sorceress"
+  },
+  "library/female-viking-warrior.glb": {
+    "bytes": 2779504,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/female-viking-warrior",
+    "sha256": "ffc0fcefcf21274e757d7ce0b85cdf1d9b33c0061171acd3372956ab78ec2023",
+    "url": "https://mint.gg/free-3d-models/download/female-viking-warrior"
+  },
+  "library/fern_02-Alpha.png": {
+    "bytes": 114589,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/fern_02",
+    "sha256": "ea3c64284c7ebdeedf484d2d816eae92825ec526140c3bb83859ddc7a64001f9",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/fern_02/fern_02_alpha_1k.png"
+  },
+  "library/fern_02-Diffuse.jpg": {
+    "bytes": 315705,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/fern_02",
+    "sha256": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_diff_1k.jpg"
+  },
+  "library/fir_tree_01-twig_alpha.png": {
+    "bytes": 371026,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/fir_tree_01",
+    "sha256": "3f399629337e7ac3af27a01b08ffb9c0d60224a9dd374a1427761a5c2eea9d6e",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/fir_tree_01/fir_tree_01_twig_alpha_1k.png"
+  },
+  "library/fir_tree_01-twig_diff.jpg": {
+    "bytes": 371741,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/fir_tree_01",
+    "sha256": "8c0833a10e4fd44498d848cf9e659fe250a3813984cbd679f42430eb98c61fb8",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_diff_1k.jpg"
+  },
+  "library/food_apple_01-Diffuse.jpg": {
+    "bytes": 183791,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/food_apple_01",
+    "sha256": "b7fc17cfb5013958167bbc089ea4d1c193fb1c61ea4f3c974a9894ed9ba82e8a",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_diff_1k.jpg"
+  },
+  "library/food_apple_01-nor_gl.jpg": {
+    "bytes": 63513,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/food_apple_01",
+    "sha256": "c81b1e51ce7e789b65bfde2f046dcb5ba5773b5c6be3e572313be0600c51721b",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_nor_gl_1k.jpg"
+  },
+  "library/food_apple_01.bin": {
+    "bytes": 170680,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/food_apple_01",
+    "sha256": "f14ff9647fdd9f5a59ef325f94154e91f1f14cc2563cd3fb572c4fe9ce5756ca",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_apple_01/food_apple_01.bin"
+  },
+  "library/food_apple_01.gltf": {
+    "bytes": 2705,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/food_apple_01",
+    "sha256": "6a7dc1cda1271c8b08e36e2b9fd44371b7149cca6262c71bc36d971cdac4325f",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_apple_01/food_apple_01_1k.gltf"
+  },
+  "library/forest_ground_04-Diffuse.jpg": {
+    "bytes": 1113899,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/forest_ground_04",
+    "sha256": "50a4dda30875020c64385261aa7e00e2155b592302fa6794165f58fae73cbd2c",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_diff_1k.jpg"
+  },
+  "library/forest_ground_04-nor_gl.jpg": {
+    "bytes": 1326812,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/forest_ground_04",
+    "sha256": "9c3a0200e02ce40edffbbf9f5f623ef08ea9b1b7812b556182ec978f88887151",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_nor_gl_1k.jpg"
+  },
+  "library/gallinera_chair-Diffuse.jpg": {
+    "bytes": 535971,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/gallinera_chair",
+    "sha256": "5ef6f2564539bfe252583f4e8a979d6a6dd3f4b33f3fdff63af3c6885c2dcbe0",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gallinera_chair/gallinera_chair_diff_1k.jpg"
+  },
+  "library/gallinera_chair-nor_gl.jpg": {
+    "bytes": 798335,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/gallinera_chair",
+    "sha256": "6ebe996c33689b39c92a5ec14e86cfdce6e3364e1a62d8bd5fb4f9323b2d5be3",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gallinera_chair/gallinera_chair_nor_gl_1k.jpg"
+  },
+  "library/gallinera_chair.bin": {
+    "bytes": 353776,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/gallinera_chair",
+    "sha256": "9e1b03d6aa8207f042e5ea47fc24ac6bb3c9d43df5bbe205731d9ea176040742",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/gallinera_chair/gallinera_chair.bin"
+  },
+  "library/gallinera_chair.gltf": {
+    "bytes": 2805,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/gallinera_chair",
+    "sha256": "0fd80d1f770fb6ce0be9ff1e07f925e18e582c8a55358d3c77d6e0fdb3f13536",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/gallinera_chair/gallinera_chair_1k.gltf"
+  },
+  "library/giant-spider-monster.glb": {
+    "bytes": 1821436,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/giant-spider-monster",
+    "sha256": "c9378acc83dae8c2ec58ffeb90900f54d5a13240cdd6f466cd6a97d53144705d",
+    "url": "https://mint.gg/free-3d-models/download/giant-spider-monster"
+  },
+  "library/grass_bermuda_01-Alpha.png": {
+    "bytes": 59564,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/grass_bermuda_01",
+    "sha256": "e58b3052aad2f107cdd763e437f80ed8fb5a31bcc43b44023f7f767cb3d9888e",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/grass_bermuda_01/grass_bermuda_01_alpha_1k.png"
+  },
+  "library/grass_bermuda_01-Diffuse.jpg": {
+    "bytes": 175425,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/grass_bermuda_01",
+    "sha256": "ef202eeb8f8fb3312446009acecc87e5679a7d612e4dee859d8a849e00af5fcb",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_diff_1k.jpg"
+  },
+  "library/grass_ground-Diffuse.jpg": {
+    "bytes": 876584,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/grass_ground",
+    "sha256": "a79cc5ed65af0f80261b39a383b64a8c5272c5144d724deb43dbc29f0e4cd19b",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg"
+  },
+  "library/grass_ground-nor_gl.jpg": {
+    "bytes": 1310516,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/grass_ground",
+    "sha256": "7000e2ccd479bb7b66dcdf4faef7b47554324566886314ca620cbf03e274e826",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_nor_gl_1k.jpg"
+  },
+  "library/grass_medium_01-Alpha.png": {
+    "bytes": 648718,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/grass_medium_01",
+    "sha256": "711a8e49af758d6a6ce1f610db858899a27be19da6d1866bd35c13bc7b8ffeff",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/grass_medium_01/grass_medium_01_alpha_1k.png"
+  },
+  "library/grass_medium_01-Diffuse.jpg": {
+    "bytes": 395673,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/grass_medium_01",
+    "sha256": "71495bd6a11fddcab0aaff38246fea1a7b802a705483f1c7cbca53955daa8050",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_diff_1k.jpg"
+  },
+  "library/grass_path_3-Diffuse.jpg": {
+    "bytes": 646551,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/grass_path_3",
+    "sha256": "71b0a514bbb65a0ec2731e82b6bad0bb3a1e089cb671cf697bfe53f75f5da943",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_3/grass_path_3_diff_1k.jpg"
+  },
+  "library/grass_path_3-nor_gl.jpg": {
+    "bytes": 829401,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/grass_path_3",
+    "sha256": "473bf439c266ffe357409fb0fb4758ed6cd1d6889df588f42e174b7cb6481cc5",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_3/grass_path_3_nor_gl_1k.jpg"
+  },
+  "library/hereford-cow.glb": {
+    "bytes": 1357200,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/hereford-cow",
+    "sha256": "c71ac793d1418c27a97153feff9ec478a816d0532001a7b17c2f69786759936e",
+    "url": "https://mint.gg/free-3d-models/download/hereford-cow"
+  },
+  "library/highland-cow.glb": {
+    "bytes": 2342364,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/highland-cow",
+    "sha256": "abeb24b38d6e3cfbbaafd11af522542bb76fd405b0f69dce609b694a03ed2658",
+    "url": "https://mint.gg/free-3d-models/download/highland-cow"
+  },
+  "library/hooded-necromancer-character.glb": {
+    "bytes": 1463480,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/hooded-necromancer-character",
+    "sha256": "5ed112d27d8d6df44c7dfdf00baf3eab0833070a95dc5456faccfb982ce7db26",
+    "url": "https://mint.gg/free-3d-models/download/hooded-necromancer-character"
+  },
+  "library/hooded-rogue-assassin.glb": {
+    "bytes": 1655980,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/hooded-rogue-assassin",
+    "sha256": "963999c9da7a09c1968b660c36b75525e40081b3bc1344294196d7f0cc67e6ad",
+    "url": "https://mint.gg/free-3d-models/download/hooded-rogue-assassin"
+  },
+  "library/kloofendal_48d_partly_cloudy_puresky-sky.jpg": {
+    "bytes": 22162150,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+    "sha256": "2bdd7abe32f1d2f7a626e0a6e45bb808313f29bd41d758eacbdba91560e93f04",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloofendal_48d_partly_cloudy_puresky.jpg"
+  },
+  "library/kloofendal_overcast_puresky-sky.jpg": {
+    "bytes": 16892196,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+    "sha256": "8c43b53c187c8b2fa7c492fb2c40743f1d460fb47935456ea701c740a35d4ce7",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloofendal_overcast_puresky.jpg"
+  },
+  "library/medieval-archer-character.glb": {
+    "bytes": 1645620,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-archer-character",
+    "sha256": "85015fefa73001cfc46b1407170f732b5630ba6867da5a2f359614cd076e514c",
+    "url": "https://mint.gg/free-3d-models/download/medieval-archer-character"
+  },
+  "library/medieval-blacksmith-character.glb": {
+    "bytes": 1384804,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-blacksmith-character",
+    "sha256": "ae9a9b915156f5c2bd2710e26fee2517988161fb2129bae493c0990bc7445863",
+    "url": "https://mint.gg/free-3d-models/download/medieval-blacksmith-character"
+  },
+  "library/medieval-house.glb": {
+    "bytes": 3033312,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-house",
+    "sha256": "a0e15c3054854a88b0b9877c42524803583d4cb4d51ecc137e821b79bc830547",
+    "url": "https://mint.gg/free-3d-models/download/medieval-house"
+  },
+  "library/medieval-innkeeper-character.glb": {
+    "bytes": 1478692,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-innkeeper-character",
+    "sha256": "28e832abb2ff9420887505d4168686bb3e80899bda68e76fe9ccc23240770fc9",
+    "url": "https://mint.gg/free-3d-models/download/medieval-innkeeper-character"
+  },
+  "library/medieval-iron-chandelier.glb": {
+    "bytes": 2417640,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-iron-chandelier",
+    "sha256": "f799ff49e5262507bb9a88299b244227ef1c06fbc8a7ea7e032b305fc20c841e",
+    "url": "https://mint.gg/free-3d-models/download/medieval-iron-chandelier"
+  },
+  "library/medieval-knight-character.glb": {
+    "bytes": 2234024,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-knight-character",
+    "sha256": "06084820250b45e354c6a068600a296cf8dc8aff25d21f74c4ad656aaa828275",
+    "url": "https://mint.gg/free-3d-models/download/medieval-knight-character"
+  },
+  "library/medieval-monk-in-brown-robe.glb": {
+    "bytes": 2270632,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-monk-in-brown-robe",
+    "sha256": "fccc4a461ca9afe862546101664bb871b3f90050ea2d9ba3488f5338972a2185",
+    "url": "https://mint.gg/free-3d-models/download/medieval-monk-in-brown-robe"
+  },
+  "library/medieval-peasant-farmer.glb": {
+    "bytes": 1769216,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-peasant-farmer",
+    "sha256": "5b90be90aca468e5688b775b5b9b98384e6f8bc0463dbbc02436419b99ae7a7d",
+    "url": "https://mint.gg/free-3d-models/download/medieval-peasant-farmer"
+  },
+  "library/medieval-peasant-woman.glb": {
+    "bytes": 1906348,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-peasant-woman",
+    "sha256": "4ed626494facfd7aaf1d02a7a6d3c0f3f680f08d0cf4e33df68274ea9e9c01ef",
+    "url": "https://mint.gg/free-3d-models/download/medieval-peasant-woman"
+  },
+  "library/medieval-queen-character.glb": {
+    "bytes": 1759500,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-queen-character",
+    "sha256": "3f896859dc9d7d55f7f09cc82ac2c03add0f81cf97319268958aa45d14c7ecd8",
+    "url": "https://mint.gg/free-3d-models/download/medieval-queen-character"
+  },
+  "library/medieval-stone-castle.glb": {
+    "bytes": 3969820,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-stone-castle",
+    "sha256": "f4b57da2f2c754af6df96b332f07f56d3eb49d3048175b6dba62043584a3e93b",
+    "url": "https://mint.gg/free-3d-models/download/medieval-stone-castle"
+  },
+  "library/medieval-stone-watchtower.glb": {
+    "bytes": 2978904,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-stone-watchtower",
+    "sha256": "cf7d425b65f3356977103d13760b633bb6b17ff8350865d0cbac4e6110c9a0c9",
+    "url": "https://mint.gg/free-3d-models/download/medieval-stone-watchtower"
+  },
+  "library/medieval-stone-well.glb": {
+    "bytes": 3624232,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-stone-well",
+    "sha256": "ace4f06504c7bca20fb309b911b07cc954ef50afb9c40c32b89b560a87528158",
+    "url": "https://mint.gg/free-3d-models/download/medieval-stone-well"
+  },
+  "library/medieval-timber-frame-house.glb": {
+    "bytes": 2770304,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-timber-frame-house",
+    "sha256": "ea971d61c77b711932afd1ec87479f8557a1a6218588f01f5ff4a318f0948a0b",
+    "url": "https://mint.gg/free-3d-models/download/medieval-timber-frame-house"
+  },
+  "library/medieval-windmill.glb": {
+    "bytes": 3293592,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-windmill",
+    "sha256": "ca60ddbe2df15d1632aa8c96e0846178b6a65b7c4d66a8e24c6070e32a984d6d",
+    "url": "https://mint.gg/free-3d-models/download/medieval-windmill"
+  },
+  "library/medieval-wooden-barrel.glb": {
+    "bytes": 2297120,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-wooden-barrel",
+    "sha256": "08a50eb1305283f1dd9a2298337e7c0caae126c20929e943a421bddc5fff9a71",
+    "url": "https://mint.gg/free-3d-models/download/medieval-wooden-barrel"
+  },
+  "library/medieval-wooden-cart.glb": {
+    "bytes": 2588752,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-wooden-cart",
+    "sha256": "b24aa7f47c543bc716e0ad216018961aa60f3fcf10ccd8090a0667c90bd7f9f0",
+    "url": "https://mint.gg/free-3d-models/download/medieval-wooden-cart"
+  },
+  "library/medieval-wooden-supply-crate.glb": {
+    "bytes": 1925636,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-wooden-supply-crate",
+    "sha256": "d3a11d6eaa5bfa6f79c8cee9b554b73e0b1ebb73030e0363a66f9452e62d23e1",
+    "url": "https://mint.gg/free-3d-models/download/medieval-wooden-supply-crate"
+  },
+  "library/medieval-wooden-throne.glb": {
+    "bytes": 2134576,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/medieval-wooden-throne",
+    "sha256": "40f06baa125ed9a95b2295fc47bfbf50f55219d777cf5e9ee578919c10a61fca",
+    "url": "https://mint.gg/free-3d-models/download/medieval-wooden-throne"
+  },
+  "library/medieval_wood-Diffuse.jpg": {
+    "bytes": 747216,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/medieval_wood",
+    "sha256": "66a36635dc3f2db696dbb6939b1d4f86c0b666c898c1b55c6b5d6d9f1896b43e",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_wood/medieval_wood_diff_1k.jpg"
+  },
+  "library/medieval_wood-nor_gl.jpg": {
+    "bytes": 827061,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/medieval_wood",
+    "sha256": "90b0ce551282d55830497397edad9b0c3ea690728483de45b7df13eb0850df01",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_wood/medieval_wood_nor_gl_1k.jpg"
+  },
+  "library/metal_plate_02-Diffuse.jpg": {
+    "bytes": 625917,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/metal_plate_02",
+    "sha256": "6e80877d0e9d5973d96298c6091df7ace906b0a6760afc4f3592e4855f3f1d4c",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_diff_1k.jpg"
+  },
+  "library/metal_plate_02-nor_gl.jpg": {
+    "bytes": 183264,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/metal_plate_02",
+    "sha256": "58736fbb8aa4fc6690cf8152b174db65caf22a766375b625fb0087e1bc955bc7",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_nor_gl_1k.jpg"
+  },
+  "library/minotaur-creature.glb": {
+    "bytes": 1657844,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/minotaur-creature",
+    "sha256": "6a35920989ce097ea5065ef4331b232468b3214cec87f47f7a90a1271ac7fdca",
+    "url": "https://mint.gg/free-3d-models/download/minotaur-creature"
+  },
+  "library/mossy_rock-Diffuse.jpg": {
+    "bytes": 1124438,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/mossy_rock",
+    "sha256": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_diff_1k.jpg"
+  },
+  "library/mossy_rock-nor_gl.jpg": {
+    "bytes": 995727,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/mossy_rock",
+    "sha256": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_nor_gl_1k.jpg"
+  },
+  "library/mossy_stone_wall-Diffuse.jpg": {
+    "bytes": 939649,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/mossy_stone_wall",
+    "sha256": "7240e55cfc662ea403600fc7d5143f72983fbe8098d55fc6ccae75d21421dce4",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_diff_1k.jpg"
+  },
+  "library/mossy_stone_wall-nor_gl.jpg": {
+    "bytes": 1282621,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/mossy_stone_wall",
+    "sha256": "e159e429269bc933743ee47051b4081261e6131e994242bf26e05ab0a0df4542",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_nor_gl_1k.jpg"
+  },
+  "library/old_stone_wall-Diffuse.jpg": {
+    "bytes": 880453,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/old_stone_wall",
+    "sha256": "76210155ce0a17f006664f602305583e145a8a00be77bea8a0e3341df5148710",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall/old_stone_wall_diff_1k.jpg"
+  },
+  "library/old_stone_wall-nor_gl.jpg": {
+    "bytes": 1186893,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/old_stone_wall",
+    "sha256": "f847656c8f8e62dd78189ca6ff3ee2f42f9127cfa7834ebd3d313df1699e9c28",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall/old_stone_wall_nor_gl_1k.jpg"
+  },
+  "library/pine_bark-Diffuse.jpg": {
+    "bytes": 837641,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/pine_bark",
+    "sha256": "89ddfbff0388d30caff902ba600cdf75eb1e651ca71ece6594b5a9b27abb47ab",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_diff_1k.jpg"
+  },
+  "library/pine_bark-nor_gl.jpg": {
+    "bytes": 1178440,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/pine_bark",
+    "sha256": "666e5f175a010f12577687dd8029125bff99110e6a97958afb295b34266437db",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_nor_gl_1k.jpg"
+  },
+  "library/poly_wool_herringbone-Diffuse.jpg": {
+    "bytes": 942966,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/poly_wool_herringbone",
+    "sha256": "fd889a46f617efd331e522e36b8ad2548e16e1cb018c001872f17537d7666af5",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/poly_wool_herringbone/poly_wool_herringbone_diff_1k.jpg"
+  },
+  "library/poly_wool_herringbone-nor_gl.jpg": {
+    "bytes": 1045151,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/poly_wool_herringbone",
+    "sha256": "314ac7c1b7c101a48106e05199bfdb24e33671e58a6ccb334249b441d8e8ac98",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/poly_wool_herringbone/poly_wool_herringbone_nor_gl_1k.jpg"
+  },
+  "library/qwantani_moonrise_puresky-sky.jpg": {
+    "bytes": 23443425,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/qwantani_moonrise_puresky",
+    "sha256": "9ecc27697726c9cbdf4989af117830546be296153e8f90e27e54ee960ee1f863",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/qwantani_moonrise_puresky.jpg"
+  },
+  "library/rock_face_01-Diffuse.jpg": {
+    "bytes": 853749,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rock_face_01",
+    "sha256": "41bd26ed2db1332b1ebb4b1326fd8af4d21f0f0eb57b8ea385033115c722cfdb",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_face_01/rock_face_01_diff_1k.jpg"
+  },
+  "library/rock_face_01-nor_gl.jpg": {
+    "bytes": 1023400,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rock_face_01",
+    "sha256": "9a9d85b9a01f4e24fc9ceec8baf96c019f552bca69591ff544c7a725e28b1d97",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_face_01/rock_face_01_nor_gl_1k.jpg"
+  },
+  "library/rock_face_01.bin": {
+    "bytes": 476436,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rock_face_01",
+    "sha256": "873eac0319333e92bc96ddeedf8ebf69dc3c68ff1dfe32d8c14ddc165cdb20ac",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_face_01/rock_face_01.bin"
+  },
+  "library/rock_face_01.gltf": {
+    "bytes": 2793,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rock_face_01",
+    "sha256": "96c332c01d173a2431115f3bac29be101fba341e5500e2a08e384f4edd17299e",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_face_01/rock_face_01_1k.gltf"
+  },
+  "library/rock_face_04-Diffuse.jpg": {
+    "bytes": 954689,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rock_face_04",
+    "sha256": "c6be671d52946f04a270ba721b0dc5b00a3cd0ad88bd812c205fadcf642b1a75",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_04/rock_face_04_diff_1k.jpg"
+  },
+  "library/rock_face_04-nor_gl.jpg": {
+    "bytes": 1152864,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rock_face_04",
+    "sha256": "11bff093f11f837fdb7667a40098d7b9ace0413cd480114c1063c5c48cb6fd47",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_04/rock_face_04_nor_gl_1k.jpg"
+  },
+  "library/rock_moss_set_01-Diffuse.jpg": {
+    "bytes": 168099,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rock_moss_set_01",
+    "sha256": "40cea65d8aa4ee73a93b04af19963834d061eee9779c3fc2c1cba76eef812ccc",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_01/rock_moss_set_01_diff_1k.jpg"
+  },
+  "library/rock_moss_set_01-nor_gl.jpg": {
+    "bytes": 209975,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rock_moss_set_01",
+    "sha256": "eb4aad3f207f1dc5b624d74ae240372171626a66912bd71adf7bd3e518181d6e",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_01/rock_moss_set_01_nor_gl_1k.jpg"
+  },
+  "library/rock_moss_set_01.bin": {
+    "bytes": 1466380,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rock_moss_set_01",
+    "sha256": "de8360e6175879aaf02c171911069cf5f1852547f9ca7f10e440085dbcc3315e",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_moss_set_01/rock_moss_set_01.bin"
+  },
+  "library/rock_moss_set_01.gltf": {
+    "bytes": 9987,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rock_moss_set_01",
+    "sha256": "c36675aca9c6b2be7785c2534cf413b03ec82a5a2a5407a2b1c0cdb0346c9727",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_moss_set_01/rock_moss_set_01_1k.gltf"
+  },
+  "library/roof_slates_02-Diffuse.jpg": {
+    "bytes": 515626,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/roof_slates_02",
+    "sha256": "de3d2729ab385c5f7dd7106d3b435c737f6d2c3ea8883cea37de53cec2a34867",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_diff_1k.jpg"
+  },
+  "library/roof_slates_02-nor_gl.jpg": {
+    "bytes": 763206,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/roof_slates_02",
+    "sha256": "32be0c0ba1565856156a315dc98a773d72f1a03415930657b8a8ad62bf60c1bf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_nor_gl_1k.jpg"
+  },
+  "library/rough_linen-Diffuse.jpg": {
+    "bytes": 835801,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rough_linen",
+    "sha256": "04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_diff_1k.jpg"
+  },
+  "library/rough_linen-nor_gl.jpg": {
+    "bytes": 916843,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rough_linen",
+    "sha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg"
+  },
+  "library/round_wooden_table_01-Diffuse.jpg": {
+    "bytes": 117911,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/round_wooden_table_01",
+    "sha256": "d83659d8d584bbadf160760b825f990c6264901e33051643d19fcd389b0d19ae",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/round_wooden_table_01/round_wooden_table_01_diff_1k.jpg"
+  },
+  "library/round_wooden_table_01-nor_gl.jpg": {
+    "bytes": 50832,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/round_wooden_table_01",
+    "sha256": "5f80ed76e2eccaea8ab7c0cc9c85d29cc9b164aabfa2403304e1ec79dc47150c",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/round_wooden_table_01/round_wooden_table_01_nor_gl_1k.jpg"
+  },
+  "library/round_wooden_table_01.bin": {
+    "bytes": 242688,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/round_wooden_table_01",
+    "sha256": "c2635368bc86239a73fafdd8bce20b4261155ce7241e95e809a753ed4693f157",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/round_wooden_table_01/round_wooden_table_01.bin"
+  },
+  "library/round_wooden_table_01.gltf": {
+    "bytes": 4089,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/round_wooden_table_01",
+    "sha256": "dd09c1663b10d15a1fda12ba4f53743e8b8379b17254a78be22100d584738b48",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/round_wooden_table_01/round_wooden_table_01_1k.gltf"
+  },
+  "library/rusty_metal_03-Diffuse.jpg": {
+    "bytes": 781056,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rusty_metal_03",
+    "sha256": "6bb9ede80978c6c679cef3babec452157f3638c6a90526db617644e06ba1c068",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_03/rusty_metal_03_diff_1k.jpg"
+  },
+  "library/rusty_metal_03-nor_gl.jpg": {
+    "bytes": 582177,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/rusty_metal_03",
+    "sha256": "9c9bb22e4e432e8460bcc3157c76b2a3072e7faa64ed8fe4bc213e8f2175c126",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_03/rusty_metal_03_nor_gl_1k.jpg"
+  },
+  "library/slate_floor_03-Diffuse.jpg": {
+    "bytes": 677347,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/slate_floor_03",
+    "sha256": "9d2394a0d382e0570ea080dc810c0a15984c5494dc0fe03e4eddefd3cc49cffc",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/slate_floor_03/slate_floor_03_diff_1k.jpg"
+  },
+  "library/slate_floor_03-nor_gl.jpg": {
+    "bytes": 817907,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/slate_floor_03",
+    "sha256": "cc597fe055d8c6f38f456bda3574ca191d107c6f39819d62d852dc01b5f365f4",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/slate_floor_03/slate_floor_03_nor_gl_1k.jpg"
+  },
+  "library/treasure_chest-Diffuse.jpg": {
+    "bytes": 812089,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/treasure_chest",
+    "sha256": "4a2ee3b53835e7d4a3e411863c7829f37df1221aeb1cd78d89e24239cf8bbd0b",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/treasure_chest/treasure_chest_diff_1k.jpg"
+  },
+  "library/treasure_chest-nor_gl.jpg": {
+    "bytes": 893221,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/treasure_chest",
+    "sha256": "c86a694f7d40e46dfdd0293a5a9bae32061a8476132bbd679b63404cc1795b68",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/treasure_chest/treasure_chest_nor_gl_1k.jpg"
+  },
+  "library/treasure_chest.bin": {
+    "bytes": 2811372,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/treasure_chest",
+    "sha256": "6e8fd5b5c641c3535bf26767fc7b0e7295c314d43613726da9679ee8cffecb03",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/treasure_chest/treasure_chest.bin"
+  },
+  "library/treasure_chest.gltf": {
+    "bytes": 8584,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/treasure_chest",
+    "sha256": "5edb8df3a45d2709b9407102ba4dd63025adff401ed8eba939d0117a74dd8dd5",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/treasure_chest/treasure_chest_1k.gltf"
+  },
+  "library/tree_small_02-leaves_alpha.png": {
+    "bytes": 264711,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/tree_small_02",
+    "sha256": "4f143e2dda8a6a572f427ac378b92255d21761e4611de0d26e21816c01aa533b",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_leaves_alpha_1k.png"
+  },
+  "library/tree_small_02-leaves_diff.jpg": {
+    "bytes": 340003,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/tree_small_02",
+    "sha256": "261e7d7a5ac7d2e16ea8823ff8510be8f3f615999724232994039ad2885e5c36",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg"
+  },
+  "library/tree_stump_01-Diffuse.jpg": {
+    "bytes": 907451,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/tree_stump_01",
+    "sha256": "781ebe420ac4d84f2e44b9e9937a596e3d5d90711d978a1392f8bf3771b5bf31",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_01/tree_stump_01_diff_1k.jpg"
+  },
+  "library/tree_stump_01-nor_gl.jpg": {
+    "bytes": 1238404,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/tree_stump_01",
+    "sha256": "425117514b0386bb6df41cb64a61a624d2596472e05777483d4021b3285e3ceb",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_01/tree_stump_01_nor_gl_1k.jpg"
+  },
+  "library/tree_stump_01.bin": {
+    "bytes": 965380,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/tree_stump_01",
+    "sha256": "b4d9ca70b3c908c4a638fbd6a23ed96c84055bbbf14cf44b89e31ad59fa21e0a",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tree_stump_01/tree_stump_01.bin"
+  },
+  "library/tree_stump_01.gltf": {
+    "bytes": 2793,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/tree_stump_01",
+    "sha256": "9c66ba87d693f35eb404acaa96e0eeff831c295b61a0a903795584cbcc3527c9",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_stump_01/tree_stump_01_1k.gltf"
+  },
+  "library/vampire-hunter.glb": {
+    "bytes": 1551412,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/vampire-hunter",
+    "sha256": "a749bd9a811c5280703601b9287c0ac9eb355aba1434103606abb9a1f027d323",
+    "url": "https://mint.gg/free-3d-models/download/vampire-hunter"
+  },
+  "library/viking-longhouse.glb": {
+    "bytes": 3047032,
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/viking-longhouse",
+    "sha256": "7552c17d6ead5a43a72ee5f3687f1d717fd706e755f1043c14f0380a86eedbb9",
+    "url": "https://mint.gg/free-3d-models/download/viking-longhouse"
+  },
+  "library/wasteland_clouds_puresky-sky.jpg": {
+    "bytes": 17544374,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/wasteland_clouds_puresky",
+    "sha256": "67a239fff8c418514d9a709587130c9927ea66caa8671035bc99cdec826f2d19",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/wasteland_clouds_puresky.jpg"
+  },
+  "library/wooden_bookshelf_worn-Diffuse.jpg": {
+    "bytes": 799126,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/wooden_bookshelf_worn",
+    "sha256": "970f60178decadd0d8fb1e5872f718350a49b027fd69469210c41ead350cba56",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_diff_1k.jpg"
+  },
+  "library/wooden_bookshelf_worn-nor_gl.jpg": {
+    "bytes": 993276,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/wooden_bookshelf_worn",
+    "sha256": "90ffb1b3f7bb638d5a7e1a2b244a260d623e314a6010a6b8c23c57203e510ac9",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_nor_gl_1k.jpg"
+  },
+  "library/wooden_bookshelf_worn.bin": {
+    "bytes": 267964,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/wooden_bookshelf_worn",
+    "sha256": "170758113b50132380ab46943f6eab18f2714460dead065aae37241a94abf0f9",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_bookshelf_worn/wooden_bookshelf_worn.bin"
+  },
+  "library/wooden_bookshelf_worn.gltf": {
+    "bytes": 2849,
+    "license": "CC0-1.0",
+    "origin": "https://polyhaven.com/a/wooden_bookshelf_worn",
+    "sha256": "a1c5b3f1e71ae0b5eb73047e8097bceaa5f17e5d2d0d7ae1b8053d5ec0878fc6",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_1k.gltf"
+  },
+  "likeness/canonical_face_model.obj": {
+    "bytes": 45999,
+    "license": "Apache-2.0",
+    "origin": "https://github.com/google-ai-edge/mediapipe/tree/master/mediapipe/modules/face_geometry",
+    "sha256": "8bac80443397e113f41a8b565ea72c59390bc031d9defab289dba7bc0c54e618",
+    "url": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/master/mediapipe/modules/face_geometry/data/canonical_face_model.obj"
+  },
+  "likeness/face_landmarker.task": {
+    "bytes": 3758596,
+    "license": "Build tool",
+    "origin": "https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker",
+    "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+  },
+  "orchestra/466830-source.mp3": {
+    "bytes": 75038,
+    "license": "CC0-1.0",
+    "origin": "https://freesound.org/people/Breviceps/sounds/466830/",
+    "sha256": "60dfcebe20ba0565fba6fad4d71c8944c569445d760c9af0a06b86d175909d83",
+    "url": "https://cdn.freesound.org/previews/466/466830_9159316-hq.mp3"
+  },
+  "orchestra/479380-source.mp3": {
+    "bytes": 1411608,
+    "license": "CC0-1.0",
+    "origin": "https://freesound.org/people/Breviceps/sounds/479380/",
+    "sha256": "293f7f0f4e0ee9c3b47de19e60ce8a88e1351765c2afbaaaec6ce394385a7c3a",
+    "url": "https://cdn.freesound.org/previews/479/479380_9159316-hq.mp3"
+  },
+  "orchestra/bark-source.mp3": {
+    "bytes": 1273536,
+    "license": "CC0-1.0",
+    "origin": "https://freesound.org/people/qubodup/sounds/122183/",
+    "sha256": "cd49ef0f47cc5b487727c29863c994824fbbc66e1945d3e4fd3b0979fe2c4687",
+    "url": "https://cdn.freesound.org/previews/122/122183_71257-hq.mp3"
+  }
+}

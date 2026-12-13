@@ -1,0 +1,133 @@
+
+> hazards
+Camp and seat, damage at 5 refresh rates, barn, clue {
+  shore: [ 60, 2.1333333333333333, 0 ],
+  sites: [ [ 22, 0 ], [ 22, 0 ], [ 22, 0 ], [ 22, 0 ], [ 22, 0 ], [ 22, 0 ] ],
+  hit: [
+    21.999999999999886,
+    22.00000000000003,
+    22.00000000000024,
+    21.999999999999602,
+    22.000000000000455
+  ],
+  hot: 36,
+  bell: 0,
+  visible: true,
+  label: 'Горите · перекат X'
+}
+Chamber fireplace [ 11.361751646846244, 2.617, false ]
+PASS hazards 36.87s
+
+> story
+{
+  log: [
+    [ 'farm', 3, 110, 0, 115 ],
+    [ 'ember', 10, 110, 0, 115 ],
+    [ 'Iva', 34, 110, 0, 115 ],
+    [ 'echo enter', 47, 110, 0, 120 ],
+    [ 'echo gate', 52, 110, 0, 120 ],
+    [ 'echo relic', 64, 122, 1, 207 ],
+    [ 'roots enter', 104, 98, 3, 217 ],
+    [ 'roots gate', 110, 98, 3, 217 ],
+    [ 'roots relic', 123, 134, 4, 304 ],
+    [ 'forge enter', 230, 134, 9, 329 ],
+    [ 'forge gate', 238, 127, 9, 329 ],
+    [ 'forge relic', 252, 146, 10, 416 ],
+    [ 'tower', 292, 134, 12, 426 ],
+    [ 'battle', 307, 134, 12, 426 ],
+    [ 'final', 339, 146, 13, 526 ]
+  ],
+  paths: [
+    [ 'arrive', 819, 21 ],
+    [ 'inhale', 819, 10 ],
+    [ 'breath', 819, 10 ],
+    [ 'fall', 819, 10 ],
+    [ 'down', 819, 6 ],
+    [ 'lunge', 417, 2 ],
+    [ 'rage', 410, 2 ],
+    [ 'shower', 410, 8 ],
+    [ 'embers', 410, 8 ],
+    [ 'inhale', 410, 9 ],
+    [ 'fall', 410, 9 ],
+    [ 'down', 410, 6 ],
+    [ 'lunge', 8, 2 ],
+    [ 'fallen', 0, 2 ]
+  ],
+  battle: {
+    rings: 1,
+    shots: 3,
+    charges: 0,
+    groundings: 2,
+    time: 25.88668000000022
+  },
+  finished: true,
+  won: true,
+  screen: 'victory',
+  stored: true,
+  keys: 7
+}
+PASS story 60.84s
+
+> mounted
+{
+  log: [
+    [ 'farm', 3, 110, 0, 115 ],
+    [ 'ember', 10, 110, 0, 115 ],
+    [ 'Iva', 34, 110, 0, 115 ],
+    [ 'echo enter', 47, 110, 0, 120 ],
+    [ 'echo gate', 52, 110, 0, 120 ],
+    [ 'echo relic', 64, 122, 1, 207 ],
+    [ 'roots enter', 103, 110, 3, 217 ],
+    [ 'roots gate', 110, 110, 3, 217 ],
+    [ 'roots relic', 122, 134, 4, 304 ],
+    [ 'forge enter', 238, 112, 9, 329 ],
+    [ 'forge gate', 246, 112, 9, 329 ],
+    [ 'forge relic', 263, 146, 10, 416 ],
+    [ 'tower', 287, 146, 10, 416 ],
+    [ 'battle', 302, 146, 10, 416 ],
+    [ 'final', 365, 146, 11, 516 ]
+  ],
+  paths: [
+    [ 'arrive', 819, 21 ], [ 'inhale', 819, 11 ],
+    [ 'fall', 819, 11 ],   [ 'down', 819, 6 ],
+    [ 'lunge', 644, 1 ],   [ 'claw', 628, 1 ],
+    [ 'leap', 612, 1 ],    [ 'inhale', 612, 8 ],
+    [ 'fall', 612, 8 ],    [ 'down', 612, 6 ],
+    [ 'lunge', 437, 1 ],   [ 'claw', 421, 1 ],
+    [ 'rage', 410, 1 ],    [ 'shower', 410, 7 ],
+    [ 'embers', 410, 6 ],  [ 'inhale', 410, 7 ],
+    [ 'fall', 410, 7 ],    [ 'down', 410, 6 ],
+    [ 'lunge', 235, 1 ],   [ 'claw', 219, 1 ],
+    [ 'leap', 219, 1 ],    [ 'shower', 219, 8 ],
+    [ 'embers', 219, 10 ], [ 'inhale', 219, 12 ],
+    [ 'fall', 219, 12 ],   [ 'down', 219, 6 ],
+    [ 'lunge', 44, 1 ],    [ 'claw', 28, 1 ],
+    [ 'leap', 28, 1 ],     [ 'shower', 28, 8 ],
+    [ 'embers', 28, 11 ],  [ 'inhale', 28, 13 ],
+    [ 'fall', 28, 13 ],    [ 'down', 28, 6 ],
+    [ 'fallen', 0, 2 ]
+  ],
+  battle: {
+    rings: 5,
+    shots: 0,
+    charges: 5,
+    groundings: 5,
+    time: 56.54022222222463
+  },
+  finished: true,
+  won: true,
+  screen: 'victory',
+  stored: true,
+  keys: 7
+}
+PASS mounted 61.17s
+
+> boots
+Boot lanes {"counts":[67,67],"result":[{"name":"stand","hz":30,"travel":0,"angle":-1.757,"steepest":-1,"ankles":0.216,"gap":0.1298,"wide":0.1298,"depth":0.0055,"air":0.0058,"head":0.0004,"support":1,"drift":0.0006,"samples":2531,"steps":"","slopes":0,"sliding":0},{"name":"sprint","hz":30,"travel":9.0467,"angle":0,"steepest":0,"ankles":0.1639,"gap":0.0656,"wide":0.0693,"depth":-0.0014,"air":0.0475,"head":0.0738,"support":0.2273,"drift":0,"samples":335,"steps":"21212","slopes":0,"sliding":0},{"name":"climb","hz":30,"travel":3.669,"angle":28.5009,"steepest":0.5469,"ankles":0.1894,"gap":0.0975,"wide":0.103,"depth":-0.0097,"air":-0.0008,"head":0.0255,"support":0.7857,"drift":0.0491,"samples":578,"steps":"212121","slopes":0,"sliding":0},{"name":"descent","hz":30,"travel":4.1796,"angle":-28.1193,"steepest":-0.5035,"ankles":0.19,"gap":0.0989,"wide":0.1027,"depth":-0.0014,"air":0.0166,"head":0.0466,"support":0.6786,"drift":0.0002,"samples":2010,"steps":"121212","slopes":0,"sliding":0},{"name":"switchback","hz":30,"travel":2.8748,"angle":34.9617,"steepest":0.7582,"ankles":0.1894,"gap":0.1011,"wide":0.1099,"depth":-0.0116,"air":-0.0023,"head":0.0361,"support":0.8571,"drift":0.0448,"samples":562,"steps":"21212","slopes":0,"sliding":0},{"name":"sidestep","hz":30,"travel":3.976,"angle":0,"steepest":0,"ankles":0.153,"gap":0.0651,"wide":0.5024,"depth":-0.0011,"air":0.0122,"head":0.0293,"support":0.5,"drift":0,"samples":1407,"steps":"2121212","slopes":0,"sliding":0},{"name":"reverse","hz":30,"travel":3.976,"angle":0,"steepest":0,"ankles":0.2139,"gap":0.123,"wide":0.126,"depth":-0.0029,"air":0,"head":0.0295,"support":0.8393,"drift":0,"samples":2573,"steps":"212121","slopes":0,"sliding":0},{"name":"pivot","hz":30,"travel":0,"angle":0,"steepest":-1,"ankles":0.2889,"gap":0.0862,"wide":0.2144,"depth":-0.0024,"air":0.0021,"head":0.0321,"support":1,"drift":0.4851,"samples":2944,"steps":"12121","slopes":0,"sliding":0},{"name":"stop","hz":30,"travel":0,"angle":47.4657,"steepest":-1,"ankles":0.2169,"gap":0.1122,"wide":0.1123,"depth":-0.0056,"air":-0.0055,"head":0.0002,"support":1,"drift":0.0005,"samples":345,"steps":"","slopes":33,"sliding":0},{"name":"slide","hz":30,"travel":3.3071,"angle":-47.4571,"steepest":-1,"ankles":0.1168,"gap":0.0028,"wide":0.0191,"depth":0.006,"air":0.0494,"head":0.0944,"support":0,"drift":0,"samples":0,"steps":"","slopes":36,"sliding":36},{"name":"stand","hz":60,"travel":0,"angle":-1.757,"steepest":-1,"ankles":0.216,"gap":0.1288,"wide":0.1289,"depth":0.0025,"air":0.0026,"head":0.0003,"support":1,"drift":0.0007,"samples":5226,"steps":"","slopes":0,"sliding":0},{"name":"sprint","hz":60,"travel":8.97,"angle":0,"steepest":0,"ankles":0.1639,"gap":0.0656,"wide":0.0695,"depth":-0.0014,"air":0.071,"head":0.0766,"support":0.1705,"drift":0,"samples":670,"steps":"21212","slopes":0,"sliding":0},{"name":"climb","hz":60,"travel":3.6689,"angle":28.5014,"steepest":0.5469,"ankles":0.1891,"gap":0.0974,"wide":0.1027,"depth":-0.0101,"air":-0.0005,"head":0.0254,"support":0.7788,"drift":0.0519,"samples":1296,"steps":"212121","slopes":0,"sliding":0},{"name":"descent","hz":60,"travel":4.1801,"angle":-28.1281,"steepest":-0.5035,"ankles":0.19,"gap":0.0989,"wide":0.1027,"depth":-0.002,"air":0.016,"head":0.0476,"support":0.6814,"drift":0.0003,"samples":4446,"steps":"121212","slopes":0,"sliding":0},{"name":"switchback","hz":60,"travel":2.8745,"angle":34.9326,"steepest":0.7582,"ankles":0.1894,"gap":0.1009,"wide":0.1101,"depth":-0.0116,"air":-0.0021,"head":0.0373,"support":0.8496,"drift":0.0459,"samples":1199,"steps":"21212","slopes":0,"sliding":0},{"name":"sidestep","hz":60,"travel":3.976,"angle":0,"steepest":0,"ankles":0.153,"gap":0.065,"wide":0.5024,"depth":-0.0015,"air":0.0127,"head":0.0293,"support":0.4867,"drift":0,"samples":3216,"steps":"2121212","slopes":0,"sliding":0},{"name":"reverse","hz":60,"travel":3.976,"angle":0,"steepest":0,"ankles":0.2139,"gap":0.123,"wide":0.1262,"depth":-0.0029,"air":0,"head":0.0297,"support":0.8407,"drift":0,"samples":5550,"steps":"212121","slopes":0,"sliding":0},{"name":"pivot","hz":60,"travel":0,"angle":0,"steepest":-1,"ankles":0.2889,"gap":0.086,"wide":0.2166,"depth":-0.0031,"air":0.0024,"head":0.0324,"support":1,"drift":0.4883,"samples":6231,"steps":"12121","slopes":0,"sliding":0},{"name":"stop","hz":60,"travel":0,"angle":47.4657,"steepest":-1,"ankles":0.2169,"gap":0.1121,"wide":0.1121,"depth":-0.0057,"air":-0.0057,"head":0.0006,"support":1,"drift":0.0012,"samples":743,"steps":"","slopes":65,"sliding":0},{"name":"slide","hz":60,"travel":3.2308,"angle":-47.4578,"steepest":-1,"ankles":0.1168,"gap":0.003,"wide":0.0194,"depth":0.006,"air":0.0494,"head":0.1068,"support":0,"drift":0,"samples":0,"steps":"","slopes":71,"sliding":71},{"name":"stand","hz":120,"travel":0,"angle":-1.757,"steepest":-1,"ankles":0.2158,"gap":0.1286,"wide":0.1286,"depth":0.0028,"air":0.0029,"head":0.0002,"support":1,"drift":0.0007,"samples":10586,"steps":"","slopes":0,"sliding":0},{"name":"sprint","hz":120,"travel":8.9317,"angle":0,"steepest":0,"ankles":0.1637,"gap":0.0655,"wide":0.0696,"depth":-0.0019,"air":0.0686,"head":0.0766,"support":0.2,"drift":0,"samples":2010,"steps":"21212","slopes":0,"sliding":0},{"name":"climb","hz":120,"travel":3.6685,"angle":28.5017,"steepest":0.5469,"ankles":0.1888,"gap":0.0974,"wide":0.1028,"depth":-0.0102,"air":-0.0005,"head":0.0265,"support":0.7832,"drift":0.0504,"samples":2821,"steps":"212121","slopes":0,"sliding":0},{"name":"descent","hz":120,"travel":4.1819,"angle":-28.1314,"steepest":-0.5035,"ankles":0.1899,"gap":0.0988,"wide":0.1027,"depth":-0.0021,"air":0.0151,"head":0.0458,"support":0.6947,"drift":0.0003,"samples":9428,"steps":"121212","slopes":0,"sliding":0},{"name":"switchback","hz":120,"travel":2.8732,"angle":34.8852,"steepest":0.7582,"ankles":0.1888,"gap":0.1006,"wide":0.1102,"depth":-0.0117,"air":-0.002,"head":0.0376,"support":0.854,"drift":0.0474,"samples":2498,"steps":"21212","slopes":0,"sliding":0},{"name":"sidestep","hz":120,"travel":3.976,"angle":0,"steepest":0,"ankles":0.153,"gap":0.065,"wide":0.5154,"depth":-0.002,"air":0.0131,"head":0.0296,"support":0.4779,"drift":0,"samples":6767,"steps":"2121212","slopes":0,"sliding":0},{"name":"reverse","hz":120,"travel":3.976,"angle":0,"steepest":0,"ankles":0.2139,"gap":0.1232,"wide":0.126,"depth":-0.003,"air":0,"head":0.0294,"support":0.8319,"drift":0,"samples":11403,"steps":"212121","slopes":0,"sliding":0},{"name":"pivot","hz":120,"travel":0,"angle":0,"steepest":-1,"ankles":0.2889,"gap":0.0868,"wide":0.2164,"depth":-0.0032,"air":0.0048,"head":0.0323,"support":1,"drift":0.5024,"samples":12159,"steps":"12121","slopes":0,"sliding":0},{"name":"stop","hz":120,"travel":0,"angle":47.4657,"steepest":-1,"ankles":0.2164,"gap":0.1115,"wide":0.1115,"depth":-0.0055,"air":-0.0053,"head":0.0001,"support":1,"drift":0.0008,"samples":1369,"steps":"","slopes":129,"sliding":0},{"name":"slide","hz":120,"travel":3.1785,"angle":-47.4577,"steepest":-1,"ankles":0.1168,"gap":0.0032,"wide":0.0195,"depth":0.006,"air":0.05,"head":0.0869,"support":0,"drift":0,"samples":0,"steps":"","slopes":141,"sliding":141}],"limit":0.9325150861376615}
+PASS boots 45.67s
+
+> footpaths
+Roads on foot {"length":1603,"segments":82,"lanes":54,"goes":492,"metres":9590,"steps":161924,"motion":4.6,"sweeps":320625,"worst":40.04,"probes":[],"failures":[],"steepest":[{"key":"81,-15:81,15","source":"lane","maxAngle":40.04},{"key":"-21,-48:21,-48","source":"lane","maxAngle":38.28},{"key":"48,-28:48,28","source":"lane","maxAngle":37.16},{"key":"69,28:81,15","source":"lane","maxAngle":36.61}]}
+PASS footpaths 37.73s
+
+Passed 5 / 5

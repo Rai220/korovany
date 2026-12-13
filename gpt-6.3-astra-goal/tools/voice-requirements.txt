@@ -1,0 +1,14 @@
+# macOS arm64, CPython 3.12. Used by the authoring tools only.
+mlx==0.32.5
+mlx-metal==0.32.5
+mlx-audio==0.6.8
+transformers==5.27.1
+tokenizers==0.23.3
+huggingface-hub==2.7.0
+safetensors==0.8.0
+tiktoken==0.14.0
+sentencepiece==0.2.3
+numpy==2.5.5
+scipy==1.18.1
+soundfile==0.14.0
+pyloudnorm==0.2.0

@@ -1,0 +1,6 @@
+390 844 {"reachable":true,"rect":[122,763,146,39],"projected":[0.437,0.114,-0.706,-0.028],"label":"EВстать"}
+844 390 {"reachable":true,"rect":[349,332,146,39],"projected":[0.176,0.215,-0.305,-0.057],"label":"EВстать"}
+320 568 {"reachable":true,"rect":[87,501,146,39],"projected":[0.361,0.115,-0.59,-0.029],"label":"EВстать"}
+1280 720 {"reachable":true,"rect":[560,640,160,44],"projected":[0.212,0.213,-0.372,-0.057],"label":"EВстать"}
+390 844 {"reachable":true,"rect":[122,763,146,39],"projected":[0.428,0.111,-0.706,-0.028],"label":"EВстать"}
+Touch exit to trail passed

@@ -1,0 +1,21 @@
+153.0.8010.12 {
+  gpu: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)',
+  lowDetail: true,
+  dpr: 2
+} viewport { width: 1440, height: 900 } ms to play 8493
+scene [fps, ms (min, median, p95, p99, worst), >40ms, >100ms, draw calls, [geometries,textures,programs], width,height]
+intro [33.1,[7,27.3,40.7,51.8,117.8],13,1,[181,220,220,220,220],[382,66,53],927,579]
+ride [35.5,[6.4,25.8,39.6,73.6,133.9],11,2,[102,134,203,206,206],[405,68,53],927,579]
+village [30.1,[5.1,30.9,54.3,83.5,175.3],14,2,[119,166,217,226,228],[452,72,54],927,579]
+weather [35.1,[5.8,25.5,37.2,63.1,224.6],11,1,[129,167,194,212,215],[481,76,54],927,579]
+battle [30.2,[8.9,31.4,39.8,62.3,141.6],11,1,[161,174,189,190,195],[236,70,50],927,579]
+density {
+  real: 4,
+  cows: 14,
+  peakIn28: 1,
+  peakSpawn: 1,
+  over3: 0,
+  closest: 55.13231287427459,
+  closer12: 0,
+  samples: 960
+}

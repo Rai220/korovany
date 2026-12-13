@@ -1,0 +1,62 @@
+129 clips, 453.000 seconds, -21.03 to -17.67 LUFS, peak 0.6804
+  intro      00.000 - 04.224   r = 1.000
+  steal      04.449 - 07.713   r = 1.000
+  awake      07.938 - 10.410   r = 1.000
+  guard      10.627 - 13.243   r = 1.000
+  host10     13.468 - 20.476   r = 1.000
+  echo       20.691 - 23.595   r = 1.000
+  host20     23.815 - 29.647   r = 1.000
+  glide      29.864 - 33.512   r = 1.000
+  licence    33.741 - 36.669   r = 1.000
+raid.mp4 1440 frames
+  mix -17.2 LUFS, sample peak 0.873
+  intro      00.136 - 04.360   r = 0.967
+duel.mp4 1560 frames
+  mix -18.2 LUFS, sample peak 0.766
+comparison.mp4 2340 frames
+  mix -20.2 LUFS, sample peak 0.415
+hearth.mp4 1260 frames
+  mix -19.3 LUFS, sample peak 0.893
+korovany.mp4 3300 frames
+  mix -15.3 LUFS, sample peak 0.806
+  intro      03.608 - 07.832   r = 0.976
+  steal      09.021 - 12.285   r = 0.980
+  task       19.565 - 22.541   r = 0.984
+  echo       23.100 - 26.004   r = 0.946
+  award2     26.714 - 28.898   r = 0.936
+  licence    30.554 - 33.482   r = 0.958
+  jewel      33.880 - 36.856   r = 0.947
+  storm      37.875 - 40.491   r = 0.926
+  ashDuel    40.916 - 45.452   r = 0.892
+  award1     45.710 - 48.182   r = 0.882
+  win        50.910 - 54.654   r = 0.940
+hunt.mp4 4020 frames
+  mix -15.3 LUFS, sample peak 0.789
+  ashBell    00.584 - 04.808   r = 0.967
+  ashOath    05.174 - 10.574   r = 0.981
+  ashCall    11.124 - 16.452   r = 0.986
+  ashThird   17.412 - 22.284   r = 0.977
+  ashHerd    22.538 - 26.282   r = 0.975
+  ashDuel    26.773 - 31.309   r = 0.937
+  ashRing    31.622 - 33.326   r = 0.926
+  ashBreak   35.140 - 37.156   r = 0.949
+  ashFury    38.541 - 41.277   r = 0.912
+  ashDead    53.166 - 56.262   r = 0.939
+  ashAfter   59.674 - 65.602   r = 0.969
+valley.mp4 2760 frames
+  mix -18.1 LUFS, sample peak 0.684
+  iva        00.171 - 04.971   r = 0.992
+  ratmir     05.371 - 09.811   r = 0.992
+  bron       10.271 - 14.783   r = 0.991
+  lavr       15.171 - 19.611   r = 0.992
+ground.mp4 2100 frames
+  mix -18.8 LUFS, sample peak 0.768
+first-ride.mp4 1005 frames
+  mix -16.2 LUFS, sample peak 0.728
+  intro      00.116 - 04.340   r = 0.975
+  steal      12.175 - 15.439   r = 0.985
+  sale       15.663 - 20.847   r = 0.989
+  myCow      21.071 - 23.375   r = 0.986
+  ashRoad    24.308 - 30.404   r = 0.964
+  glide      30.548 - 34.196   r = 0.925
+  ashBell    35.428 - 39.652   r = 0.948

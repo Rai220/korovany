@@ -1,0 +1,2390 @@
+{
+  "rays": 180,
+  "total": 12869745,
+  "live": 1228770,
+  "visibleSamples": 180,
+  "nearest": -3.53761,
+  "lowestLive": -1.41434,
+  "deepestRay": -3.53761,
+  "records": [
+    {
+      "name": "up",
+      "key": "legion",
+      "big": false,
+      "shift": 0.00764,
+      "maxStep": 0,
+      "base": -0.0426,
+      "low": -0.87325,
+      "torso": -0.64471,
+      "points": 8975,
+      "under": 7379,
+      "mesh": -0.87325,
+      "ray": -0.87325,
+      "sole": 0.02866,
+      "rep": [
+        -0.87372,
+        -0.87374,
+        -0.88825
+      ]
+    },
+    {
+      "name": "up",
+      "key": "ash",
+      "big": false,
+      "shift": 0.0222,
+      "maxStep": 0,
+      "base": -0.13714,
+      "low": -0.91753,
+      "torso": -0.693,
+      "points": 11584,
+      "under": 8225,
+      "mesh": -0.91753,
+      "ray": -0.91753,
+      "sole": -0.03426,
+      "rep": [
+        -0.9077,
+        -0.87219,
+        -0.87466
+      ]
+    },
+    {
+      "name": "up",
+      "key": "queen",
+      "big": false,
+      "shift": 0.02014,
+      "maxStep": 0,
+      "base": -0.14596,
+      "low": -0.86713,
+      "torso": -0.68363,
+      "points": 8790,
+      "under": 8065,
+      "mesh": -0.86713,
+      "ray": -0.86713,
+      "sole": -0.08482,
+      "rep": [
+        -0.87691,
+        -0.88545,
+        -0.89197
+      ]
+    },
+    {
+      "name": "up",
+      "key": "dusk",
+      "big": false,
+      "shift": 0.0057,
+      "maxStep": 0,
+      "base": -0.08533,
+      "low": -0.91306,
+      "torso": -0.69325,
+      "points": 9959,
+      "under": 8794,
+      "mesh": -0.87222,
+      "ray": -0.87222,
+      "sole": -0.02818,
+      "rep": [
+        -0.86423,
+        -0.85992,
+        -0.86211
+      ]
+    },
+    {
+      "name": "up",
+      "key": "lord",
+      "big": false,
+      "shift": 0.01069,
+      "maxStep": 0,
+      "base": -0.1219,
+      "low": -1.30788,
+      "torso": -0.79182,
+      "points": 12145,
+      "under": 10315,
+      "mesh": -1.30788,
+      "ray": -1.30788,
+      "sole": -0.06164,
+      "rep": [
+        -1.30273,
+        -1.31356,
+        -1.32226
+      ]
+    },
+    {
+      "name": "up",
+      "key": "ranger",
+      "big": false,
+      "shift": 0.0204,
+      "maxStep": 0,
+      "base": -0.10411,
+      "low": -0.88493,
+      "torso": -0.68189,
+      "points": 10360,
+      "under": 9250,
+      "mesh": -0.88493,
+      "ray": -0.88493,
+      "sole": -0.04838,
+      "rep": [
+        -0.88913,
+        -0.89566,
+        -0.90657
+      ]
+    },
+    {
+      "name": "up",
+      "key": "rogue",
+      "big": false,
+      "shift": 0.0163,
+      "maxStep": 0,
+      "base": -0.14483,
+      "low": -1.08693,
+      "torso": -0.72313,
+      "points": 10697,
+      "under": 9854,
+      "mesh": -1.08693,
+      "ray": -1.08693,
+      "sole": -0.09077,
+      "rep": [
+        -1.08707,
+        -1.08328,
+        -1.09716
+      ]
+    },
+    {
+      "name": "up",
+      "key": "deserter",
+      "big": false,
+      "shift": 0.00483,
+      "maxStep": 0,
+      "base": -0.27584,
+      "low": -1.01059,
+      "torso": -0.7942,
+      "points": 11363,
+      "under": 8997,
+      "mesh": -1.01059,
+      "ray": -1.01059,
+      "sole": -0.05249,
+      "rep": [
+        -1.01415,
+        -1.01124,
+        -1.01544
+      ]
+    },
+    {
+      "name": "up",
+      "key": "iron",
+      "big": false,
+      "shift": 0.01194,
+      "maxStep": 0,
+      "base": -0.12651,
+      "low": -0.86684,
+      "torso": -0.75836,
+      "points": 12050,
+      "under": 10432,
+      "mesh": -0.86684,
+      "ray": -0.86684,
+      "sole": -0.07361,
+      "rep": [
+        -0.86456,
+        -0.86111,
+        -0.8831
+      ]
+    },
+    {
+      "name": "up",
+      "key": "pilgrim",
+      "big": false,
+      "shift": 0.02125,
+      "maxStep": 0,
+      "base": 0.01144,
+      "low": -0.99536,
+      "torso": -0.99536,
+      "points": 10714,
+      "under": 8256,
+      "mesh": -0.99536,
+      "ray": -0.99536,
+      "sole": 0.10763,
+      "rep": [
+        -0.99563,
+        -0.98463,
+        -0.9908
+      ]
+    },
+    {
+      "name": "up",
+      "key": "arachnid",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.54245,
+      "low": -0.57773,
+      "torso": -0.02545,
+      "points": 11720,
+      "under": 2876,
+      "mesh": -0.57773,
+      "ray": -0.57773,
+      "sole": -0.57054,
+      "rep": [
+        -0.57775,
+        -0.57776,
+        -0.57773
+      ]
+    },
+    {
+      "name": "up",
+      "key": "hound",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.43093,
+      "low": -0.42933,
+      "torso": -0.31519,
+      "points": 9403,
+      "under": 2966,
+      "mesh": -0.42933,
+      "ray": -0.42933,
+      "sole": -0.42013,
+      "rep": [
+        -0.42919,
+        -0.42326,
+        -0.42933
+      ]
+    },
+    {
+      "name": "up",
+      "key": "drake",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.17108,
+      "low": -1.12199,
+      "torso": -0.39884,
+      "points": 16292,
+      "under": 4506,
+      "mesh": -1.12199,
+      "ray": -1.12199,
+      "sole": null,
+      "rep": [
+        -1.12094,
+        -1.12656,
+        -1.12199
+      ]
+    },
+    {
+      "name": "up",
+      "key": "aurochs",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.20501,
+      "low": -1.4223,
+      "torso": 0.19341,
+      "points": 11664,
+      "under": 1950,
+      "mesh": -1.4223,
+      "ray": -1.4223,
+      "sole": 0.00356,
+      "rep": [
+        -1.4223,
+        -1.4223,
+        -1.4223
+      ]
+    },
+    {
+      "name": "up",
+      "key": "arachnid",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -1.04309,
+      "low": -1.19619,
+      "torso": -0.0934,
+      "points": 11720,
+      "under": 3459,
+      "mesh": -1.19619,
+      "ray": -1.19619,
+      "sole": -1.1776,
+      "rep": [
+        -1.19619,
+        -1.19604,
+        -1.19619
+      ]
+    },
+    {
+      "name": "up",
+      "key": "hound",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.87057,
+      "low": -0.95762,
+      "torso": -0.70115,
+      "points": 9403,
+      "under": 3289,
+      "mesh": -0.95762,
+      "ray": -0.95762,
+      "sole": -0.84876,
+      "rep": [
+        -0.95762,
+        -0.95745,
+        -0.95762
+      ]
+    },
+    {
+      "name": "up",
+      "key": "drake",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.29943,
+      "low": -2.04437,
+      "torso": -0.57375,
+      "points": 16292,
+      "under": 5500,
+      "mesh": -2.04437,
+      "ray": -2.04437,
+      "sole": null,
+      "rep": [
+        -2.04359,
+        -2.04359,
+        -2.04437
+      ]
+    },
+    {
+      "name": "up",
+      "key": "aurochs",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.33082,
+      "low": -2.32244,
+      "torso": -0.00141,
+      "points": 11664,
+      "under": 2203,
+      "mesh": -2.32244,
+      "ray": -2.32244,
+      "sole": 0.00661,
+      "rep": [
+        -2.32244,
+        -2.32244,
+        -2.32244
+      ]
+    },
+    {
+      "name": "down",
+      "key": "legion",
+      "big": false,
+      "shift": 0.00907,
+      "maxStep": 0,
+      "base": -0.15658,
+      "low": 0.05579,
+      "torso": 0.85302,
+      "points": 8975,
+      "under": 0,
+      "mesh": 0.05579,
+      "ray": 0.05579,
+      "sole": 0.05579,
+      "rep": [
+        0.05497,
+        0.057,
+        0.06113
+      ]
+    },
+    {
+      "name": "down",
+      "key": "ash",
+      "big": false,
+      "shift": 0.01598,
+      "maxStep": 0,
+      "base": -0.16488,
+      "low": -0.10957,
+      "torso": 0.52012,
+      "points": 11584,
+      "under": 30,
+      "mesh": -0.10957,
+      "ray": -0.10957,
+      "sole": -0.00949,
+      "rep": [
+        -0.13136,
+        -0.14918,
+        -0.1594
+      ]
+    },
+    {
+      "name": "down",
+      "key": "queen",
+      "big": false,
+      "shift": 0.01896,
+      "maxStep": 0,
+      "base": -0.04553,
+      "low": -0.19943,
+      "torso": 0.41855,
+      "points": 8790,
+      "under": 14,
+      "mesh": -0.03161,
+      "ray": -0.03161,
+      "sole": -0.03161,
+      "rep": [
+        -0.03335,
+        -0.03665,
+        -0.04206
+      ]
+    },
+    {
+      "name": "down",
+      "key": "dusk",
+      "big": false,
+      "shift": 0.00611,
+      "maxStep": 0,
+      "base": -0.09863,
+      "low": 0.00937,
+      "torso": 0.83406,
+      "points": 9959,
+      "under": 0,
+      "mesh": 0.00937,
+      "ray": 0.00937,
+      "sole": 0.00937,
+      "rep": [
+        0.0056,
+        0.00424,
+        0.00564
+      ]
+    },
+    {
+      "name": "down",
+      "key": "lord",
+      "big": false,
+      "shift": 0.02424,
+      "maxStep": 0,
+      "base": -0.16736,
+      "low": -0.03741,
+      "torso": 0.2508,
+      "points": 12145,
+      "under": 42,
+      "mesh": -0.03741,
+      "ray": -0.03741,
+      "sole": -0.03741,
+      "rep": [
+        -0.02742,
+        -0.02268,
+        -0.02494
+      ]
+    },
+    {
+      "name": "down",
+      "key": "ranger",
+      "big": false,
+      "shift": 0.00466,
+      "maxStep": 0,
+      "base": -0.05514,
+      "low": 0.01101,
+      "torso": 0.8168,
+      "points": 10360,
+      "under": 0,
+      "mesh": 0.01101,
+      "ray": 0.01101,
+      "sole": 0.01101,
+      "rep": [
+        0.01305,
+        0.02507,
+        0.00797
+      ]
+    },
+    {
+      "name": "down",
+      "key": "rogue",
+      "big": false,
+      "shift": 0.01021,
+      "maxStep": 0,
+      "base": -0.11574,
+      "low": -0.06533,
+      "torso": 0.3274,
+      "points": 10697,
+      "under": 29,
+      "mesh": -0.06533,
+      "ray": -0.06533,
+      "sole": -0.06533,
+      "rep": [
+        -0.06506,
+        -0.04632,
+        -0.05755
+      ]
+    },
+    {
+      "name": "down",
+      "key": "deserter",
+      "big": false,
+      "shift": 0.0154,
+      "maxStep": 0,
+      "base": -0.13378,
+      "low": -0.15842,
+      "torso": 0.53951,
+      "points": 11363,
+      "under": 77,
+      "mesh": -0.15842,
+      "ray": -0.15842,
+      "sole": -0.02033,
+      "rep": [
+        -0.15655,
+        -0.14976,
+        -0.13866
+      ]
+    },
+    {
+      "name": "down",
+      "key": "iron",
+      "big": false,
+      "shift": 0.00972,
+      "maxStep": 0,
+      "base": -0.1157,
+      "low": -0.02362,
+      "torso": 0.50824,
+      "points": 12050,
+      "under": 5,
+      "mesh": -0.02362,
+      "ray": -0.02362,
+      "sole": -0.02362,
+      "rep": [
+        -0.01697,
+        -0.0147,
+        -0.01764
+      ]
+    },
+    {
+      "name": "down",
+      "key": "pilgrim",
+      "big": false,
+      "shift": 0.02263,
+      "maxStep": 0,
+      "base": -0.20347,
+      "low": 0.13688,
+      "torso": 0.53173,
+      "points": 10714,
+      "under": 0,
+      "mesh": 0.13688,
+      "ray": 0.13688,
+      "sole": 0.13688,
+      "rep": [
+        0.13372,
+        0.13645,
+        0.12471
+      ]
+    },
+    {
+      "name": "down",
+      "key": "arachnid",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.4194,
+      "low": -0.36308,
+      "torso": 0.02057,
+      "points": 11720,
+      "under": 1047,
+      "mesh": -0.36308,
+      "ray": -0.36308,
+      "sole": -0.36308,
+      "rep": [
+        -0.36399,
+        -0.35503,
+        -0.36308
+      ]
+    },
+    {
+      "name": "down",
+      "key": "hound",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.60198,
+      "low": -0.89739,
+      "torso": -0.51157,
+      "points": 9403,
+      "under": 2823,
+      "mesh": -0.89739,
+      "ray": -0.89739,
+      "sole": -0.4966,
+      "rep": [
+        -0.89564,
+        -0.88973,
+        -0.89739
+      ]
+    },
+    {
+      "name": "down",
+      "key": "drake",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.4738,
+      "low": -0.51876,
+      "torso": 0.09602,
+      "points": 16292,
+      "under": 2043,
+      "mesh": -0.51876,
+      "ray": -0.51876,
+      "sole": null,
+      "rep": [
+        -0.51876,
+        -0.5132,
+        -0.51876
+      ]
+    },
+    {
+      "name": "down",
+      "key": "aurochs",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.00356,
+      "low": -1.11962,
+      "torso": -0.35693,
+      "points": 11664,
+      "under": 1882,
+      "mesh": -1.11962,
+      "ray": -1.11962,
+      "sole": 0.00356,
+      "rep": [
+        -1.11647,
+        -1.11475,
+        -1.11962
+      ]
+    },
+    {
+      "name": "down",
+      "key": "arachnid",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.80558,
+      "low": -0.74744,
+      "torso": 0.11208,
+      "points": 11720,
+      "under": 1141,
+      "mesh": -0.74744,
+      "ray": -0.74744,
+      "sole": -0.74744,
+      "rep": [
+        -0.74744,
+        -0.74986,
+        -0.74744
+      ]
+    },
+    {
+      "name": "down",
+      "key": "hound",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -1.18667,
+      "low": -1.84496,
+      "torso": -1.28864,
+      "points": 9403,
+      "under": 2896,
+      "mesh": -1.84496,
+      "ray": -1.84496,
+      "sole": -1.01847,
+      "rep": [
+        -1.84496,
+        -1.84496,
+        -1.84496
+      ]
+    },
+    {
+      "name": "down",
+      "key": "drake",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -1.10257,
+      "low": -1.27883,
+      "torso": 0.10768,
+      "points": 16292,
+      "under": 1906,
+      "mesh": -1.27883,
+      "ray": -1.27883,
+      "sole": null,
+      "rep": [
+        -1.27883,
+        -1.27883,
+        -1.27883
+      ]
+    },
+    {
+      "name": "down",
+      "key": "aurochs",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.00599,
+      "low": -1.99288,
+      "torso": -0.79048,
+      "points": 11664,
+      "under": 2344,
+      "mesh": -1.99288,
+      "ray": -1.99288,
+      "sole": 0.00599,
+      "rep": [
+        -1.99288,
+        -1.9877,
+        -1.99288
+      ]
+    },
+    {
+      "name": "across",
+      "key": "legion",
+      "big": false,
+      "shift": 0.02047,
+      "maxStep": 0,
+      "base": -0.22993,
+      "low": -0.6351,
+      "torso": 0.14683,
+      "points": 8975,
+      "under": 254,
+      "mesh": -0.6351,
+      "ray": -0.6351,
+      "sole": -0.10925,
+      "rep": [
+        -0.63212,
+        -0.62793,
+        -0.62287
+      ]
+    },
+    {
+      "name": "across",
+      "key": "ash",
+      "big": false,
+      "shift": 0.01858,
+      "maxStep": 0,
+      "base": -0.30875,
+      "low": -1.0339,
+      "torso": 0.12933,
+      "points": 11584,
+      "under": 302,
+      "mesh": -1.0339,
+      "ray": -1.0339,
+      "sole": -0.19719,
+      "rep": [
+        -1.03616,
+        -1.03861,
+        -1.04075
+      ]
+    },
+    {
+      "name": "across",
+      "key": "queen",
+      "big": false,
+      "shift": 0.00317,
+      "maxStep": 0,
+      "base": -0.1563,
+      "low": -0.84291,
+      "torso": -0.12701,
+      "points": 8790,
+      "under": 427,
+      "mesh": -0.20434,
+      "ray": -0.20434,
+      "sole": -0.20434,
+      "rep": [
+        -0.20476,
+        -0.20041,
+        -0.20463
+      ]
+    },
+    {
+      "name": "across",
+      "key": "dusk",
+      "big": false,
+      "shift": 0.01259,
+      "maxStep": 0,
+      "base": -0.27118,
+      "low": -0.23944,
+      "torso": 0.05211,
+      "points": 9959,
+      "under": 218,
+      "mesh": -0.23944,
+      "ray": -0.23944,
+      "sole": -0.23944,
+      "rep": [
+        -0.2396,
+        -0.22585,
+        -0.24134
+      ]
+    },
+    {
+      "name": "across",
+      "key": "lord",
+      "big": false,
+      "shift": 0.02329,
+      "maxStep": 0,
+      "base": -0.31631,
+      "low": -0.47825,
+      "torso": -0.09972,
+      "points": 12145,
+      "under": 1874,
+      "mesh": -0.47825,
+      "ray": -0.47825,
+      "sole": -0.32569,
+      "rep": [
+        -0.48245,
+        -0.4887,
+        -0.49467
+      ]
+    },
+    {
+      "name": "across",
+      "key": "ranger",
+      "big": false,
+      "shift": 0.01345,
+      "maxStep": 0,
+      "base": -0.17122,
+      "low": -0.37274,
+      "torso": -0.01644,
+      "points": 10360,
+      "under": 864,
+      "mesh": -0.37274,
+      "ray": -0.37274,
+      "sole": -0.17603,
+      "rep": [
+        -0.37627,
+        -0.38004,
+        -0.38791
+      ]
+    },
+    {
+      "name": "across",
+      "key": "rogue",
+      "big": false,
+      "shift": 0.01365,
+      "maxStep": 0,
+      "base": -0.48403,
+      "low": -1.09929,
+      "torso": -0.18245,
+      "points": 10697,
+      "under": 2644,
+      "mesh": -0.51379,
+      "ray": -0.51379,
+      "sole": -0.51187,
+      "rep": [
+        -0.50815,
+        -0.50913,
+        -0.51444
+      ]
+    },
+    {
+      "name": "across",
+      "key": "deserter",
+      "big": false,
+      "shift": 0.02067,
+      "maxStep": 0,
+      "base": -0.27495,
+      "low": -0.24877,
+      "torso": -0.02557,
+      "points": 11363,
+      "under": 1577,
+      "mesh": -0.24877,
+      "ray": -0.24877,
+      "sole": -0.24877,
+      "rep": [
+        -0.2392,
+        -0.23826,
+        -0.2463
+      ]
+    },
+    {
+      "name": "across",
+      "key": "iron",
+      "big": false,
+      "shift": 0.02102,
+      "maxStep": 0,
+      "base": -0.20588,
+      "low": -0.22368,
+      "torso": 0.02756,
+      "points": 12050,
+      "under": 294,
+      "mesh": -0.22368,
+      "ray": -0.22368,
+      "sole": -0.22368,
+      "rep": [
+        -0.22605,
+        -0.22699,
+        -0.22616
+      ]
+    },
+    {
+      "name": "across",
+      "key": "pilgrim",
+      "big": false,
+      "shift": 0.00566,
+      "maxStep": 0,
+      "base": -0.13154,
+      "low": -0.46026,
+      "torso": -0.16782,
+      "points": 10714,
+      "under": 869,
+      "mesh": -0.46026,
+      "ray": -0.46026,
+      "sole": 0.03325,
+      "rep": [
+        -0.46088,
+        -0.46097,
+        -0.46063
+      ]
+    },
+    {
+      "name": "across",
+      "key": "arachnid",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.72162,
+      "low": -0.87178,
+      "torso": -0.36521,
+      "points": 11720,
+      "under": 4277,
+      "mesh": -0.87178,
+      "ray": -0.87178,
+      "sole": -0.83171,
+      "rep": [
+        -0.8706,
+        -0.86596,
+        -0.87178
+      ]
+    },
+    {
+      "name": "across",
+      "key": "hound",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.17447,
+      "low": -0.75875,
+      "torso": -0.75875,
+      "points": 9403,
+      "under": 7741,
+      "mesh": -0.75875,
+      "ray": -0.75875,
+      "sole": -0.33552,
+      "rep": [
+        -0.75801,
+        -0.75182,
+        -0.75875
+      ]
+    },
+    {
+      "name": "across",
+      "key": "drake",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.32865,
+      "low": -1.91216,
+      "torso": -1.01062,
+      "points": 16292,
+      "under": 11124,
+      "mesh": -1.91216,
+      "ray": -1.91216,
+      "sole": null,
+      "rep": [
+        -1.90767,
+        -1.90674,
+        -1.91216
+      ]
+    },
+    {
+      "name": "across",
+      "key": "aurochs",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.11775,
+      "low": -2.03571,
+      "torso": -1.25637,
+      "points": 11664,
+      "under": 7240,
+      "mesh": -2.03571,
+      "ray": -2.03571,
+      "sole": -0.00391,
+      "rep": [
+        -2.03571,
+        -2.03571,
+        -2.03571
+      ]
+    },
+    {
+      "name": "across",
+      "key": "arachnid",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -1.41434,
+      "low": -1.70954,
+      "torso": -0.7133,
+      "points": 11720,
+      "under": 4270,
+      "mesh": -1.70954,
+      "ray": -1.70954,
+      "sole": -1.63072,
+      "rep": [
+        -1.70954,
+        -1.70724,
+        -1.70954
+      ]
+    },
+    {
+      "name": "across",
+      "key": "hound",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.35793,
+      "low": -1.53347,
+      "torso": -1.53347,
+      "points": 9403,
+      "under": 7860,
+      "mesh": -1.53347,
+      "ray": -1.53347,
+      "sole": -0.67813,
+      "rep": [
+        -1.53347,
+        -1.53197,
+        -1.53347
+      ]
+    },
+    {
+      "name": "across",
+      "key": "drake",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.64938,
+      "low": -3.13167,
+      "torso": -1.69732,
+      "points": 16292,
+      "under": 11584,
+      "mesh": -3.13167,
+      "ray": -3.13167,
+      "sole": null,
+      "rep": [
+        -3.11454,
+        -3.11454,
+        -3.13167
+      ]
+    },
+    {
+      "name": "across",
+      "key": "aurochs",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.22219,
+      "low": -3.53761,
+      "torso": -2.17068,
+      "points": 11664,
+      "under": 7282,
+      "mesh": -3.53761,
+      "ray": -3.53761,
+      "sole": -0.00647,
+      "rep": [
+        -3.53761,
+        -3.53761,
+        -3.53761
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "legion",
+      "big": false,
+      "shift": 0.01724,
+      "maxStep": 0,
+      "base": 0.00772,
+      "low": -0.13806,
+      "torso": 0.26652,
+      "points": 8975,
+      "under": 69,
+      "mesh": -0.13806,
+      "ray": -0.13806,
+      "sole": 0.06004,
+      "rep": [
+        -0.11888,
+        -0.10696,
+        -0.10759
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "ash",
+      "big": false,
+      "shift": 0.0184,
+      "maxStep": 0,
+      "base": -0.00166,
+      "low": -0.38281,
+      "torso": 0.1324,
+      "points": 11584,
+      "under": 98,
+      "mesh": -0.38281,
+      "ray": -0.38281,
+      "sole": -0.00978,
+      "rep": [
+        -0.39876,
+        -0.42449,
+        -0.45294
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "queen",
+      "big": false,
+      "shift": 0.0053,
+      "maxStep": 0,
+      "base": 0.0096,
+      "low": -0.45482,
+      "torso": 0.1545,
+      "points": 8790,
+      "under": 63,
+      "mesh": -0.05243,
+      "ray": -0.05243,
+      "sole": -0.05243,
+      "rep": [
+        -0.05144,
+        -0.04708,
+        -0.05149
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "dusk",
+      "big": false,
+      "shift": 0.0215,
+      "maxStep": 0,
+      "base": 0.01259,
+      "low": 0.01253,
+      "torso": 0.23492,
+      "points": 9959,
+      "under": 0,
+      "mesh": 0.01253,
+      "ray": 0.01253,
+      "sole": 0.01253,
+      "rep": [
+        0.0134,
+        0.01475,
+        0.00919
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "lord",
+      "big": false,
+      "shift": 0.00697,
+      "maxStep": 0,
+      "base": 0.00041,
+      "low": -0.03741,
+      "torso": 0.01556,
+      "points": 12145,
+      "under": 43,
+      "mesh": -0.03741,
+      "ray": -0.03741,
+      "sole": -0.03741,
+      "rep": [
+        -0.03396,
+        -0.03363,
+        -0.03653
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "ranger",
+      "big": false,
+      "shift": 0.01924,
+      "maxStep": 0,
+      "base": 0.00399,
+      "low": -0.01361,
+      "torso": 0.16564,
+      "points": 10360,
+      "under": 0,
+      "mesh": -0.01361,
+      "ray": -0.01361,
+      "sole": -0.01361,
+      "rep": [
+        -0.01117,
+        -0.00763,
+        -0.01074
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "rogue",
+      "big": false,
+      "shift": 0.01147,
+      "maxStep": 0,
+      "base": 0.00564,
+      "low": -0.3426,
+      "torso": -0.03452,
+      "points": 10697,
+      "under": 239,
+      "mesh": -0.07554,
+      "ray": -0.07554,
+      "sole": -0.05776,
+      "rep": [
+        -0.07841,
+        -0.07828,
+        -0.07743
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "deserter",
+      "big": false,
+      "shift": 0.0105,
+      "maxStep": 0,
+      "base": 0.00466,
+      "low": -0.25676,
+      "torso": -0.0388,
+      "points": 11363,
+      "under": 867,
+      "mesh": -0.25676,
+      "ray": -0.25676,
+      "sole": -0.02369,
+      "rep": [
+        -0.24255,
+        -0.23369,
+        -0.23349
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "iron",
+      "big": false,
+      "shift": 0.02098,
+      "maxStep": 0,
+      "base": -0.00046,
+      "low": -0.33898,
+      "torso": 0.09545,
+      "points": 12050,
+      "under": 113,
+      "mesh": -0.33898,
+      "ray": -0.33898,
+      "sole": -0.04002,
+      "rep": [
+        -0.34188,
+        -0.34968,
+        -0.35965
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "pilgrim",
+      "big": false,
+      "shift": 0.00305,
+      "maxStep": 0,
+      "base": 0.0124,
+      "low": -0.20534,
+      "torso": -0.20534,
+      "points": 10714,
+      "under": 672,
+      "mesh": -0.20534,
+      "ray": -0.20534,
+      "sole": 0.1423,
+      "rep": [
+        -0.20452,
+        -0.20141,
+        -0.20548
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "arachnid",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.01572,
+      "low": -0.18758,
+      "torso": 0.22338,
+      "points": 11720,
+      "under": 790,
+      "mesh": -0.18758,
+      "ray": -0.18758,
+      "sole": -0.18304,
+      "rep": [
+        -0.18451,
+        -0.18428,
+        -0.18758
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "hound",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0,
+      "low": -0.15323,
+      "torso": -0.11334,
+      "points": 9403,
+      "under": 518,
+      "mesh": -0.15323,
+      "ray": -0.15323,
+      "sole": -0.15323,
+      "rep": [
+        -0.15323,
+        -0.15323,
+        -0.15323
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "drake",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.06857,
+      "low": -0.70184,
+      "torso": -0.16538,
+      "points": 16292,
+      "under": 1922,
+      "mesh": -0.70184,
+      "ray": -0.70184,
+      "sole": null,
+      "rep": [
+        -0.69666,
+        -0.6871,
+        -0.70184
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "aurochs",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.00341,
+      "low": -0.43118,
+      "torso": 0.09765,
+      "points": 11664,
+      "under": 2052,
+      "mesh": -0.43118,
+      "ray": -0.43118,
+      "sole": 0.00341,
+      "rep": [
+        -0.4265,
+        -0.4265,
+        -0.43118
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "arachnid",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.01504,
+      "low": -0.35482,
+      "torso": 0.45355,
+      "points": 11720,
+      "under": 850,
+      "mesh": -0.35482,
+      "ray": -0.35482,
+      "sole": -0.3459,
+      "rep": [
+        -0.35482,
+        -0.3488,
+        -0.35482
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "hound",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0,
+      "low": -0.3097,
+      "torso": -0.21328,
+      "points": 9403,
+      "under": 570,
+      "mesh": -0.3097,
+      "ray": -0.3097,
+      "sole": -0.3097,
+      "rep": [
+        -0.3097,
+        -0.3097,
+        -0.3097
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "drake",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.09998,
+      "low": -1.15631,
+      "torso": -0.21733,
+      "points": 16292,
+      "under": 1955,
+      "mesh": -1.15631,
+      "ray": -1.15631,
+      "sole": null,
+      "rep": [
+        -1.1486,
+        -1.1486,
+        -1.15631
+      ]
+    },
+    {
+      "name": "flat",
+      "key": "aurochs",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.00588,
+      "low": -0.72511,
+      "torso": 0.17067,
+      "points": 11664,
+      "under": 2039,
+      "mesh": -0.72511,
+      "ray": -0.72511,
+      "sole": 0.00588,
+      "rep": [
+        -0.72511,
+        -0.71687,
+        -0.72511
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "legion",
+      "big": false,
+      "shift": 0.01928,
+      "maxStep": 0,
+      "base": -0.00368,
+      "low": -0.16115,
+      "torso": 0.23899,
+      "points": 8975,
+      "under": 75,
+      "mesh": -0.16115,
+      "ray": -0.15742,
+      "sole": 0.05742,
+      "rep": [
+        -0.1668,
+        -0.17944,
+        -0.19363
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "ash",
+      "big": false,
+      "shift": 0.00874,
+      "maxStep": 0,
+      "base": 0.00516,
+      "low": -0.48117,
+      "torso": 0.12002,
+      "points": 11584,
+      "under": 135,
+      "mesh": -0.48117,
+      "ray": -0.47726,
+      "sole": -0.00712,
+      "rep": [
+        -0.48788,
+        -0.48455,
+        -0.46955
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "queen",
+      "big": false,
+      "shift": 0.02107,
+      "maxStep": 0,
+      "base": 0.00758,
+      "low": -0.47319,
+      "torso": 0.13309,
+      "points": 8790,
+      "under": 65,
+      "mesh": -0.05222,
+      "ray": -0.05101,
+      "sole": -0.05222,
+      "rep": [
+        -0.05311,
+        -0.0501,
+        -0.05518
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "dusk",
+      "big": false,
+      "shift": 0.00504,
+      "maxStep": 0,
+      "base": -0.00326,
+      "low": 0.00935,
+      "torso": 0.20235,
+      "points": 9959,
+      "under": 0,
+      "mesh": 0.00935,
+      "ray": 0.01058,
+      "sole": 0.00935,
+      "rep": [
+        0.01078,
+        0.01389,
+        0.01002
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "lord",
+      "big": false,
+      "shift": 0.01951,
+      "maxStep": 0,
+      "base": -0.00107,
+      "low": -0.03683,
+      "torso": 0.0069,
+      "points": 12145,
+      "under": 122,
+      "mesh": -0.03683,
+      "ray": -0.02077,
+      "sole": -0.03683,
+      "rep": [
+        -0.03596,
+        -0.04214,
+        -0.05109
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "ranger",
+      "big": false,
+      "shift": 0.01588,
+      "maxStep": 0,
+      "base": 0.01123,
+      "low": -0.01204,
+      "torso": 0.13829,
+      "points": 10360,
+      "under": 0,
+      "mesh": -0.01204,
+      "ray": -0.01085,
+      "sole": -0.01204,
+      "rep": [
+        -0.01082,
+        -0.00966,
+        -0.01412
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "rogue",
+      "big": false,
+      "shift": 0.01862,
+      "maxStep": 0,
+      "base": -0.00787,
+      "low": -0.40157,
+      "torso": -0.05064,
+      "points": 10697,
+      "under": 323,
+      "mesh": -0.09339,
+      "ray": -0.08941,
+      "sole": -0.05947,
+      "rep": [
+        -0.09425,
+        -0.09192,
+        -0.09058
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "deserter",
+      "big": false,
+      "shift": 0.0218,
+      "maxStep": 0,
+      "base": -0.0192,
+      "low": -0.2064,
+      "torso": -0.02449,
+      "points": 11363,
+      "under": 863,
+      "mesh": -0.2064,
+      "ray": -0.20541,
+      "sole": -0.0255,
+      "rep": [
+        -0.21563,
+        -0.23203,
+        -0.24894
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "iron",
+      "big": false,
+      "shift": 0.00073,
+      "maxStep": 0,
+      "base": 0.00688,
+      "low": -0.35696,
+      "torso": 0.07915,
+      "points": 12050,
+      "under": 114,
+      "mesh": -0.35696,
+      "ray": -0.35334,
+      "sole": -0.03752,
+      "rep": [
+        -0.36788,
+        -0.37171,
+        -0.37211
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "pilgrim",
+      "big": false,
+      "shift": 0.01984,
+      "maxStep": 0,
+      "base": 0.01224,
+      "low": -0.2342,
+      "torso": -0.2342,
+      "points": 10714,
+      "under": 733,
+      "mesh": -0.2342,
+      "ray": -0.23054,
+      "sole": 0.14224,
+      "rep": [
+        -0.23535,
+        -0.2321,
+        -0.23752
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "arachnid",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.02737,
+      "low": -0.20316,
+      "torso": 0.2149,
+      "points": 11720,
+      "under": 858,
+      "mesh": -0.20316,
+      "ray": -0.19918,
+      "sole": -0.19815,
+      "rep": [
+        -0.19942,
+        -0.19919,
+        -0.20316
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "hound",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.01467,
+      "low": -0.14119,
+      "torso": -0.09631,
+      "points": 9403,
+      "under": 432,
+      "mesh": -0.14119,
+      "ray": -0.14015,
+      "sole": -0.14119,
+      "rep": [
+        -0.14119,
+        -0.14119,
+        -0.14119
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "drake",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.06089,
+      "low": -0.72435,
+      "torso": -0.1753,
+      "points": 16292,
+      "under": 1930,
+      "mesh": -0.72435,
+      "ray": -0.72054,
+      "sole": null,
+      "rep": [
+        -0.71877,
+        -0.70759,
+        -0.72435
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "aurochs",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.00348,
+      "low": -0.42537,
+      "torso": 0.1038,
+      "points": 11664,
+      "under": 2022,
+      "mesh": -0.42537,
+      "ray": -0.42409,
+      "sole": 0.00348,
+      "rep": [
+        -0.42226,
+        -0.42226,
+        -0.42537
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "arachnid",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.0355,
+      "low": -0.38363,
+      "torso": 0.43743,
+      "points": 11720,
+      "under": 887,
+      "mesh": -0.38363,
+      "ray": -0.38158,
+      "sole": -0.37389,
+      "rep": [
+        -0.38363,
+        -0.37643,
+        -0.38363
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "hound",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.02793,
+      "low": -0.28442,
+      "torso": -0.1769,
+      "points": 9403,
+      "under": 417,
+      "mesh": -0.28442,
+      "ray": -0.28302,
+      "sole": -0.28442,
+      "rep": [
+        -0.28442,
+        -0.28442,
+        -0.28442
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "drake",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.11144,
+      "low": -1.19092,
+      "torso": -0.23333,
+      "points": 16292,
+      "under": 1963,
+      "mesh": -1.19092,
+      "ray": -1.18873,
+      "sole": null,
+      "rep": [
+        -1.18266,
+        -1.18266,
+        -1.19092
+      ]
+    },
+    {
+      "name": "bridge",
+      "key": "aurochs",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.0061,
+      "low": -0.71727,
+      "torso": 0.17938,
+      "points": 11664,
+      "under": 2033,
+      "mesh": -0.71727,
+      "ray": -0.71708,
+      "sole": 0.0061,
+      "rep": [
+        -0.71727,
+        -0.71151,
+        -0.71727
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "legion",
+      "big": false,
+      "shift": 0.00734,
+      "maxStep": 0,
+      "base": -0.04294,
+      "low": -0.04123,
+      "torso": 0.43332,
+      "points": 8975,
+      "under": 28,
+      "mesh": -0.04123,
+      "ray": -0.04123,
+      "sole": 0.06015,
+      "rep": [
+        -0.05935,
+        -0.0697,
+        -0.06964
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "ash",
+      "big": false,
+      "shift": 0.02454,
+      "maxStep": 0,
+      "base": -0.05304,
+      "low": -0.30709,
+      "torso": 0.24284,
+      "points": 11584,
+      "under": 80,
+      "mesh": -0.30709,
+      "ray": -0.30709,
+      "sole": -0.00997,
+      "rep": [
+        -0.30106,
+        -0.29158,
+        -0.28481
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "queen",
+      "big": false,
+      "shift": 0.0035,
+      "maxStep": 0,
+      "base": -0.02292,
+      "low": -0.31918,
+      "torso": 0.2583,
+      "points": 8790,
+      "under": 55,
+      "mesh": -0.05322,
+      "ray": -0.05322,
+      "sole": -0.05322,
+      "rep": [
+        -0.05414,
+        -0.05371,
+        -0.05208
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "dusk",
+      "big": false,
+      "shift": 0.01875,
+      "maxStep": 0,
+      "base": -0.04167,
+      "low": 0.00308,
+      "torso": 0.41179,
+      "points": 9959,
+      "under": 0,
+      "mesh": 0.00308,
+      "ray": 0.00308,
+      "sole": 0.00308,
+      "rep": [
+        0.00766,
+        0.00973,
+        0.0084
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "lord",
+      "big": false,
+      "shift": 0.01483,
+      "maxStep": 0,
+      "base": -0.04654,
+      "low": -0.02488,
+      "torso": 0.0896,
+      "points": 12145,
+      "under": 16,
+      "mesh": -0.02488,
+      "ray": -0.02488,
+      "sole": -0.02488,
+      "rep": [
+        -0.02266,
+        -0.02419,
+        -0.02891
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "ranger",
+      "big": false,
+      "shift": 0.01085,
+      "maxStep": 0,
+      "base": -0.0198,
+      "low": -0.00826,
+      "torso": 0.34677,
+      "points": 10360,
+      "under": 0,
+      "mesh": -0.00826,
+      "ray": -0.00826,
+      "sole": -0.00826,
+      "rep": [
+        -0.01034,
+        -0.01153,
+        -0.01139
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "rogue",
+      "big": false,
+      "shift": 0.00159,
+      "maxStep": 0,
+      "base": -0.05157,
+      "low": -0.21012,
+      "torso": 0.07229,
+      "points": 10697,
+      "under": 34,
+      "mesh": -0.05668,
+      "ray": -0.05668,
+      "sole": -0.05668,
+      "rep": [
+        -0.05114,
+        -0.04309,
+        -0.05593
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "deserter",
+      "big": false,
+      "shift": 0.00039,
+      "maxStep": 0,
+      "base": -0.03965,
+      "low": -0.2668,
+      "torso": 0.10683,
+      "points": 11363,
+      "under": 536,
+      "mesh": -0.2668,
+      "ray": -0.2668,
+      "sole": -0.01865,
+      "rep": [
+        -0.27223,
+        -0.27068,
+        -0.2624
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "iron",
+      "big": false,
+      "shift": 0.02222,
+      "maxStep": 0,
+      "base": -0.01631,
+      "low": -0.2978,
+      "torso": 0.24372,
+      "points": 12050,
+      "under": 85,
+      "mesh": -0.2978,
+      "ray": -0.2978,
+      "sole": -0.03347,
+      "rep": [
+        -0.28309,
+        -0.26809,
+        -0.25767
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "pilgrim",
+      "big": false,
+      "shift": 0.01036,
+      "maxStep": 0,
+      "base": -0.07908,
+      "low": -0.00544,
+      "torso": -0.00544,
+      "points": 10714,
+      "under": 0,
+      "mesh": -0.00544,
+      "ray": -0.00544,
+      "sole": 0.12541,
+      "rep": [
+        -0.00424,
+        0.00288,
+        -0.00206
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "arachnid",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.16105,
+      "low": -0.17182,
+      "torso": 0.28071,
+      "points": 11720,
+      "under": 445,
+      "mesh": -0.17182,
+      "ray": -0.17182,
+      "sole": -0.17182,
+      "rep": [
+        -0.16832,
+        -0.16796,
+        -0.17182
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "hound",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.09742,
+      "low": -0.21953,
+      "torso": -0.21086,
+      "points": 9403,
+      "under": 1276,
+      "mesh": -0.21953,
+      "ray": -0.21953,
+      "sole": -0.21953,
+      "rep": [
+        -0.21981,
+        -0.21886,
+        -0.21953
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "drake",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.07719,
+      "low": -0.49731,
+      "torso": -0.08485,
+      "points": 16292,
+      "under": 1319,
+      "mesh": -0.49731,
+      "ray": -0.49731,
+      "sole": null,
+      "rep": [
+        -0.49486,
+        -0.4883,
+        -0.49731
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "aurochs",
+      "big": false,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.00341,
+      "low": -0.48851,
+      "torso": 0.10131,
+      "points": 11664,
+      "under": 1691,
+      "mesh": -0.48851,
+      "ray": -0.48851,
+      "sole": 0.00341,
+      "rep": [
+        -0.48851,
+        -0.4752,
+        -0.48851
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "arachnid",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.30012,
+      "low": -0.32391,
+      "torso": 0.56604,
+      "points": 11720,
+      "under": 452,
+      "mesh": -0.32391,
+      "ray": -0.32391,
+      "sole": -0.32391,
+      "rep": [
+        -0.32391,
+        -0.31702,
+        -0.32391
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "hound",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.19629,
+      "low": -0.51101,
+      "torso": -0.40359,
+      "points": 9403,
+      "under": 1336,
+      "mesh": -0.51101,
+      "ray": -0.51101,
+      "sole": -0.44362,
+      "rep": [
+        -0.51101,
+        -0.51101,
+        -0.51101
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "drake",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": -0.1755,
+      "low": -0.84756,
+      "torso": -0.08845,
+      "points": 16292,
+      "under": 1528,
+      "mesh": -0.84756,
+      "ray": -0.84756,
+      "sole": null,
+      "rep": [
+        -0.84466,
+        -0.84466,
+        -0.84756
+      ]
+    },
+    {
+      "name": "ridge",
+      "key": "aurochs",
+      "big": true,
+      "shift": 0,
+      "maxStep": 0,
+      "base": 0.00589,
+      "low": -1.42821,
+      "torso": -0.39017,
+      "points": 11664,
+      "under": 2362,
+      "mesh": -0.96498,
+      "ray": -0.96498,
+      "sole": 0.00589,
+      "rep": [
+        -0.96498,
+        -0.96498,
+        -0.96498
+      ]
+    }
+  ],
+  "first": [
+    [
+      "legion",
+      false,
+      -0.0426,
+      -0.02794
+    ],
+    [
+      "ash",
+      false,
+      -0.13714,
+      -0.07525
+    ],
+    [
+      "queen",
+      false,
+      -0.14596,
+      -0.11207
+    ],
+    [
+      "dusk",
+      false,
+      -0.08533,
+      -0.06046
+    ],
+    [
+      "lord",
+      false,
+      -0.1219,
+      -0.09501
+    ],
+    [
+      "ranger",
+      false,
+      -0.10411,
+      -0.0766
+    ],
+    [
+      "rogue",
+      false,
+      -0.14483,
+      -0.11007
+    ],
+    [
+      "deserter",
+      false,
+      -0.27584,
+      -0.219
+    ],
+    [
+      "iron",
+      false,
+      -0.12651,
+      -0.09036
+    ],
+    [
+      "pilgrim",
+      false,
+      0.01144,
+      0.01234
+    ],
+    [
+      "arachnid",
+      false,
+      -0.54245,
+      -0.39295
+    ],
+    [
+      "hound",
+      false,
+      -0.43093,
+      -0.32981
+    ],
+    [
+      "drake",
+      false,
+      -0.17108,
+      -0.09291
+    ],
+    [
+      "aurochs",
+      false,
+      -0.20501,
+      -0.04858
+    ],
+    [
+      "arachnid",
+      true,
+      -1.04309,
+      -0.7522
+    ],
+    [
+      "hound",
+      true,
+      -0.87057,
+      -0.66617
+    ],
+    [
+      "drake",
+      true,
+      -0.29943,
+      -0.17872
+    ],
+    [
+      "aurochs",
+      true,
+      -0.33082,
+      -0.05171
+    ],
+    [
+      "legion",
+      false,
+      -0.22993,
+      -0.22978
+    ],
+    [
+      "ash",
+      false,
+      -0.30875,
+      -0.2207
+    ],
+    [
+      "queen",
+      false,
+      -0.1563,
+      -0.14441
+    ],
+    [
+      "dusk",
+      false,
+      -0.27118,
+      -0.26206
+    ],
+    [
+      "lord",
+      false,
+      -0.31631,
+      -0.30552
+    ],
+    [
+      "ranger",
+      false,
+      -0.17122,
+      -0.15665
+    ],
+    [
+      "rogue",
+      false,
+      -0.48403,
+      -0.46791
+    ],
+    [
+      "deserter",
+      false,
+      -0.27495,
+      -0.26475
+    ],
+    [
+      "iron",
+      false,
+      -0.20588,
+      -0.22026
+    ],
+    [
+      "pilgrim",
+      false,
+      -0.13154,
+      -0.14838
+    ],
+    [
+      "arachnid",
+      false,
+      -0.72162,
+      -0.75398
+    ],
+    [
+      "hound",
+      false,
+      -0.17447,
+      -0.23849
+    ],
+    [
+      "drake",
+      false,
+      -0.32865,
+      -0.3165
+    ],
+    [
+      "aurochs",
+      false,
+      -0.11775,
+      0.00347
+    ],
+    [
+      "arachnid",
+      true,
+      -1.41434,
+      -1.4733
+    ],
+    [
+      "hound",
+      true,
+      -0.35793,
+      -0.48209
+    ],
+    [
+      "drake",
+      true,
+      -0.64938,
+      -0.64526
+    ],
+    [
+      "aurochs",
+      true,
+      -0.22219,
+      0.00599
+    ]
+  ],
+  "violations": 1331
+}

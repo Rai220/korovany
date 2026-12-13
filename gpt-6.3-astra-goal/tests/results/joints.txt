@@ -1,0 +1,4 @@
+Two independent rebuilds from folk.js matched. Only legion changed vs prior weights.
+8 joint maps 1029034 bytes
+bc0e792d10f6655a9400ab318d5a3ab56a2960dffc8d550088c7713b1543a4cb  assets/wild/folk.js
+23f413e41eaac96a1ceb03f45b8784c28bc43093d215f02691cd6e1128c9ba54  assets/wild/joints.js

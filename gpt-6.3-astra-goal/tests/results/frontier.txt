@@ -1,0 +1,29 @@
+157 verified files from 157 records
+Verified 97 / 97
+Pack animals 3021 KiB
+Pack folk 6396 KiB
+Pack places 6142 KiB
+Pack crags 2769 KiB
+Pack hall 1145 KiB
+Fire 1728272
+meadow 335 events 73.85 seconds -18.21 LUFS -3.75 dBFS
+echo 96 events 67.37 seconds -19.89 LUFS -7.43 dBFS
+charge 959 events 50.86 seconds -17.24 LUFS -3.08 dBFS
+watch 802 events 66.21 seconds -17.68 LUFS -4.06 dBFS
+IDENTICAL assets/wild/animals.js 59c7a738a04f1c28c534d51b1ac71a25586495fb3d2fdeee8d6c673593242820
+IDENTICAL assets/wild/cast.js 5cc64599878160f74b67b0d3292b4800d4a08c143ef6d0c3d0940be218ae370a
+IDENTICAL assets/wild/clouds.js a4b8b744b92d9115de4d0df3cf6233a55438ff1a9a7ed1da3e813df7277a3de5
+IDENTICAL assets/wild/crags.js f9897f12c8f44e9e475aeb4a1f672b8df9f5f35b0f01d17e3c891eee282f58b2
+IDENTICAL assets/wild/fire.js c7da7ed97cf42ede0779de218f68c79f60052de33bbd7ca71654ff800977496d
+IDENTICAL assets/wild/folk.js bc0e792d10f6655a9400ab318d5a3ab56a2960dffc8d550088c7713b1543a4cb
+IDENTICAL assets/wild/hall.js 4c30d9295a54073953b5b41e19762dd813f50fc7e233ca9dfa55c38cbd027006
+IDENTICAL assets/wild/heights.js aad8707ce6c30e83e61ce33990bee33e5af2faaa3f046377f2e0e5afb5dcec5e
+IDENTICAL assets/wild/loom.js bd22b9e39d69029ac37839ad1a33272d1410aa893e71de60febe41df58808fd8
+IDENTICAL assets/wild/needlework.js 4cd4e87b1960bfe2cee64aa36dd02129a29ba91f887772ceac7ae66a7b48a879
+IDENTICAL assets/wild/places.js 00122aaad5db20268d8e0a99e01171e369c3805176f810df9e8c252d2df14229
+IDENTICAL assets/wild/portrait.js 7f1dc84cdcc87ec9693df1a4aa15d9ffa1077eed9097ec7730ba208e6f666e40
+IDENTICAL assets/wild/strata.js 795c46d3b4a9083f7bab6acb31529cfdce5c4eff75624f9c349c0e159d145bbd
+IDENTICAL assets/wild/timbres.js f8edd70f9c1698de38d43db59e69a9b94b1e14df55bc9eee83ba798f6fd3e868
+IDENTICAL assets/wild/waves.js 323aef1511e81867325fa08751f55fa8fc5709084f1fcdb43813bb12aa765c0e
+IDENTICAL assets/music.js 1b55bb0d50a3cbebee540522e5a4ced42cfa33635cdd413519945ab7764993c4
+Verified 16 of 16 packs, byte for byte.
