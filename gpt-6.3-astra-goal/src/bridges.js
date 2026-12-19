@@ -9,6 +9,8 @@ class Causeway {
     this.tile = [];
     this.map = [];
     this.index = [];
+    this.distant = [];
+    this.spans = [];
     this.r = rng(19471);
   }
   slab(x, z, u, v, stone = false, brook = false, center = 0) {
@@ -54,10 +56,30 @@ class Causeway {
       lip = corners(0.002, taper * 0.796, 0.734);
     this.index.push(top[0], top[1], top[2], top[0], top[2], top[3]);
     rim(top, lip);
-    rim(lip, corners(0, 0.092, 0.19));
+    const skirt = corners(0, 0.092, 0.19);
+    rim(lip, skirt);
+    // At a distance only the slab top is resolved. Extend it to the outer
+    // rim, following the same curved profile, so the missing bevel leaves
+    // no daylight between boards. No extra calls to the layout RNG.
+    const far = this.p.length / 3;
+    for (let i = 0; i < 4; i++) {
+      const a = 3 * skirt[i],
+        b = 3 * top[i],
+        c = 2 * top[i];
+      const X = this.p[a],
+        Z = this.p[a + 2];
+      this.p.push(X, (brook ? brookDeck(X) : mainDeck(Z)) - 0.0017 + 0.004 * (seed - 0.5), Z);
+      this.rgb.push(this.rgb[b], this.rgb[b + 1], this.rgb[b + 2]);
+      this.tile.push(this.tile[b], this.tile[b + 1], this.tile[b + 2]);
+      this.map.push(this.map[c], this.map[c + 1]);
+    }
+    this.distant.push(far, far + 1, far + 2, far, far + 2, far + 3);
+  }
+  finishSpan(bounds) {
+    this.spans.push({ box: bounds, full: this.index.length, flat: this.distant.length });
   }
   all(parent) {
-    const g = sculptBase(this.p, this.index);
+    const g = sculptBase(this.p, this.index.concat(this.distant));
     g.userData.shared = false;
     g.setAttribute('color', new T.Float32BufferAttribute(this.rgb, 3));
     g.setAttribute('roadTile', new T.Float32BufferAttribute(this.tile, 3));
@@ -153,10 +175,110 @@ class Causeway {
     surface.receiveShadow = true;
     parent.add(surface);
     this.world.paving = surface;
+    pavingRanges(surface, this.spans, this.index, this.distant);
   }
 }
-function bridgeLamp(w, g, x, y, z) {
-  const lamp = group(g, x, y, z);
+
+const bridgeBasis = new T.Matrix4();
+// A single indexed draw for all visible decks. Prepack one layout with
+// every bevel, one with flat tops and one for each possible close crossing.
+// Only offsets change between the mirror, the player and the photo camera.
+// The original complete surface is restored for physics and picking.
+function pavingRanges(mesh, spans, full, flat) {
+  const g = mesh.geometry;
+  const packed = new Uint16Array(full.length * 2 + flat.length * spans.length);
+  packed.set(g.index.array);
+  let cursor = full.length + flat.length;
+  const layouts = [
+    [0, ...spans.map((s) => s.full)],
+    [full.length, ...spans.map((s) => s.flat + full.length)],
+  ];
+  const source = [g.index.array.subarray(0, full.length), g.index.array.subarray(full.length)];
+  for (let id = 0; id < spans.length; id++) {
+    const range = [cursor];
+    for (let i = 0; i < spans.length; i++) {
+      const k = Number(i !== id);
+      const offsets = layouts[k],
+        base = offsets[0];
+      const slice = source[k].subarray(offsets[i] - base, offsets[i + 1] - base);
+      packed.set(slice, cursor);
+      range.push((cursor += slice.length));
+    }
+    layouts.push(range);
+  }
+  g.setIndex(new T.BufferAttribute(packed, 1));
+  const complete = full.length;
+  g.setDrawRange(0, complete);
+  let first = 0,
+    end = spans.length,
+    previous = -1;
+  mesh.intersectsFrustum = function (frustum) {
+    first = 0;
+    end = spans.length;
+    if (!frustum.intersectsBox || !this.matrixWorld.equals(bridgeBasis))
+      return frustum.intersectsObject(this);
+    while (first < end && !frustum.intersectsBox(spans[first].box)) ++first;
+    while (first < end && !frustum.intersectsBox(spans[end - 1].box)) --end;
+    return first < end;
+  };
+  mesh.onBeforeRender = function (renderer, scene, eye) {
+    if (!this.frustumCulled || !this.matrixWorld.equals(bridgeBasis)) return;
+    const near = lowDetail ? 12 : budget.pressure ? 18 : 26;
+    let layout = 1;
+    for (let i = first; i < end; i++) {
+      const threshold = near + (previous === i ? 1.5 : 0);
+      if (spans[i].box.distanceToPoint(eye.position) >= threshold) continue;
+      if (layout > 1) {
+        layout = 0;
+        break;
+      }
+      layout = i + 2;
+    }
+    if (eye === camera) previous = layout - 2;
+    const range = layouts[layout];
+    g.setDrawRange(range[first], range[end] - range[first]);
+  };
+  mesh.onAfterRender = () => g.setDrawRange(0, complete);
+}
+
+// The baked frame starts with the load-bearing timbers and ends with
+// the handwork. Keep the same material and vertex buffers in all views.
+function bakeBridge(base, frame, fittings) {
+  let count = 0;
+  const tally = (o) => {
+    if (o.isMesh) count += o.geometry.index?.count ?? o.geometry.attributes.position.count;
+  };
+  frame.traverse(tally);
+  const coarse = count;
+  fittings.traverse(tally);
+  const medium = count;
+  const mesh = bakeCraft(base, 'wharf');
+  const g = mesh.geometry;
+  g.computeBoundingBox();
+  const box = g.boundingBox;
+  const full = g.attributes.position.count;
+  mesh.intersectsFrustum = function (view) {
+    return view.intersectsBox && this.matrixWorld.equals(bridgeBasis)
+      ? view.intersectsBox(box)
+      : view.intersectsObject(this);
+  };
+  let previous = 0;
+  const select = (eye) => {
+    const d = mesh.matrixWorld.equals(bridgeBasis) ? box.distanceToPoint(eye.position) : 0;
+    const close = (lowDetail ? 9 : budget.pressure ? 14 : 21) + (previous === 2 ? 1.5 : 0);
+    const far = (lowDetail ? 19 : budget.pressure ? 30 : 48) + (previous > 0 ? 2 : 0);
+    const tier = d < close ? 2 : d < far ? 1 : 0;
+    if (eye === camera) previous = tier;
+    g.setDrawRange(0, tier === 2 ? full : tier === 1 ? medium : coarse);
+  };
+  mesh.onBeforeRender = (renderer, scene, eye) => select(eye);
+  mesh.onBeforeShadow = () => select(camera);
+  mesh.onAfterShadow = mesh.onAfterRender = () => g.setDrawRange(0, full);
+  return mesh;
+}
+function bridgeLamp(w, g, x, y, z, fine) {
+  const lamp = group(g, x, y, z),
+    detail = group(fine, x, y, z);
   const gold = '#bd8140',
     iron = '#30282a';
   clad(cyl(lamp, iron, 0, 0.058, 0, 0.163, 0.241, 0.131, 8), inlay.beam);
@@ -164,7 +286,7 @@ function bridgeLamp(w, g, x, y, z) {
     const a = (i * PI) / 2;
     clad(
       rod(
-        lamp,
+        i % 2 ? detail : lamp,
         iron,
         [0.182 * sin(a), 0.061, 0.182 * cos(a)],
         [0.223 * sin(a), 0.676, 0.223 * cos(a)],
@@ -180,7 +302,7 @@ function bridgeLamp(w, g, x, y, z) {
   beacon(w, w.root, x, y + 0.112, z, 0.619);
   (w.bridgeLamps ??= []).push({ x, y: y + 0.337, z });
 }
-function royalCrossing(world, g, deck) {
+function royalCrossing(world, g, deck, fittings, fine) {
   const stone = '#827968',
     dark = '#5b544e',
     pale = '#a19886',
@@ -209,10 +331,10 @@ function royalCrossing(world, g, deck) {
       pier(x, y + 0.151, z, 0.583, 0.139, 0.713, pale);
       pier(x, y + 0.922, z, 0.641, 0.182, 0.799, pale);
       pier(x, y + 1.033, z, 0.536, 0.051, 0.669, dark);
-      cyl(g, band, x, y + 0.773, z, 0.346, 0.34, 0.048, 8);
-      if (face) bridgeLamp(world, g, x, y + 1.066, z);
+      cyl(fine, band, x, y + 0.773, z, 0.346, 0.34, 0.048, 8);
+      if (face) bridgeLamp(world, g, x, y + 1.066, z, fine);
       else {
-        const ring = group(g, x, y + 1.103, z);
+        const ring = group(fittings, x, y + 1.103, z);
         rock(ring, '#8a704d', 0, 0.137, 0, 0.191, 0.271, 0.191, 1);
         rock(ring, band, 0, 0.392, 0, 0.076, 0.154, 0.076);
       }
@@ -222,7 +344,7 @@ function royalCrossing(world, g, deck) {
       pier(x, y + 0.763, z + 1.54, 0.276, 0.092, 2.632, dark);
       for (let i = 0; i < 5; i++) {
         const dz = z + 0.521 + i * 0.508;
-        const a = clad(cyl(g, stone, x, y + 0.471, dz, 0.123, 0.113, 0.514, 8), inlay.sandstone);
+        const a = clad(cyl(fittings, stone, x, y + 0.471, dz, 0.123, 0.113, 0.514, 8), inlay.sandstone);
         a.scale.z *= 0.781;
         for (const t of [-1, 1]) pier(x, y + 0.479 + 0.202 * t, dz, 0.312, 0.104, 0.311);
       }
@@ -242,7 +364,7 @@ function royalCrossing(world, g, deck) {
   }
 }
 
-function woodCrossing(world, g, deck, x, u) {
+function woodCrossing(world, g, deck, x, u, fittings, fine) {
   const oak = '#7b4c30',
     beam = '#4f382a',
     iron = '#302b26';
@@ -261,7 +383,7 @@ function woodCrossing(world, g, deck, x, u) {
     if (j % 2 === 1)
       for (let side of [-1, 1]) {
         const nail = clad(
-          cyl(g, iron, x + side * (u - 0.497), mainDeck(z) + 0.001, z, 0.022, 0.026, 0.012, 5),
+          cyl(fine, iron, x + side * (u - 0.497), mainDeck(z) + 0.001, z, 0.022, 0.026, 0.012, 5),
           inlay.beam
         );
         nail.rotation.x = 0.005 * z;
@@ -273,14 +395,16 @@ function woodCrossing(world, g, deck, x, u) {
     for (let j = -3; j <= 3; j++) {
       const z = j * 2.659,
         y = mainDeck(z);
-      const post = group(g, d, y, z);
+      const post = group(g, d, y, z),
+        trim = group(fine, d, y, z),
+        cap = group(fittings, d, y, z);
       clad(box(post, beam, 0, -0.622, 0, 0.212, 3.324, 0.242), inlay.beam);
       if (j === 2 || j === -2) clad(box(g, beam, d, -0.443, z, 0.554, 1.654, 0.572), inlay.beam);
       for (const y of [0.081, 0.717, 0.959]) {
-        clad(box(post, iron, 0, y, 0, 0.238, 0.072, 0.26), inlay.beam);
-        cyl(post, '#9c7e54', 0, y + 0.044, 0, 0.162, 0.162, 0.017, 8);
+        clad(box(trim, iron, 0, y, 0, 0.238, 0.072, 0.26), inlay.beam);
+        cyl(trim, '#9c7e54', 0, y + 0.044, 0, 0.162, 0.162, 0.017, 8);
       }
-      clad(cyl(post, '#624327', 0, 1.061, 0, 0.113, 0.159, 0.111, 8), inlay.wood);
+      clad(cyl(cap, '#624327', 0, 1.061, 0, 0.113, 0.159, 0.111, 8), inlay.wood);
       if (j < 3) {
         const next = z + 2.659;
         const dy = mainDeck(next);
@@ -290,7 +414,7 @@ function woodCrossing(world, g, deck, x, u) {
           const t = i / 6;
           rope.push([d, mix(y, dy, t) + 0.608 - 0.356 * 4 * t * (1 - t), z + t * 2.659]);
         }
-        line3(g, '#8e6c46', rope, 0.025, 4);
+        line3(fittings, '#8e6c46', rope, 0.025, 4);
         clad(rod(g, beam, [d, y - 0.186, z], [d, dy - 0.186, next], 0.173, 0.167, 6), inlay.wood);
         clad(rod(g, beam, [d, y - 0.236, z], [d, dy - 1.18, next], 0.136, 0.116, 6), inlay.wood);
       }
@@ -303,11 +427,15 @@ function riverScene(world) {
   // Let the normal frustum test reject the ironwork of each span,
   // particularly in the shadow and water reflection passes.
   for (const x of [-81, -48, 0, 48, 81, null]) {
-    const g = group(world.root);
+    const base = group(world.root);
+    const g = group(base),
+      fittings = group(base),
+      fine = group(base);
     if (x == null) passOverBrook(g, world, deck);
-    else if (x === 0) royalCrossing(world, g, deck);
-    else woodCrossing(world, g, deck, x, abs(x) === 81 ? 2.24 : 2.387);
-    const structure = bakeCraft(g, 'wharf');
+    else if (x === 0) royalCrossing(world, g, deck, fittings, fine);
+    else woodCrossing(world, g, deck, x, abs(x) === 81 ? 2.24 : 2.387, fittings, fine);
+    const structure = bakeBridge(base, g, fittings);
+    deck.finishSpan(structure.geometry.boundingBox);
     structure.name = x == null ? 'Подвесной переход' : x ? 'Трактовый мост' : 'Каменная переправа';
   }
   deck.all(world.root);

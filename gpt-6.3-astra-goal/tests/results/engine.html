@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Корованы · Свет и детализация</title>
+<style>
+@font-face{font-family:Royal;src:url(../../assets/cormorant-garamond-cyrillic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Golos;src:url(../../assets/golos-text-cyrillic-500-normal.woff2)}
+@font-face{font-family:Golos;src:url(../../assets/golos-text-latin-500-normal.woff2);unicode-range:U+0000-00FF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 Golos,system-ui;color:#e5e4d9;background:radial-gradient(ellipse at 15% 10%,#312d24,transparent 49%),#101716;font-variant-numeric:tabular-nums}
+main{width:min(1240px,94vw);margin:0 auto;padding:34px 0}
+nav,header,footer,.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,footer,.row{justify-content:space-between}
+h1,h2{font-family:Royal,serif;color:#fce6be;line-height:1.12;font-weight:700;margin:0}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:30px}small{color:#ddb878;text-transform:uppercase;letter-spacing:.2em;font-size:11px}
+a,button{cursor:pointer;background:#131b1b;color:#fbe5bc;border:1px solid #ac8b574e;padding:.58em .93em;font:inherit;text-decoration:none;border-radius:2px}
+button[aria-pressed=true],a.main{background:#f1d294;border-color:#f1d294;color:#24231b}
+button:hover,a:hover{border-color:#ffe0a7}
+#views{margin:1.25em 0 .92em;gap:4px}#views button{background:none;border-color:transparent;font-size:14px}
+#views button[aria-pressed=true]{color:#abe5d3;border-color:#82c1b254;background:#344a42a6}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 338px;gap:23px;align-items:start}
+#film{aspect-ratio:8/5;overflow:hidden;position:relative;background:#0b1412;--cut:42%;isolation:isolate}
+#film img,#cut{position:absolute;inset:0;width:100%;height:100%;margin:0;pointer-events:none}
+#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#film small{position:absolute;top:12px;background:#0e1414d6;color:#fff0d5;padding:5px 10px;font-size:clamp(10px,1.2vw,12px);letter-spacing:.056em}
+#leftText{left:12px}#rightText{right:12px}
+#split{position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:#ffe9b9;box-shadow:0 1px 6px #0009}
+#split:after{content:'‹　›';position:absolute;left:1px;top:50%;white-space:nowrap;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;border:1px solid #fee8bd;width:42px;height:42px;background:#0a1517b8;color:#fee8bd;font-size:19px}
+#film #cut{cursor:ew-resize;opacity:0;pointer-events:auto;touch-action:pan-y}
+#film:focus-within{outline:2px solid #e0c285}
+.row{font-size:13px;color:#c7ccbe;margin-top:12px}
+#steps{gap:5px}
+#steps button{padding:.42em .87em}
+aside,article{color:#c1c7c0;font-size:14px}
+aside{background:#192220;border-top:2px solid #cfac72;padding:19px}
+aside h2{margin:.1em 0 .3em}
+#gain{font-size:33px;color:#9bd9c0;margin-right:6px;line-height:1.3}
+#notes{min-height:4.5em;margin:.69em 0}
+table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+td,th{padding:8px 0;border-bottom:1px solid #ffffff18;text-align:right;font-weight:400}
+th:first-child{text-align:left;color:#ece4ce;white-space:normal}
+td:last-child,th:last-child{color:#a2e1c8;padding-left:8px}
+article{display:grid;grid-template-columns:auto auto;column-gap:4vw;border-top:1px solid #d8b47747;margin-top:24px;padding:25px 0 14px}
+article p{margin:10px 0}footer{font-size:13px;justify-content:flex-start}
+@media(max-width:945px){.deck,article{grid-template-columns:minmax(0,1fr)}aside{padding:14px}aside #notes{min-height:0}header,article{row-gap:14px}nav{gap:4px}main{padding:16px 0}#modes button,#views button{padding:.5em .67em;font-size:13px}table{font-size:13px}.row{gap:12px}.main{font-size:13px}}
+@media(max-width:500px){#views button{flex:1 1 auto}#film small{top:6px;letter-spacing:0;padding:3px 5px}#leftText{left:5px}#rightText{right:5px}#film small{font-size:9px}#split:after{width:29px;height:29px;font-size:14px}#modes{width:100%}#modes button{flex:auto}table{font-size:11px}#views{margin-top:10px}td{padding-left:3px}#steps{margin:auto}footer a{flex:auto;text-align:center}}
+</style></head><body><main>
+<header><div><small>Корованы　/　Риззи и Небесный звон</small><h1>Свет и детализация</h1></div><nav id="modes" aria-label="Режим"></nav><a class="main" href="../../index.html">Играть</a></header>
+<nav id="views" aria-label="Место"></nav>
+<div class="deck"><section>
+<div id="film"><img id="new" alt=""><img id="old" alt=""><small id="leftText"></small><small id="rightText"></small><div id="split" aria-hidden="true"></div>
+<input type="range" min="0" max="100" value="42" id="cut" aria-label="Сравнить версии"></div>
+<div class="row"><span>Потяните границу между кадрами.</span><nav id="steps"><button data-v="100">До</button><button data-v="50">Пополам</button><button data-v="0">После</button></nav></div>
+</section><aside>
+<small>Сцена</small><h2 id="caption"></h2>
+<b id="gain"></b> треугольников
+<p id="notes"></p>
+<table><thead><tr><th>За кадр</th><th>До</th><th>После</th></tr></thead><tbody id="info"></tbody></table>
+</aside></div>
+<article>
+<section><h2>В игре на Apple M4 Pro</h2>
+<p>В семи сценах на Metal при окне 1728 × 1117 и DPR 2 получено 60,00 кадра/с до правок и 60,00 после. P95 составил 20,3 и 19,4 мс. Интервалов дольше 40 мс было 0 из 2752 и 0 из 2749 соответственно.</p>
+<p>В отдельном бою до гибели Углекрыла с озвучкой и камерой игрока получилось 59,99 кадра/с. Остальные задачи занимали в среднем 2,79 из 14 ядер. На другом оборудовании результат может отличаться.</p>
+<p>При программной отрисовке в SwiftShader на том же компьютере среднее время на четырёх участках составило 38,73 → 30,02 мс, разрешение 927 × 579 → 765 × 478. Нагрузка других программ составила 2,72 → 2,64 ядра.</p></section>
+<section><h2>Как сравнивали</h2>
+<p>¹ В таблице приведено время одного кадра в серии с принудительной синхронизацией в конце каждой группы из 16 кадров. Симуляция двигалась с шагом 1/60 с. Счётчики содержат все проходы, включая отражения и тени. Объём материалов учитывает только два массива текстур без уменьшенных копий.</p>
+<p>Для «Авто» и «Скорости» порядок запусков — старая версия, две новые, снова старая. В таблице усреднены медианы трёх групп за запуск. Дополнительные режимы «Кино» и «Эко» измерены по одному разу. Начальные координаты, погода и направление взгляда совпадают. Статистику кадров с обычной скоростью игры собирали отдельно.</p>
+</section></article>
+<footer><a href="engine/geometry.json">Геометрия</a><a href="engine/modes.json">Режимы</a><a href="engine/display.json">Кадры Metal</a><a href="engine/software.json">SwiftShader</a><a href="engine/hunt.json">Бой</a><a href="ground.html">Физика</a></footer>
+</main><script>(function inspect(sets) {
+  const el = (id) => document.getElementById(id);
+  const num = (n, d = 0) => n.toLocaleString('ru-RU', { maximumFractionDigits: d, minimumFractionDigits: d });
+  let mode = 0,
+    place = 0;
+  const revise = () => {
+    const selected = sets[mode],
+      scene = selected.data[place];
+    const [a, b] = scene.stats;
+    el('leftText').textContent = 'До · ' + selected.old;
+    el('rightText').textContent = 'После · ' + selected.title;
+    for (const [i, id] of ['old', 'new'].entries()) {
+      const img = el(id);
+      img.src = scene.photos[i];
+      img.alt = scene.title + ' · ' + (i ? 'после' : 'до');
+    }
+    el('caption').textContent = scene.title;
+    const metrics = [
+      ['Треугольников', 'triangles', 0],
+      ['Вызовов отрисовки', 'calls', 1],
+      ['Размер кадра', 'size'],
+      ['Материалы, МиБ', 'atlas', 0],
+      ['Время кадра¹, мс', 'submission', 2],
+      ['Другие задачи, ядер', 'other', 2],
+    ];
+    const row = ([title, key, dec]) => {
+      const value = (record) => (typeof record[key] === 'number' ? num(record[key], dec) : record[key]);
+      return '<tr><th>' + title + '</th><td>' + value(a) + '</td><td>' + value(b) + '</td></tr>';
+    };
+    el('info').innerHTML = metrics.map(row).join('');
+    el('gain').textContent = num(100 * (b.triangles / a.triangles - 1), 1) + ' %';
+    el('notes').textContent = {
+      auto: 'Свет на склонах и короткие лучи у камеры. Для замера зафиксирован исходный масштаб.',
+      full: 'Два кадра с проверкой глубины. История сбрасывается на резких поворотах. Дополнительная работа ради качества контуров.',
+      lite: 'Один проход без трассировки. Учитываются карта освещения и поза Риззи.',
+      eco: 'Сравнение с прежним режимом «Скорость». Разрешение снижено, в игре действует лимит 30 кадров/с.',
+    }[selected.mode];
+    for (const [id, index] of [
+      ['modes', mode],
+      ['views', place],
+    ])
+      [...el(id).children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+  };
+  const buttons = (id, items, fn) =>
+    items.forEach(({ title }, idx) => {
+      const b = document.createElement('button');
+      b.textContent = title;
+      b.onclick = () => {
+        fn(idx);
+        revise();
+      };
+      el(id).appendChild(b);
+    });
+  buttons('modes', sets, (k) => (mode = k));
+  buttons('views', sets[0].data, (k) => (place = k));
+  const slide = () => {
+    const v = +el('cut').value;
+    el('film').style.setProperty('--cut', v + '%');
+    el('leftText').hidden = v < 22;
+    el('rightText').hidden = v > 76;
+    el('split').hidden = v === 0 || v === 100;
+    el('cut').setAttribute('aria-valuetext', 'До ' + v + ' %, после ' + (100 - v) + ' %');
+  };
+  el('cut').oninput = slide;
+  for (const b of el('steps').children)
+    b.onclick = () => {
+      el('cut').value = b.dataset.v;
+      slide();
+    };
+  revise();
+  slide();
+})([{"title":"Авто","mode":"auto","old":"Авто","data":[{"title":"На закате","stats":[{"calls":478.3,"triangles":1711916,"size":"1280 × 800","scenes":2,"submission":5.35,"other":3.92,"cpu":1.53,"atlas":51.3,"pos":[-27,27]},{"calls":325.5,"triangles":1002078,"size":"1280 × 800","scenes":2,"submission":3.72,"other":3.56,"cpu":1.21,"atlas":41.3,"pos":[-27,27]}],"photos":["engine/A0-auto-sun.jpg","engine/B1-auto-sun.jpg"]},{"title":"Тракт","stats":[{"calls":340,"triangles":1175611,"size":"1280 × 800","scenes":2,"submission":4.48,"other":4.18,"cpu":1.48,"atlas":51.3,"pos":[-49,33]},{"calls":258,"triangles":778809,"size":"1280 × 800","scenes":2,"submission":3.74,"other":3.63,"cpu":1.28,"atlas":41.3,"pos":[-49,33]}],"photos":["engine/A0-auto-light.jpg","engine/B1-auto-light.jpg"]},{"title":"Переправа","stats":[{"calls":325.5,"triangles":997327,"size":"1280 × 800","scenes":2,"submission":4.69,"other":4.14,"cpu":1.62,"atlas":51.3,"pos":[-1.9989238318529297,11.016183465835928]},{"calls":210.3,"triangles":590846,"size":"1280 × 800","scenes":2,"submission":3.64,"other":4.75,"cpu":1.44,"atlas":41.3,"pos":[-1.9989238318529297,11.016183465835928]}],"photos":["engine/A0-auto-bridge.jpg","engine/B1-auto-bridge.jpg"]},{"title":"Серебролесье","stats":[{"calls":373,"triangles":1251148,"size":"1280 × 800","scenes":2,"submission":4.62,"other":4.64,"cpu":1.44,"atlas":51.3,"pos":[-83,-65]},{"calls":301.5,"triangles":847762,"size":"1280 × 800","scenes":2,"submission":4.08,"other":3.96,"cpu":1.22,"atlas":41.3,"pos":[-83,-65]}],"photos":["engine/A0-auto-forest.jpg","engine/B1-auto-forest.jpg"]},{"title":"Гроза","stats":[{"calls":453.4,"triangles":1666086,"size":"1280 × 800","scenes":2,"submission":5.9,"other":5.33,"cpu":1.82,"atlas":51.3,"pos":[-43,-5]},{"calls":343.6,"triangles":1055237,"size":"1280 × 800","scenes":2,"submission":4.5,"other":4.13,"cpu":1.51,"atlas":41.3,"pos":[-43,-5]}],"photos":["engine/A0-auto-storm.jpg","engine/B1-auto-storm.jpg"]},{"title":"Ферма","stats":[{"calls":392.7,"triangles":1422377,"size":"1280 × 800","scenes":2,"submission":5.32,"other":4.47,"cpu":1.66,"atlas":51.3,"pos":[-27.4,27.5]},{"calls":242.5,"triangles":840922,"size":"1280 × 800","scenes":2,"submission":3.94,"other":4.03,"cpu":1.44,"atlas":41.3,"pos":[-27.4,27.5]}],"photos":["engine/A0-auto-farm.jpg","engine/B1-auto-farm.jpg"]},{"title":"У форта","stats":[{"calls":352.8,"triangles":1328921,"size":"1280 × 800","scenes":2,"submission":5.01,"other":4.55,"cpu":1.6,"atlas":51.3,"pos":[48,20.29]},{"calls":234.8,"triangles":804402,"size":"1280 × 800","scenes":2,"submission":4.09,"other":4.99,"cpu":1.47,"atlas":41.3,"pos":[48,20.29]}],"photos":["engine/A0-auto-fort.jpg","engine/B1-auto-fort.jpg"]},{"title":"Ночь","stats":[{"calls":334,"triangles":1266745,"size":"1280 × 800","scenes":2,"submission":5.24,"other":5.64,"cpu":1.68,"atlas":51.3,"pos":[48,23]},{"calls":240,"triangles":795573,"size":"1280 × 800","scenes":2,"submission":3.52,"other":3.34,"cpu":1.25,"atlas":41.3,"pos":[48,23]}],"photos":["engine/A0-auto-watch.jpg","engine/B1-auto-watch.jpg"]}]},{"title":"Кино","mode":"full","old":"Авто","data":[{"title":"На закате","stats":[{"calls":478.3,"triangles":1711916,"size":"1280 × 800","scenes":2,"submission":5.35,"other":3.92,"cpu":1.53,"atlas":51.3,"pos":[-27,27]},{"calls":326.5,"triangles":1002079,"size":"1280 × 800","scenes":1,"submission":3.93,"other":3.92,"cpu":1.3,"atlas":41.3,"pos":[-27,27]}],"photos":["engine/A0-auto-sun.jpg","engine/B0-full-sun.jpg"]},{"title":"Тракт","stats":[{"calls":340,"triangles":1175611,"size":"1280 × 800","scenes":2,"submission":4.48,"other":4.18,"cpu":1.48,"atlas":51.3,"pos":[-49,33]},{"calls":259,"triangles":778810,"size":"1280 × 800","scenes":1,"submission":3.4,"other":3.19,"cpu":1.18,"atlas":41.3,"pos":[-49,33]}],"photos":["engine/A0-auto-light.jpg","engine/B0-full-light.jpg"]},{"title":"Переправа","stats":[{"calls":325.5,"triangles":997327,"size":"1280 × 800","scenes":2,"submission":4.69,"other":4.14,"cpu":1.62,"atlas":51.3,"pos":[-1.9989238318529297,11.016183465835928]},{"calls":211.3,"triangles":590847,"size":"1280 × 800","scenes":1,"submission":3.66,"other":3.66,"cpu":1.48,"atlas":41.3,"pos":[-1.9989238318529297,11.016183465835928]}],"photos":["engine/A0-auto-bridge.jpg","engine/B0-full-bridge.jpg"]},{"title":"Серебролесье","stats":[{"calls":373,"triangles":1251148,"size":"1280 × 800","scenes":2,"submission":4.62,"other":4.64,"cpu":1.44,"atlas":51.3,"pos":[-83,-65]},{"calls":302.5,"triangles":847763,"size":"1280 × 800","scenes":1,"submission":3.83,"other":3.58,"cpu":1.13,"atlas":41.3,"pos":[-83,-65]}],"photos":["engine/A0-auto-forest.jpg","engine/B0-full-forest.jpg"]},{"title":"Гроза","stats":[{"calls":453.4,"triangles":1666086,"size":"1280 × 800","scenes":2,"submission":5.9,"other":5.33,"cpu":1.82,"atlas":51.3,"pos":[-43,-5]},{"calls":344.6,"triangles":1055238,"size":"1280 × 800","scenes":1,"submission":4.22,"other":3.09,"cpu":1.32,"atlas":41.3,"pos":[-43,-5]}],"photos":["engine/A0-auto-storm.jpg","engine/B0-full-storm.jpg"]},{"title":"Ферма","stats":[{"calls":392.7,"triangles":1422377,"size":"1280 × 800","scenes":2,"submission":5.32,"other":4.47,"cpu":1.66,"atlas":51.3,"pos":[-27.4,27.5]},{"calls":243.5,"triangles":840923,"size":"1280 × 800","scenes":1,"submission":3.71,"other":3.16,"cpu":1.34,"atlas":41.3,"pos":[-27.4,27.5]}],"photos":["engine/A0-auto-farm.jpg","engine/B0-full-farm.jpg"]},{"title":"У форта","stats":[{"calls":352.8,"triangles":1328921,"size":"1280 × 800","scenes":2,"submission":5.01,"other":4.55,"cpu":1.6,"atlas":51.3,"pos":[48,20.29]},{"calls":235.3,"triangles":804021,"size":"1280 × 800","scenes":1,"submission":3.7,"other":3.51,"cpu":1.29,"atlas":41.3,"pos":[48,20.29]}],"photos":["engine/A0-auto-fort.jpg","engine/B0-full-fort.jpg"]},{"title":"Ночь","stats":[{"calls":334,"triangles":1266745,"size":"1280 × 800","scenes":2,"submission":5.24,"other":5.64,"cpu":1.68,"atlas":51.3,"pos":[48,23]},{"calls":241,"triangles":795574,"size":"1280 × 800","scenes":1,"submission":3.81,"other":4.69,"cpu":1.33,"atlas":41.3,"pos":[48,23]}],"photos":["engine/A0-auto-watch.jpg","engine/B0-full-watch.jpg"]}]},{"title":"Скорость","mode":"lite","old":"Скорость","data":[{"title":"На закате","stats":[{"calls":189,"triangles":311147,"size":"1248 × 780","scenes":2,"submission":3.16,"other":3.79,"cpu":1.32,"atlas":51.3,"pos":[-27,27]},{"calls":158,"triangles":258028,"size":"1248 × 780","scenes":2,"submission":2.58,"other":3.68,"cpu":1.11,"atlas":13.8,"pos":[-27,27]}],"photos":["engine/A0-lite-sun.jpg","engine/B1-lite-sun.jpg"]},{"title":"Тракт","stats":[{"calls":152,"triangles":217202,"size":"1248 × 780","scenes":2,"submission":2.86,"other":3.44,"cpu":1.31,"atlas":51.3,"pos":[-49,33]},{"calls":127,"triangles":167529,"size":"1248 × 780","scenes":2,"submission":2.54,"other":3.55,"cpu":1.16,"atlas":13.8,"pos":[-49,33]}],"photos":["engine/A0-lite-light.jpg","engine/B1-lite-light.jpg"]},{"title":"Переправа","stats":[{"calls":137.4,"triangles":138455,"size":"1248 × 780","scenes":2,"submission":3.46,"other":4.58,"cpu":1.75,"atlas":51.3,"pos":[-1.9989238318529297,11.016183465835928]},{"calls":110.2,"triangles":98624,"size":"1248 × 780","scenes":2,"submission":2.63,"other":4.48,"cpu":1.3,"atlas":13.8,"pos":[-1.9989238318529297,11.016183465835928]}],"photos":["engine/A0-lite-bridge.jpg","engine/B1-lite-bridge.jpg"]},{"title":"Серебролесье","stats":[{"calls":191,"triangles":320430,"size":"1248 × 780","scenes":2,"submission":3.03,"other":3.34,"cpu":1.28,"atlas":51.3,"pos":[-83,-65]},{"calls":154,"triangles":262737,"size":"1248 × 780","scenes":2,"submission":2.42,"other":3.56,"cpu":1.06,"atlas":13.8,"pos":[-83,-65]}],"photos":["engine/A0-lite-forest.jpg","engine/B1-lite-forest.jpg"]},{"title":"Гроза","stats":[{"calls":186.5,"triangles":292572,"size":"1248 × 780","scenes":2,"submission":3.53,"other":5.51,"cpu":1.57,"atlas":51.3,"pos":[-43,-5]},{"calls":160.5,"triangles":238800,"size":"1248 × 780","scenes":2,"submission":2.88,"other":5.04,"cpu":1.28,"atlas":13.8,"pos":[-43,-5]}],"photos":["engine/A0-lite-storm.jpg","engine/B1-lite-storm.jpg"]},{"title":"Ферма","stats":[{"calls":163,"triangles":272145,"size":"1248 × 780","scenes":2,"submission":3.45,"other":4.82,"cpu":1.54,"atlas":51.3,"pos":[-27.4,27.5]},{"calls":142,"triangles":216430,"size":"1248 × 780","scenes":2,"submission":3.12,"other":3.75,"cpu":1.39,"atlas":13.8,"pos":[-27.4,27.5]}],"photos":["engine/A0-lite-farm.jpg","engine/B1-lite-farm.jpg"]},{"title":"У форта","stats":[{"calls":159,"triangles":227175,"size":"1248 × 780","scenes":2,"submission":3.41,"other":5.38,"cpu":1.49,"atlas":51.3,"pos":[48,20.29]},{"calls":134,"triangles":184217,"size":"1248 × 780","scenes":2,"submission":3.13,"other":5.13,"cpu":1.37,"atlas":13.8,"pos":[48,20.29]}],"photos":["engine/A0-lite-fort.jpg","engine/B1-lite-fort.jpg"]},{"title":"Ночь","stats":[{"calls":157,"triangles":229644,"size":"1248 × 780","scenes":2,"submission":3.35,"other":5.42,"cpu":1.5,"atlas":51.3,"pos":[48,23]},{"calls":133,"triangles":187610,"size":"1248 × 780","scenes":2,"submission":2.8,"other":4.7,"cpu":1.24,"atlas":13.8,"pos":[48,23]}],"photos":["engine/A0-lite-watch.jpg","engine/B1-lite-watch.jpg"]}]},{"title":"Эко","mode":"eco","old":"Скорость","data":[{"title":"На закате","stats":[{"calls":189,"triangles":311147,"size":"1248 × 780","scenes":2,"submission":3.16,"other":3.79,"cpu":1.32,"atlas":51.3,"pos":[-27,27]},{"calls":158,"triangles":257876,"size":"926 × 578","scenes":1,"submission":2.51,"other":3.55,"cpu":1.07,"atlas":6,"pos":[-27,27]}],"photos":["engine/A0-lite-sun.jpg","engine/B0-eco-sun.jpg"]},{"title":"Тракт","stats":[{"calls":152,"triangles":217202,"size":"1248 × 780","scenes":2,"submission":2.86,"other":3.44,"cpu":1.31,"atlas":51.3,"pos":[-49,33]},{"calls":127,"triangles":167185,"size":"926 × 578","scenes":1,"submission":2.51,"other":2.73,"cpu":1.09,"atlas":6,"pos":[-49,33]}],"photos":["engine/A0-lite-light.jpg","engine/B0-eco-light.jpg"]},{"title":"Переправа","stats":[{"calls":137.4,"triangles":138455,"size":"1248 × 780","scenes":2,"submission":3.46,"other":4.58,"cpu":1.75,"atlas":51.3,"pos":[-1.9989238318529297,11.016183465835928]},{"calls":110.2,"triangles":98287,"size":"926 × 578","scenes":1,"submission":2.49,"other":4.23,"cpu":1.21,"atlas":6,"pos":[-1.9989238318529297,11.016183465835928]}],"photos":["engine/A0-lite-bridge.jpg","engine/B0-eco-bridge.jpg"]},{"title":"Серебролесье","stats":[{"calls":191,"triangles":320430,"size":"1248 × 780","scenes":2,"submission":3.03,"other":3.34,"cpu":1.28,"atlas":51.3,"pos":[-83,-65]},{"calls":154,"triangles":262617,"size":"926 × 578","scenes":1,"submission":2.38,"other":2.36,"cpu":1.1,"atlas":6,"pos":[-83,-65]}],"photos":["engine/A0-lite-forest.jpg","engine/B0-eco-forest.jpg"]},{"title":"Гроза","stats":[{"calls":186.5,"triangles":292572,"size":"1248 × 780","scenes":2,"submission":3.53,"other":5.51,"cpu":1.57,"atlas":51.3,"pos":[-43,-5]},{"calls":160.5,"triangles":238430,"size":"926 × 578","scenes":1,"submission":2.61,"other":3.37,"cpu":1.18,"atlas":6,"pos":[-43,-5]}],"photos":["engine/A0-lite-storm.jpg","engine/B0-eco-storm.jpg"]},{"title":"Ферма","stats":[{"calls":163,"triangles":272145,"size":"1248 × 780","scenes":2,"submission":3.45,"other":4.82,"cpu":1.54,"atlas":51.3,"pos":[-27.4,27.5]},{"calls":142,"triangles":216178,"size":"926 × 578","scenes":1,"submission":2.99,"other":4.12,"cpu":1.38,"atlas":6,"pos":[-27.4,27.5]}],"photos":["engine/A0-lite-farm.jpg","engine/B0-eco-farm.jpg"]},{"title":"У форта","stats":[{"calls":159,"triangles":227175,"size":"1248 × 780","scenes":2,"submission":3.41,"other":5.38,"cpu":1.49,"atlas":51.3,"pos":[48,20.29]},{"calls":134,"triangles":183809,"size":"926 × 578","scenes":1,"submission":2.76,"other":3.15,"cpu":1.28,"atlas":6,"pos":[48,20.29]}],"photos":["engine/A0-lite-fort.jpg","engine/B0-eco-fort.jpg"]},{"title":"Ночь","stats":[{"calls":157,"triangles":229644,"size":"1248 × 780","scenes":2,"submission":3.35,"other":5.42,"cpu":1.5,"atlas":51.3,"pos":[48,23]},{"calls":133,"triangles":187234,"size":"926 × 578","scenes":1,"submission":2.54,"other":3.58,"cpu":1.17,"atlas":6,"pos":[48,23]}],"photos":["engine/A0-lite-watch.jpg","engine/B0-eco-watch.jpg"]}]}])</script></body></html>

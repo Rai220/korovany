@@ -1,5 +1,7 @@
 'use strict';
 const symbols = {
+  picture:
+    'M3 6h6m4 0h8M3 12h12m4 0h2M3 18h2m4 0h12M13 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M9 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   play: 'M7 4l13 8-13 8z',
   evade: 'M3 15c1-6 5-9 10-9a8 8 0 1 1-6.6 12 M12 2l4 4-4 4 M4 18h6 M2 21h4',
   stop: 'M5 5h14v14H5z',
@@ -73,6 +75,9 @@ function menuInit() {
   $('cast').innerHTML = icon('voices') + 'Голоса';
   $('controls').innerHTML = icon('key') + 'Управление';
   $('tools').innerHTML =
+    '<button class="round" id="graphics" title="Графика · F2" aria-label="Графика">' +
+    icon('picture') +
+    '</button>' +
     '<button class="round" id="sound" aria-label="Звук">' +
     icon('mute') +
     '</button><button class="round" id="full" title="Полный экран" aria-label="Полный экран">' +
@@ -87,43 +92,12 @@ function selectRole(i) {
   menuView.select(i);
   Array.from($('roles').children).forEach((b, j) => b.setAttribute('aria-pressed', i === campaignOrder[j]));
 }
-let lastTime = performance.now(),
-  lastDraw = -Infinity;
-function frame(now) {
-  ui.booth?.update();
-  if (ui.listeningBack) refreshMemoryButtons(ui);
-  // Redraw the backdrop less often while a dialog covers the game.
-  if (ui.screen && !album && now - lastDraw < (ui.conversation ? (lowDetail ? 31 : 0) : 250)) {
-    controller.poll(0.016);
-    if (!ui.conversation) lastTime = now;
-    requestAnimationFrame(frame);
-    return;
-  }
-  lastDraw = now;
-  const delta = now - lastTime,
-    entered = performance.now();
-  const dt = clamp(delta / 1000, 0, 0.1);
-  lastTime = now;
-  clock += dt;
-  controller.poll(dt);
-  if (album) album.update(dt);
-  else if (menuView) menuView.update(clock, dt);
-  else if (ui.conversation) ui.conversation.update(dt);
-  // Slow devices still follow the spoken prologue. Never pass the longer
-  // presentation interval into the physics or combat integrators.
-  else if (game) game.tick(dt, clamp(delta / 1000, 0, 0.423));
-  ui.audio.music();
-  if (game) {
-    drawScene();
-    if (!ui.screen && !document.hidden && !album) budget.measure(delta, performance.now() - entered);
-  }
-  requestAnimationFrame(frame);
-}
 async function boot() {
   try {
     initRenderer();
     budget.read();
     await Promise.all([
+      voiceLibrary.offline(),
       prepareHero(),
       ignite(),
       prepareCollection(),
@@ -342,6 +316,7 @@ class Interface {
     this.close();
     this.resumeButton();
     if (world) world.dispose();
+    cinema?.release();
     game = null;
     world = null;
     $('hud').hidden = true;
@@ -435,7 +410,11 @@ class Interface {
       wide = false;
     const button = (id, caption) => action(id, caption, 'primary');
     const roomPanel = inside ? indoorPanel(screen, inside) : null;
-    if (screen === 'trials') {
+    if (screen === 'graphics') {
+      h = 'Графика';
+      label = 'Риззи и Небесный звон';
+      body = videoOptions();
+    } else if (screen === 'trials') {
       h = 'Поединки';
       label = 'Каменный круг';
       wide = true;
@@ -484,16 +463,9 @@ class Interface {
         (!inside ? action('herds', icon('herd') + ' Мои корованы') : '') +
         action('listening', icon('voices') + 'Голоса долины') +
         '<div class="actions two" style="margin:0">' +
-        action(
-          'quality',
-          lowDetail ? 'Графика · Скорость' : budget.automatic ? 'Графика · Авто' : 'Графика · Полная'
-        ) +
-        action(
-          'resolution',
-          !lowDetail && budget.automatic ? 'Фиксировать разрешение' : 'Автоподбор разрешения'
-        ) +
-        '</div>' +
-        '</div>';
+        action('graphics', icon('picture') + ' Графика · ' + modeTitles[budget.preset]) +
+        action('quality', lowDetail ? 'Включить Авто' : 'Быстрый режим') +
+        '</div></div>';
     } else if (screen === 'extras') {
       h = 'Действия';
       label = 'Риззи';
@@ -752,6 +724,7 @@ class Interface {
   }
 
   perform(a) {
+    if (a === 'graphics' || this.screen === 'graphics') return changeVideo(a);
     if (a === 'oath') return pledge(game);
     if (a === 'rehearse') return this.launch(3, practiceState());
     if (a === 'back' && game?.s.practice) {
@@ -903,16 +876,10 @@ class Interface {
     else if (a === 'restart') this.launch(menuView.id);
     else if (a === 'revive') game.respawn();
     else if (a === 'resolution' || a === 'quality') {
-      if (a === 'quality') lowDetail = !lowDetail;
-      else {
-        budget.automatic = lowDetail || !budget.automatic;
-        lowDetail = false;
-      }
-      budget.choose(0);
-      budget.save();
-      (inside ? world.outside : world).grove.last = null;
-      resize();
-      world.update(game.p, game.s.time);
+      budget.setPreset(
+        a === 'quality' ? (lowDetail ? 'auto' : 'lite') : !lowDetail && budget.automatic ? 'full' : 'auto'
+      );
+      refreshVideo();
       this.open('pause');
     } else if (a === 'music' || a === 'voices') {
       const k = a + 'On';
@@ -951,8 +918,14 @@ class Interface {
     if (code === 'KeyE' && this.screen === 'resident' && game?.people.id === 0 && showBell(game))
       return pledge(game);
     if (this.launching) return;
+    if (code === 'F2' && !album && (!this.screen || this.screen === 'pause' || this.screen === 'graphics')) {
+      if (this.screen === 'graphics') this.perform('back');
+      else this.open('graphics');
+      return;
+    }
     if (code === 'F3' && game) {
       budget.counter = !budget.counter;
+      budget.save();
       budget.resetSamples();
       budget.label();
       return;
@@ -1080,6 +1053,7 @@ class Interface {
     };
     $('archive').onclick = () => this.open('archive');
     $('resume').onclick = () => this.reload();
+    $('graphics').onclick = () => this.open('graphics');
     $('sound').onclick = () => this.audio.toggle();
     $('cast').onclick = () => this.open('listening');
     $('trials').innerHTML = icon('blades') + ' Поединки';
@@ -1118,7 +1092,7 @@ class Interface {
       if (this.booth && e.target.tagName === 'INPUT' && e.code !== 'Escape') return;
       if (
         (game && e.code === 'Tab' && (!this.screen || this.screen === 'journal')) ||
-        ['F3', 'Space', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.code)
+        ['F2', 'F3', 'Space', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.code)
       )
         e.preventDefault();
       if (e.code === 'Enter' && e.target.tagName === 'BUTTON') return;
@@ -1388,9 +1362,12 @@ class Interface {
     );
     const heading = ((((PI - s.yaw) / TAU) % 1) + 1) % 1;
     const compass = $('compass').children;
-    for (let i = 0; i < 32; i++) {
-      let dx = (((i / 32 - heading + 1.5) % 1) - 0.5) * 360;
-      compass[i].style.left = 50 + dx * 0.86 + '%';
+    if (this.lastHeading !== heading) {
+      this.lastHeading = heading;
+      for (let i = 0; i < 32; i++) {
+        const dx = (((i / 32 - heading + 1.5) % 1) - 0.5) * 360;
+        compass[i].style.left = 50 + dx * 0.86 + '%';
+      }
     }
     if (!s.trial && (this.lastMap < s.time || s.time === 0)) {
       drawMap(false);

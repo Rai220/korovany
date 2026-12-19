@@ -9,6 +9,9 @@
     "test:profile": "node tests/profile.cjs",
     "test:files": "node tests/files.cjs",
     "test:session": "node tests/session.cjs",
+    "test:render": "node tests/session.cjs engine device visibility",
+    "test:animation": "node tests/jitter.cjs",
+    "bench:render": "node tests/engine-bench.cjs",
     "test:field": "node tests/field-falls.cjs",
     "test:reports": "node tests/reports.cjs"
   },

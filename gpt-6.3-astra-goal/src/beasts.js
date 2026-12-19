@@ -50,7 +50,7 @@ function beastLabel(n) {
 }
 function clearMarks(a) {
   if (!a.marks) return;
-  for (const m of a.marks) disposeTree(m);
+  for (const m of a.marks) recycleWarning(m);
   a.marks = null;
 }
 function trackDanger(n, a) {

@@ -136,10 +136,12 @@ function distantSlopes() {
   mat.userData.summit = true;
   return mat;
 }
-function farRange(parent) {
+// The outer ring and its atlas are permanent. Share the two index
+// buffers across all 32 radial strips and keep the immutable vertex
+// buffers alive across saves, duels, and changes of the active material.
+function mountainStrips() {
+  if (mountains.strips) return mountains.strips;
   const { height, step, n, span } = mountains;
-  const ranges = [];
-  const material = distantSlopes();
   const sample = (x, z) => {
     const fx = (x + span) / step,
       fz = (z + span) / step;
@@ -150,49 +152,84 @@ function farRange(parent) {
       v = fz - iz;
     return mix(mix(height[i], height[i + 1], u), mix(height[i + n], height[i + n + 1], u), v) / 201;
   };
-  // Match every vertex along the existing heightfield. The rest of the
-  // foothills use progressively larger steps, split for frustum culling.
   const parts = 8,
     width = (FIELD * 2) / parts,
-    rows = 69;
+    rows = 69,
+    band = 3;
+  const idx = [],
+    coarse = [],
+    detailed = [],
+    reduced = [],
+    stride = width + 1;
+  for (let row = 0; row <= rows; row++) {
+    if (row % band === 0) {
+      detailed.push(idx.length);
+      reduced.push(coarse.length);
+    }
+    if (row === rows) break;
+    for (let k = 0; k < width; k++) {
+      const i = k + row * stride;
+      idx.push(i, i + 1, i + stride, i + stride, i + 1, i + stride + 1);
+      if (row % band === 0 && k % 2 === 0) {
+        const d = stride * band;
+        // Keep every metre at the join to the playable height field.
+        if (row === 0) coarse.push(i, i + 1, i + d, i + 1, i + 2, i + d);
+        else coarse.push(i, i + 2, i + d);
+        coarse.push(i + d, i + 2, i + d + 2);
+      }
+    }
+  }
+  const high = new T.Uint16BufferAttribute(idx, 1),
+    low = new T.Uint16BufferAttribute(coarse, 1);
+  const strips = [];
   for (let side = 0; side < 4; side++)
     for (let part = 0; part < parts; part++) {
       const geo = new T.BufferGeometry(),
-        v = [],
-        idx = [],
-        coarse = [];
-      for (let row = 0; row <= rows; row++)
+        v = new Float32Array(3 * stride * (rows + 1)),
+        limits = [];
+      const sign = side < 2 ? 1 : -1;
+      for (let row = 0; row <= rows; row++) {
+        const beyond = 267 * (row / rows) ** 1.22,
+          a = FIELD + beyond;
+        const f = smooth(0, 27, beyond);
         for (let k = 0; k <= width; k++) {
-          const beyond = 267 * (row / rows) ** 1.22;
-          const t = -FIELD + part * width + k,
-            a = FIELD + beyond,
-            b = (t * a) / FIELD;
-          const x = [b, a, -b, -a][side],
-            z = [-a, b, a, -b][side];
-          const y = mix(altitude((x * FIELD) / a, (z * FIELD) / a), sample(x, z), smooth(0, 27, beyond));
-          v.push(x, y, z);
-          const i = k + row * (width + 1),
-            other = width + 1;
-          if (row < rows && k < width) idx.push(i, i + 1, i + other, i + other, i + 1, i + other + 1);
-          if (row % 3 === 0 && k % 2 === 0 && row < rows && k < width) {
-            const d = other * 3;
-            // Keep every metre of the join to the playable height field.
-            if (row === 0) coarse.push(i, i + 1, i + d, i + 1, i + 2, i + d);
-            else coarse.push(i, i + 2, i + d);
-            coarse.push(i + d, i + 2, i + d + 2);
-          }
+          const b = ((-FIELD + part * width + k) * a) / FIELD;
+          const x = sign * (side % 2 ? a : b),
+            z = sign * (side % 2 ? b : -a);
+          const j = 3 * (row * stride + k);
+          v[j] = x;
+          v[j + 1] = mix(altitude((x * FIELD) / a, (z * FIELD) / a), sample(x, z), f);
+          v[j + 2] = z;
         }
-      geo.setAttribute('position', new T.Float32BufferAttribute(v, 3));
-      geo.setIndex(idx);
+        // Account for the intermediate ridges at both resolutions.
+        if (row > 0 && row % band === 0) {
+          const lo = (row - band) * stride * 3,
+            hi = (row + 1) * stride * 3;
+          const box = new T.Box3().setFromArray(v.subarray(lo, hi));
+          limits.push(box.expandByScalar(0.037));
+        }
+      }
+      geo.setAttribute('position', new T.BufferAttribute(v, 3));
+      geo.setIndex(high);
       geo.computeVertexNormals();
-      const high = geo.index,
-        low = new T.Uint16BufferAttribute(coarse, 1);
-      const q = mesh(parent, geo, material);
-      q.castShadow = q.receiveShadow = false;
-      // Select indices before the render queue binds vertex/index buffers.
-      ranges.push({ geo, high, low, material });
+      geo.userData.shared = true;
+      strips.push({ geo, high, low, limits, detailed, reduced });
     }
-  return ranges;
+  return (mountains.strips = strips);
+}
+function farRange(parent) {
+  const material = distantSlopes();
+  return mountainStrips().map(({ geo, high, low, limits, detailed, reduced }) => {
+    geo.index = high;
+    const q = mesh(parent, geo, material);
+    q.castShadow = q.receiveShadow = false;
+    // Rasterise the high mountain material after the opaque foreground
+    // so concealed slopes can fail the early depth test.
+    q.renderOrder = 5;
+    const offsets = Uint32Array.from(detailed);
+    clipTerrainStrip(q, limits, offsets);
+    return { geo, high, low, material, offsets, detailed, reduced };
+  });
 }
 
 function gradePeaks(w) {
@@ -202,5 +239,8 @@ function gradePeaks(w) {
   ranges[0].material.uniforms.valleyMist.value = scene.fog.density;
   if (w.roughHorizon === budget.pressure) return;
   w.roughHorizon = budget.pressure;
-  for (const r of ranges) r.geo.index = w.roughHorizon ? r.low : r.high;
+  for (const r of ranges) {
+    r.geo.index = w.roughHorizon ? r.low : r.high;
+    r.offsets.set(w.roughHorizon ? r.reduced : r.detailed);
+  }
 }

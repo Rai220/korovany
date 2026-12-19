@@ -1,0 +1,3 @@
+engine 1360 px, comparisons 32 JPEG 48 overflow 0
+engine 390 px, comparisons 32 JPEG 48 overflow 0
+engine 320 px, comparisons 32 JPEG 48 overflow 0

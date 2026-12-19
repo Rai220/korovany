@@ -1,143 +1,3 @@
-'use strict';
-// Linear-light lens response. Keep geometry, labels and the UI at separate
-// resolutions. Subpixel AA is evaluated on the HDR image before grading.
-const opticalPass = `
- uniform sampler2D beauty,depthMap,bloom,halo,eddy,airLight;
- uniform float airLive;
- uniform vec2 pixel,clipRange,sunUV;
- uniform vec4 heat;
- uniform float glare,tick,rain,day,room,stormFlash,focus,aperture,exposure;
- varying vec2 coord;
- float zAt(vec2 p){
-   return clipRange.x*clipRange.y/(clipRange.y-texture2D(depthMap,p).r*(clipRange.y-clipRange.x));
- }
- float filmLuma(vec3 p){return dot(p,vec3(.234,.685,.081));}
- float trace(vec2 p){return sqrt(max(.0,filmLuma(texture2D(beauty,p).rgb)));}
- vec3 antialias(vec2 uv){
-    vec2 r=pixel*.683;
-    vec3 c=texture2D(beauty,uv).rgb;
-    float y=sqrt(max(.0,filmLuma(c)));
-    float nw=trace(uv+vec2(-r.x,r.y)),ne=trace(uv+r);
-    float sw=trace(uv-r),se=trace(uv+vec2(r.x,-r.y));
-    float lo=min(y,min(min(nw,ne),min(sw,se))),hi=max(y,max(max(nw,ne),max(sw,se)));
-    float range=hi-lo;
-    if(range<max(.042,.112*hi))return c;
-    vec2 dir=vec2(nw+ne-sw-se,ne+se-nw-sw);
-    float edge=max(.00391,(nw+ne+se+sw)*.034);
-    dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+edge),vec2(-5.6),vec2(5.6))*pixel;
-    vec3 first=.5*(texture2D(beauty,uv-dir*.1667).rgb+texture2D(beauty,uv+dir*.1667).rgb);
-    vec3 second=.5*first+.25*(texture2D(beauty,uv-dir*.487).rgb+texture2D(beauty,uv+dir*.487).rgb);
-    float candidate=sqrt(max(.0,filmLuma(second)));
-    vec3 finalColor=(candidate<lo||candidate>hi)?first:second;
-    return mix(c,finalColor,smoothstep(.031,.24,range)*.824);
- }
- float occ(float z,float tap){
-   return smoothstep(.002,.048,z-tap)*(1.-smoothstep(.168,.527,z-tap));
- }
- float contact(vec2 p,float z){
-    float ao=0.;
-    if(z>26.)return ao;
-    vec2 off=pixel*clamp(.226/(pixel.y*z),2.3,44.);
-    for(int i=0;i<6;i++){
-       float phi=float(i)*1.226+.136;
-       vec2 q=off*vec2(cos(phi),sin(phi))*(.092+.101*float(i));
-       float m=zAt(p+q),n=zAt(p-q);
-       float w=smoothstep(.002,.079,z-(m+n)*.5);
-       ao+=(occ(z,m)+occ(z,n))*w;
-    }
-    return clamp(ao*.126,.0,.78)*(1.-smoothstep(11.,26.,z));
- }
- vec3 defocus(vec2 p,vec3 src,float z){
-    float coc=aperture*clamp(1.-focus/max(.01,z),-.54,1.);
-    float blur=abs(coc);
-    if(blur<.47)return src;
-    vec3 mixColor=src;
-    float weight=1.;
-    for(int i=0;i<14;i++){
-       float a=float(i)*2.39996+.244;
-       vec2 at=p+pixel*blur*vec2(cos(a),sin(a))*sqrt((float(i)+.5)/14.);
-       float ref=zAt(at);
-       float blocked=smoothstep(.006,.397,abs(1.-focus/max(.01,ref)));
-       float k=mix(blocked,1.,step(z,focus));
-       vec3 sampleColor=texture2D(beauty,at).rgb;
-       k*=1.+min(1.81,filmLuma(sampleColor))*.48;
-       weight+=k;mixColor+=sampleColor*k;
-    }
-    return mix(src,mixColor/weight,smoothstep(.381,1.91,blur));
- }
- vec3 develop(vec3 c){
-    c=max(c,0.)*exposure;
-    // Preserve chroma in blue skylight and copper highlights. The toe
-    // keeps textile and dark coat detail visible in the shade.
-    vec3 aces=(c*(2.51*c+.052))/(c*(2.43*c+.598)+.146);
-    vec3 base=min(c,vec3(.571))+.429*(1.-exp(-max(c-.571,vec3(0.))*2.331));
-    c=mix(base,aces,.642);
-    float grey=filmLuma(c);
-    vec3 cool=mix(vec3(.841,.983,1.143),vec3(.893,.947,1.122),1.-day);
-    vec3 warm=vec3(1.041,1.006,.933);
-    vec3 white=mix(cool,warm,smoothstep(.017,.413,grey));
-    c*=mix(white,vec3(1.),smoothstep(.67,.99,grey));
-    float vivid=mix(1.046,1.13,smoothstep(.1,.656,grey));
-    c=mix(vec3(filmLuma(c)),c,vivid);
-    float daylight=mix(.37,day,1.-room);
-    float luminance=filmLuma(c);
-    float knee=smoothstep(.031,.449,luminance);
-    float light=smoothstep(.066,.858,luminance);
-    float curve=mix(.758+.137*(1.-daylight),1.107,knee);
-    c*=mix(curve,1.,smoothstep(.558,.937,luminance));
-    c*=mix(vec3(.915,.992,1.089),vec3(1.076,1.021,.962),light);
-    c+=vec3(.0021,.0038,.0054)*(.67+.33*day);
-    c=mix(c,min(c,vec3(1.)),.44);
-    return max(c,.0);
- }
- void main(){
-    vec2 p=coord;
-    float z=zAt(p);
-    if(heat.w>.0&&z>heat.z-.387){
-       vec2 delta=(p-heat.xy)*vec2(pixel.y/pixel.x,1.)/heat.w;
-       float taper=1.-smoothstep(.115,.783,length(delta*vec2(1.77,1.06)));
-       if(taper>.0){
-          vec2 noise=texture2D(eddy,delta*vec2(.42,.317)-vec2(.0,tick*.488)).rg-.5;
-          p+=pixel*(10.*taper*smoothstep(.016,.211,heat.w))*noise;
-       }
-    }
-    vec3 col=antialias(p);
-    float shade=contact(p,z);
-    col*=1.-shade*vec3(.943,.819,.663);
-    if(aperture>.0)col=defocus(p,col,z);
-    vec3 inner=texture2D(bloom,p).rgb,outer=texture2D(halo,p).rgb;
-    col+=(inner*.061+outer*.092)*mix(1.,.78,day);
-    if(glare>.003){
-      float ray=.0;
-      vec2 v=(sunUV-p)*.817;
-      for(int j=0;j<10;j++){
-        float f=(float(j)+.411)/10.;
-        vec2 samplePt=p+v*f;
-        vec3 glint=texture2D(halo,samplePt).rgb;
-        ray+=min(.941,glint.r)*(.912-.436*f);
-      }
-      float sunspot=length((sunUV-p)*vec2(pixel.y/pixel.x,1.));
-      col+=glare*vec3(.0231,.0162,.0083)*ray*(.48+.52*smoothstep(.39,4.31,z));
-      col+=glare*vec3(.081,.044,.022)*exp(-9.42*sunspot);
-    }
-    if(airLive>.5){
-      vec4 a=texture2D(airLight,p);
-      // Stop light gathered behind a nearby face or a branch from leaking
-      // over the silhouette when the quarter-size buffer is reconstructed.
-      float k=min(1.,(z+.226)/max(.07,54.*a.a));
-      vec3 haze=a.rgb*k*k;
-      col=col*(1.-min(.169,filmLuma(haze)*.766))+haze;
-    }
-    col=develop(col);
-    vec2 screen=(p-.5)*2.;
-    col*=1.-(.169+.036*room)*smoothstep(.241,1.839,dot(screen,screen));
-    col+=stormFlash*vec3(.082,.114,.138);
-    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5;
-    col+=grain*(.0026+.005*clamp(filmLuma(col),0.,1.));
-    gl_FragColor=vec4(max(col,0.),1.);
-    #include <colorspace_fragment>
- }
-`;
 // Project the closest source of hot air onto the depth buffer. A character
 // walking in front of the fire naturally masks the heat distortion.
 function lensControls(c) {
@@ -197,3 +57,131 @@ function lensControls(c) {
     for (const q of game.tales?.fires || []) warm(q.x, q.y + 1.352, q.z, 1.671);
   }
 }
+
+// Compact linear HDR lens. Maps the source onto the presentation grid,
+// including at fractional render scales. Avoid the long edge search in
+// low-contrast regions. Keep the colour of subpixel sparks and metal.
+const filmResolve = `
+ varying vec2 coord;
+ uniform sampler2D beauty,depthMap,airLight,bloom,halo,eddy,lighting;
+ uniform vec2 pixel,clipRange,sunUV,raySize;
+ uniform float room,glare,tick,stormFlash,rain,day,exposure,focus,aperture,airLive;
+ uniform vec4 heat;
+ uniform bool rayLive,glow,temporal;
+ uniform float sharpening;
+ float filmY(vec3 a){return dot(a,vec3(.222,.707,.071));}
+ float distanceAt(vec2 uv){
+   float d=texture2D(depthMap,uv).r;
+   return clipRange.x*clipRange.y/(clipRange.y-d*(clipRange.y-clipRange.x));
+ }
+ vec3 edgeResolve(vec2 p){
+   vec2 x=vec2(pixel.x,0.),y=vec2(0.,pixel.y);
+   vec3 c=texture2D(beauty,p).rgb;
+   vec3 a=texture2D(beauty,p-.83*x).rgb,b=texture2D(beauty,p+.83*x).rgb;
+   vec3 d=texture2D(beauty,p-.83*y).rgb,e=texture2D(beauty,p+.83*y).rgb;
+   vec3 lo=min(c,min(min(a,b),min(d,e))),hi=max(c,max(max(a,b),max(d,e)));
+   float contrast=filmY(hi-lo)/(.062+filmY(hi));
+   vec3 mean=.25*(a+b+d+e);
+   if(contrast<.21)return clamp(c+sharpening*(c-mean),lo,hi);
+   vec2 edge=vec2(filmY(e-d),filmY(a-b));
+   vec2 dir=edge*inversesqrt(dot(edge,edge)+.00027)*pixel;
+   vec3 line=.5*(texture2D(beauty,p+dir*.825).rgb+texture2D(beauty,p-dir*.825).rgb);
+   float local=abs(filmY(c-mean))/(filmY(hi-lo)+.012);
+   float weight=smoothstep(.21,.67,contrast);
+   return mix(c,mix(line,mean,.296*smoothstep(.38,.9,local)),weight*.618);
+ }
+ vec3 raySample(vec2 p,float z){
+   vec2 at=p*raySize-.5,uv=(floor(at)+.5)/raySize;
+   vec2 w=fract(at);
+   vec3 sum=vec3(0.);
+   float count=.003;
+   for(int i=0;i<4;i++){
+      vec2 offset=vec2(i&1,i>>1);
+      vec4 s=texture2D(lighting,uv+offset/raySize);
+      float q=abs(z-s.a)/(.021+.014*z);
+      vec2 shape=mix(1.-w,w,offset);
+      float f=(shape.x*shape.y+.022)/(1.+q*q);
+      sum+=s.rgb*f;count+=f;
+   }
+   return sum/count;
+ }
+ vec3 blurLens(vec2 p,vec3 center,float depth){
+    float radius=aperture*abs(clamp(1.-focus/max(.07,depth),-.61,1.));
+    if(radius<.54)return center;
+    vec3 sum=center;
+    float norm=1.;
+    for(int i=0;i<11;i++){
+      float a=float(i)*2.39996;
+      vec2 at=p+pixel*vec2(sin(a),cos(a))*radius*sqrt((float(i)+.5)/11.);
+      float z=distanceAt(at);
+      float gate=mix(smoothstep(.018,.342,abs(1.-focus/max(z,.07))),1.,step(depth,focus));
+      vec3 tap=texture2D(beauty,at).rgb;
+      gate*=1.+min(filmY(tap),1.9);
+      norm+=gate;sum+=tap*gate;
+    }
+    return mix(center,sum/norm,smoothstep(.53,2.65,radius));
+ }
+ vec3 film(vec3 linear){
+    vec3 c=max(vec3(0.),linear*exposure);
+    // Colour-preserving shoulder. Roll off each channel a little later
+    // than luminance to retain detail in clouds and sunlit armour.
+    float y=filmY(c);
+    vec3 soft=c*(1.+c*.129)/(1.+.921*c);
+    vec3 curve=c*(2.47*c+.078)/(c*(2.41*c+.604)+.154);
+    vec3 v=mix(soft,curve,.672);
+    v=mix(v,v/(1.+max(0.,max(max(v.r,v.g),v.b)-.946)),.62);
+    float tone=filmY(v);
+    float warmth=smoothstep(.055,.646,tone);
+    vec3 shadows=mix(vec3(.799,.945,1.167),vec3(.887,.978,1.131),day);
+    vec3 sun=vec3(1.085,1.021,.922);
+    v*=mix(mix(shadows,sun,warmth),vec3(1.),smoothstep(.68,1.,tone));
+    v=mix(vec3(filmY(v)),v,1.052+.099*smoothstep(.02,.46,tone));
+    float toe=mix(.799+.106*(1.-day),1.073,smoothstep(.038,.468,tone));
+    v*=mix(toe,1.,smoothstep(.63,.95,tone));
+    v+=vec3(.0026,.004,.0053)*(.72+.28*day);
+    return max(v,vec3(0.));
+ }
+ void main(){
+    vec2 p=coord;
+    float z=distanceAt(p);
+    vec2 aspect=vec2(pixel.y/pixel.x,1.);
+    if(heat.w>.0&&z>heat.z-.38){
+       vec2 d=(p-heat.xy)*aspect/heat.w;
+       float strength=1.-smoothstep(.14,.81,length(d*vec2(1.77,1.06)));
+       vec2 twist=texture2D(eddy,d*vec2(.42,.317)-vec2(0.,tick*.488)).rg-.5;
+       p+=pixel*twist*10.*strength*smoothstep(.016,.211,heat.w);
+       z=distanceAt(p);
+    }
+    vec3 c=edgeResolve(p);
+    if(rayLive&&z<44.)c=max(vec3(0.),c+raySample(p,z));
+    if(aperture>0.)c=blurLens(p,c,z);
+    if(airLive>.5){
+      vec4 scatter=texture2D(airLight,p);
+      float k=min(1.,(z+.23)/max(.07,54.*scatter.a));
+      c=mix(c,c*(1.-min(.173,filmY(scatter.rgb)*.766))+scatter.rgb,k*k);
+    }
+    if(glow){
+       vec3 mist=texture2D(halo,p).rgb;
+       c+=(texture2D(bloom,p).rgb*.076+mist*.116)*(1.-.19*day);
+       if(glare>.003){
+          float r=length((p-sunUV)*aspect);
+          vec3 shaft=vec3(0.);
+          for(int j=0;j<5;j++){
+             float f=(float(j)+.48)*.18;
+             shaft+=min(texture2D(halo,mix(p,sunUV,f)).rgb,vec3(1.34))*(1.-f*.63);
+          }
+          c+=glare*vec3(1.,.799,.565)*(shaft*.046+.12*exp(-r*9.6));
+       }
+    }
+    vec2 edge=(coord-.5)*2.;
+    c=film(c)*(1.-(.149+room*.049)*smoothstep(.24,1.88,dot(edge,edge)));
+    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5;
+    c+=grain*.004+stormFlash*vec3(.082,.114,.138);
+    if(temporal){
+      gl_FragColor=vec4(sqrt(max(c,0.)),.1*log2(1.+z));
+      return;
+    }
+    gl_FragColor=vec4(max(c,0.),1.);
+    #include <colorspace_fragment>
+ }
+`;

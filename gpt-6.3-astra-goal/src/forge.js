@@ -37,8 +37,11 @@ async function surfaceMesh(spec, level) {
   }
   g.setAttribute('position', new T.BufferAttribute(pos, 3));
   g.setAttribute('normal', new T.BufferAttribute(new Int8Array(raw, 6 * count, count * 3), 3, true));
-  if (level === 0)
-    g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(raw.slice(9 * count, 13 * count)), 2, true));
+  // Keep one decompressed backing store per LOD. Odd vertex counts can
+  // leave 16-bit fields unaligned, in which case only that slice is copied.
+  const words = (at, n) =>
+    at % 2 ? new Uint16Array(raw.slice(at, at + n * 2)) : new Uint16Array(raw, at, n);
+  if (level === 0) g.setAttribute('uv', new T.BufferAttribute(words(9 * count, 2 * count), 2, true));
   else {
     const colors = new Uint8Array(raw, 9 * count, count * 3);
     for (let i = 0; i < colors.length; i++) colors[i] = linearByte[colors[i]];
@@ -46,7 +49,7 @@ async function surfaceMesh(spec, level) {
   }
   const offset = (level ? 12 : 13) * count;
   if (offset + 2 * indexCount !== raw.byteLength) throw Error('Повреждена геометрия ' + spec.src);
-  g.setIndex(new T.BufferAttribute(new Uint16Array(raw.slice(offset)), 1));
+  g.setIndex(new T.BufferAttribute(words(offset, indexCount), 1));
   g.computeBoundingBox();
   g.computeBoundingSphere();
   g.userData.shared = true;

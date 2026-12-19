@@ -176,14 +176,43 @@ function fieldCards() {
   };
   return m;
 }
+// All clumps consist of quads with the same topology. Build into one
+// reusable workspace, then retain only the written attribute prefixes.
+const plantPalette = ['#f0bc74', '#b3d6ad', '#fcf5cf', '#93bb8c', '#b9c28b', '#ffd2a2', '#bceb91'].map(
+  (x) => new T.Color(x)
+);
+const plantTint = [0.484, 0.539, 2.203, 2.132];
+function meadowWorkspace() {
+  // At most three blades, two leaves and a rosette of seven per clump.
+  const maxBlades = Math.ceil(81 * 4.34) * 12;
+  const normals = new Int8Array(maxBlades * 12),
+    faces = new Uint16Array(maxBlades * 6);
+  for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
+  for (let i = 0; i < maxBlades; i++) {
+    const j = 4 * i,
+      k = 6 * i;
+    faces[k] = j;
+    faces[k + 1] = j + 1;
+    faces[k + 2] = j + 2;
+    faces[k + 3] = j + 2;
+    faces[k + 4] = j + 1;
+    faces[k + 5] = j + 3;
+  }
+  return {
+    normals,
+    faces,
+    shade: new T.Color(),
+    pos: new Float32Array(maxBlades * 12),
+    col: new Float32Array(maxBlades * 12),
+    flex: new Float32Array(maxBlades * 4),
+    anchors: new Float32Array(maxBlades * 12),
+    uv: new Float32Array(maxBlades * 8),
+  };
+}
 function grassland(m, ix, iz) {
   const r = rng(((ix + 257) * 2738611 + (iz + 311) * 32633) >>> 0);
-  const pos = [],
-    col = [],
-    flex = [],
-    anchors = [],
-    uv = [],
-    faces = [];
+  const { pos, col, flex, anchors, uv, faces, normals, shade } = (m.workspace ??= meadowWorkspace());
+  let vertices = 0;
   function blade(x, y, z, w, h, a, k, c, lush = 1) {
     const sx = 0.5 * w * cos(a),
       sz = w * 0.5 * sin(a),
@@ -192,33 +221,32 @@ function grassland(m, ix, iz) {
     const u = ((k % 3) * 341) / 1024 + 0.004,
       v = (floor(k / 3) * 341) / 1024 + 0.004,
       wd = 0.325;
-    const index = pos.length / 3;
     const left = clamp(altitude(x - sx, z - sz) - y, -0.212, 0.247) - 0.036;
     const right = clamp(altitude(x + sx, z + sz) - y, -0.212, 0.247) - 0.036;
-    for (let j = 0; j < 4; j++) anchors.push(x, y, z);
-    pos.push(
-      x - sx,
-      y + left,
-      z - sz,
-      x + sx,
-      y + right,
-      z + sz,
-      x - sx + dx,
-      y + h + left * 0.65,
-      z - sz + dz,
-      x + sx + dx,
-      y + h + right * 0.65,
-      z + sz + dz
-    );
-    for (const t of [0.484, 0.539, 2.203, 2.132]) col.push(t * c.r * lush, t * c.g * lush, t * c.b * lush);
-    flex.push(0, 0, h, h);
-    uv.push(u, v + wd, u + wd, v + wd, u, v, u + wd, v);
-    faces.push(index, index + 1, index + 2, index + 2, index + 1, index + 3);
+    for (let j = 0; j < 4; j++) {
+      const i = vertices++,
+        l = i * 3,
+        t = plantTint[j],
+        side = j & 1,
+        tip = j >= 2;
+      anchors[l] = x;
+      anchors[l + 1] = y;
+      anchors[l + 2] = z;
+      pos[l] = x + (side ? sx : -sx) + (tip ? dx : 0);
+      pos[l + 1] = y + (tip ? h : 0) + (side ? right : left) * (tip ? 0.65 : 1);
+      pos[l + 2] = z + (side ? sz : -sz) + (tip ? dz : 0);
+      col[l] = t * c.r * lush;
+      col[l + 1] = t * c.g * lush;
+      col[l + 2] = t * c.b * lush;
+      flex[i] = tip ? h : 0;
+      uv[2 * i] = u + (side ? wd : 0);
+      uv[2 * i + 1] = v + (tip ? 0 : wd);
+    }
   }
   const count = 81 * (lowDetail ? 1.56 : 4.34);
   let coarse = 0;
   for (let j = 0; j < count; j++) {
-    if (j === floor(count * 0.36)) coarse = faces.length;
+    if (j === floor(count * 0.36)) coarse = vertices * 1.5;
     const x = ix * 9 + 9 * r(),
       z = iz * 9 + 9 * r(),
       d = road(x, z);
@@ -239,16 +267,15 @@ function grassland(m, ix, iz) {
         0.516 + 0.26 * sin(0.461 * x + 0.48 * z) + 0.176 * cos(z * 0.734) + 0.129 * sin(x * 0.87 - z * 0.73);
     const t = clamp(density, 0, 1);
     const rich = f === 0 || f === 3;
-    const shade =
-      f === 2 ? new T.Color('#f0bc74') : f === 0 ? new T.Color('#b3d6ad') : new T.Color('#fcf5cf');
-    shade.lerp(new T.Color(rich ? '#93bb8c' : '#b9c28b'), 0.126 + 0.56 * r());
+    shade.copy(plantPalette[f === 2 ? 0 : f === 0 ? 1 : 2]);
+    shade.lerp(plantPalette[rich ? 3 : 4], 0.126 + 0.56 * r());
     // Sunburnt stands near paths, cool green undergrowth in the valleys.
     const bronze = smooth(
       0.421,
       0.886,
       0.47 + 0.261 * sin(0.913 * x + 0.351 * z) + 0.214 * cos(0.52 * z - 0.371 * x)
     );
-    shade.lerp(new T.Color('#ffd2a2'), bronze * (f === 2 ? 0.64 : 0.4));
+    shade.lerp(plantPalette[5], bronze * (f === 2 ? 0.64 : 0.4));
     const h = (0.196 + r() * 0.267) * (0.63 + 0.943 * t) * (0.279 + 0.721 * smooth(1.6, 3.28, d)),
       size = h * (1.769 + 0.694 * r()),
       a = r() * TAU;
@@ -262,7 +289,7 @@ function grassland(m, ix, iz) {
     if (r() < 0.216 * t)
       blade(x + 0.11, y - 0.012, z, 0.251, h * 1.064, a + 1.5, 3 + floor(r() * 3), shade, 1.11);
     if (rich && r() < 0.057 * (0.12 + t)) {
-      const tint = new T.Color('#bceb91');
+      const tint = plantPalette[6];
       for (let j = 0; j < 7; j++) {
         const angle = a + j * 2.4,
           span = 0.184 + 0.12 * r();
@@ -281,18 +308,16 @@ function grassland(m, ix, iz) {
     }
   }
   const g = new T.BufferGeometry();
-  const normals = new Float32Array(pos.length);
-  for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
+  g.setAttribute('normal', new T.BufferAttribute(normals.subarray(0, vertices * 3), 3));
   for (const [k, a, n] of [
     ['position', pos, 3],
-    ['normal', normals, 3],
     ['color', col, 3],
     ['flex', flex, 1],
     ['anchor', anchors, 3],
     ['uv', uv, 2],
   ])
-    g.setAttribute(k, new T.Float32BufferAttribute(a, n));
-  g.setIndex(faces);
+    g.setAttribute(k, new T.BufferAttribute(a.slice(0, vertices * n), n));
+  g.setIndex(new T.BufferAttribute(faces.subarray(0, vertices * 1.5), 1));
   g.computeBoundingSphere();
   const node = new T.Mesh(g, m.mat);
   node.userData = { ix, iz, coarse };

@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
     page.on('request', (q) => {
       if (!q.url().startsWith('file:')) errors.push('network access');
     });
-    const names = process.argv.length > 2 ? process.argv.slice(2) : ['ground', 'motion', 'frames'];
+    const names = process.argv.length > 2 ? process.argv.slice(2) : ['engine', 'ground', 'motion', 'frames'];
     for (const subject of names) {
       const isMotion = subject === 'motion';
       for (const [width, height] of [
@@ -25,6 +25,66 @@ const assert = require('node:assert/strict');
         await page.setViewportSize({ width, height });
         await page.goto(pathToFileURL(path.join(__dirname, 'results', subject + '.html')).href);
         await page.evaluate(() => document.fonts.ready);
+        if (subject === 'engine') {
+          const scan = await page.evaluate(async () => {
+            const get = (id) => document.getElementById(id);
+            const images = new Set(),
+              pairs = [];
+            let excess = 0;
+            for (const mode of get('modes').children) {
+              mode.click();
+              for (const shot of get('views').children) {
+                shot.click();
+                const panes = [get('old'), get('new')];
+                await Promise.all(panes.map((i) => i.decode()));
+                for (const img of panes) images.add(img.src);
+                if (
+                  get('caption').textContent !== shot.textContent ||
+                  !get('rightText').textContent.endsWith(mode.textContent) ||
+                  get('info').children.length !== 6 ||
+                  /NaN|undefined/.test(document.body.innerText)
+                )
+                  throw Error('Mismatch in comparison');
+                pairs.push(panes.map((i) => i.naturalWidth));
+                excess = Math.max(excess, document.documentElement.scrollWidth - innerWidth);
+              }
+            }
+            get('modes').firstChild.click();
+            get('views').firstChild.click();
+            for (const b of get('steps').children) {
+              b.click();
+              if (get('cut').value !== b.dataset.v) throw Error('Quick selection');
+            }
+            get('cut').value = 41;
+            get('cut').dispatchEvent(new Event('input'));
+            const track = get('film').getBoundingClientRect(),
+              handle = get('split').getBoundingClientRect();
+            if (Math.abs((handle.left - track.left) / track.width - 0.41) > 0.009)
+              throw Error('Comparison handle');
+            return {
+              n: pairs.length,
+              urls: images.size,
+              excess,
+              smallest: Math.min(...pairs.flat()),
+              links: Array.from(document.links, (l) => l.href),
+            };
+          });
+          assert.ok(
+            scan.n === 32 && scan.urls === 48 && scan.excess <= 1 && scan.smallest > 500,
+            JSON.stringify(scan)
+          );
+          for (const url of scan.links) assert.ok(fs.existsSync(fileURLToPath(url)), url);
+          console.log(subject, width, 'px, comparisons', scan.n, 'JPEG', scan.urls, 'overflow', scan.excess);
+          if (process.env.SHOTS) {
+            fs.mkdirSync(process.env.SHOTS, { recursive: true });
+            await page.screenshot({
+              path: path.join(process.env.SHOTS, subject + '-' + width + '.jpg'),
+              fullPage: true,
+              quality: 92,
+            });
+          }
+          continue;
+        }
         if (subject === 'ground') {
           await page.waitForFunction(() => {
             const p = document.getElementById('clip');

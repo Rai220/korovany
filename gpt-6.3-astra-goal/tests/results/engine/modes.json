@@ -1,0 +1,2331 @@
+{
+  "browser": "153.0.8010.12",
+  "created": "2026-12-19T20:48:10.936Z",
+  "cores": 14,
+  "framesPerBatch": 16,
+  "records": [
+    {
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "mode": "full",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "size": [
+        1280,
+        800
+      ],
+      "scenes": [
+        {
+          "testCores": 1.56,
+          "otherCores": 3.16,
+          "load1": 8.07,
+          "gpu": [
+            71
+          ],
+          "gpuMean": 71,
+          "name": "farm",
+          "passes": {
+            "shadow": {
+              "calls": 49.5,
+              "triangles": 216618,
+              "models": [
+                [
+                  "MeshDepthMaterial",
+                  87781
+                ],
+                [
+                  "cabin",
+                  12200
+                ],
+                [
+                  "hut",
+                  12199
+                ],
+                [
+                  "wheelhouse",
+                  12098
+                ],
+                [
+                  "crate",
+                  9810
+                ],
+                [
+                  "keg",
+                  9631
+                ],
+                [
+                  "Риззи",
+                  9120
+                ],
+                [
+                  "Кожа и чеканка",
+                  8778
+                ],
+                [
+                  "pied",
+                  5850
+                ],
+                [
+                  "Bodybaked",
+                  5325
+                ],
+                [
+                  "grey",
+                  5300
+                ]
+              ]
+            },
+            "primary": {
+              "calls": 188,
+              "triangles": 624299,
+              "models": [
+                [
+                  "MeshStandardMaterial",
+                  149393
+                ],
+                [
+                  "MeshLambertMaterial",
+                  82425
+                ],
+                [
+                  "ShaderMaterial",
+                  51370
+                ],
+                [
+                  "hut",
+                  36597
+                ],
+                [
+                  "cabin",
+                  24400
+                ],
+                [
+                  "Риззи",
+                  18240
+                ],
+                [
+                  "keg",
+                  18158
+                ],
+                [
+                  "crate",
+                  18156
+                ],
+                [
+                  "Кожа и чеканка",
+                  17556
+                ],
+                [
+                  "Ветер",
+                  13320
+                ],
+                [
+                  "wheelhouse",
+                  12098
+                ]
+              ]
+            },
+            "post": {
+              "calls": 6,
+              "triangles": 6,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  6
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.5250000022351742,
+              "submit": 3.637500001117587,
+              "total": 4.081250000745058
+            },
+            {
+              "cpu": 1.34375,
+              "submit": 3.318749999627471,
+              "total": 3.712500000372529
+            },
+            {
+              "cpu": 1.2062499970197678,
+              "submit": 3.0625,
+              "total": 3.612499998882413
+            }
+          ],
+          "ms": 3.713,
+          "sim": 1.344,
+          "submitted": 3.319,
+          "triangles": 840923,
+          "calls": 243.5,
+          "gl": 0,
+          "pos": [
+            -27.4,
+            27.5
+          ],
+          "size": [
+            1280,
+            800
+          ],
+          "time": 38.199999999999946,
+          "details": {
+            "frames": 60,
+            "passes": 7,
+            "calls": 194,
+            "triangles": 625827,
+            "targets": 19714436,
+            "traced": true,
+            "temporal": true,
+            "shadow": false,
+            "mirror": false,
+            "historyWeight": 0.5,
+            "mirrorBytes": 0
+          }
+        },
+        {
+          "testCores": 1.5,
+          "otherCores": 3.66,
+          "load1": 8.07,
+          "gpu": [
+            82
+          ],
+          "gpuMean": 82,
+          "name": "bridge",
+          "passes": {
+            "shadow": {
+              "calls": 21.6,
+              "triangles": 90082,
+              "models": [
+                [
+                  "MeshDepthMaterial",
+                  65146
+                ],
+                [
+                  "cabin",
+                  6100
+                ],
+                [
+                  "wheelhouse",
+                  6049
+                ],
+                [
+                  "Уступ 0",
+                  2467
+                ],
+                [
+                  "Каменная переправа",
+                  2022
+                ],
+                [
+                  "trunk 0",
+                  1791
+                ],
+                [
+                  "Трактовый мост",
+                  1676
+                ],
+                [
+                  "ledge 0",
+                  1239
+                ],
+                [
+                  "moss 0",
+                  956
+                ],
+                [
+                  "crate",
+                  921
+                ],
+                [
+                  "Мостки мельницы",
+                  788
+                ]
+              ]
+            },
+            "primary": {
+              "calls": 167.3,
+              "triangles": 449391,
+              "models": [
+                [
+                  "MeshStandardMaterial",
+                  96850
+                ],
+                [
+                  "MeshLambertMaterial",
+                  60564
+                ],
+                [
+                  "ShaderMaterial",
+                  58270
+                ],
+                [
+                  "granite",
+                  17940
+                ],
+                [
+                  "granite 1",
+                  14992
+                ],
+                [
+                  "Долина 0·0",
+                  13552
+                ],
+                [
+                  "fort",
+                  12200
+                ],
+                [
+                  "cliff 1",
+                  11682
+                ],
+                [
+                  "Долина 0·1",
+                  11616
+                ],
+                [
+                  "tower",
+                  11240
+                ],
+                [
+                  "cliff 2",
+                  11172
+                ]
+              ]
+            },
+            "post": {
+              "calls": 6,
+              "triangles": 6,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  6
+                ]
+              ]
+            },
+            "other": {
+              "calls": 16.4,
+              "triangles": 51368,
+              "models": [
+                [
+                  "MeshStandardMaterial",
+                  8341
+                ],
+                [
+                  "MeshLambertMaterial",
+                  8038
+                ],
+                [
+                  "ShaderMaterial",
+                  4579
+                ],
+                [
+                  "cliff",
+                  3295
+                ],
+                [
+                  "granite",
+                  2616
+                ],
+                [
+                  "granite 1",
+                  2186
+                ],
+                [
+                  "cliff 2",
+                  1862
+                ],
+                [
+                  "cliff 1",
+                  1704
+                ],
+                [
+                  "portal",
+                  1283
+                ],
+                [
+                  "Долина 0·0",
+                  1210
+                ],
+                [
+                  "granite 2",
+                  1208
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.481250001117587,
+              "submit": 3.418749999254942,
+              "total": 3.762499999254942
+            },
+            {
+              "cpu": 1.4875000026077032,
+              "submit": 3.243749998509884,
+              "total": 3.65625
+            },
+            {
+              "cpu": 1.2437499966472387,
+              "submit": 2.893749998882413,
+              "total": 3.212499998509884
+            }
+          ],
+          "ms": 3.656,
+          "sim": 1.481,
+          "submitted": 3.244,
+          "triangles": 590847,
+          "calls": 211.3,
+          "gl": 0,
+          "pos": [
+            -1.9989238318529297,
+            11.016183465835928
+          ],
+          "size": [
+            1280,
+            800
+          ],
+          "time": 39.19999999999989,
+          "details": {
+            "frames": 120,
+            "passes": 7,
+            "calls": 172,
+            "triangles": 448089,
+            "targets": 20212872,
+            "traced": true,
+            "temporal": true,
+            "shadow": false,
+            "mirror": false,
+            "historyWeight": 0.5,
+            "mirrorBytes": 1003520
+          }
+        },
+        {
+          "testCores": 1.55,
+          "otherCores": 3.09,
+          "load1": 8.07,
+          "gpu": [
+            72
+          ],
+          "gpuMean": 72,
+          "name": "storm",
+          "passes": {
+            "other": {
+              "calls": 45.6,
+              "triangles": 162385,
+              "models": [
+                [
+                  "MeshStandardMaterial",
+                  42706
+                ],
+                [
+                  "MeshLambertMaterial",
+                  31110
+                ],
+                [
+                  "ShaderMaterial",
+                  10907
+                ],
+                [
+                  "granite 1",
+                  7028
+                ],
+                [
+                  "cliff 2",
+                  5187
+                ],
+                [
+                  "Кожа и чеканка",
+                  4389
+                ],
+                [
+                  "wheelhouse",
+                  3182
+                ],
+                [
+                  "granite 2",
+                  2949
+                ],
+                [
+                  "cliff 1",
+                  2921
+                ],
+                [
+                  "Bodybaked",
+                  2662
+                ],
+                [
+                  "Долина 0·7",
+                  2662
+                ]
+              ]
+            },
+            "shadow": {
+              "calls": 30.5,
+              "triangles": 188603,
+              "models": [
+                [
+                  "MeshDepthMaterial",
+                  110291
+                ],
+                [
+                  "wheelhouse",
+                  12098
+                ],
+                [
+                  "Риззи",
+                  9120
+                ],
+                [
+                  "Кожа и чеканка",
+                  8778
+                ],
+                [
+                  "ledge",
+                  8112
+                ],
+                [
+                  "moss",
+                  7071
+                ],
+                [
+                  "Bodybaked",
+                  5325
+                ],
+                [
+                  "scree 0",
+                  4732
+                ],
+                [
+                  "granite",
+                  4485
+                ],
+                [
+                  "Hair001baked",
+                  4392
+                ],
+                [
+                  "bridge",
+                  3160
+                ]
+              ]
+            },
+            "primary": {
+              "calls": 262.5,
+              "triangles": 704244,
+              "models": [
+                [
+                  "MeshStandardMaterial",
+                  187144
+                ],
+                [
+                  "MeshLambertMaterial",
+                  84500
+                ],
+                [
+                  "ShaderMaterial",
+                  60106
+                ],
+                [
+                  "tower",
+                  23090
+                ],
+                [
+                  "Риззи",
+                  18240
+                ],
+                [
+                  "Кожа и чеканка",
+                  17556
+                ],
+                [
+                  "wheelhouse",
+                  15498
+                ],
+                [
+                  "fort",
+                  15006
+                ],
+                [
+                  "granite 1",
+                  14992
+                ],
+                [
+                  "cliff 2",
+                  14364
+                ],
+                [
+                  "Ветер",
+                  13320
+                ]
+              ]
+            },
+            "post": {
+              "calls": 6,
+              "triangles": 6,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  6
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.3187500014901161,
+              "submit": 3.849999999627471,
+              "total": 4.21875
+            },
+            {
+              "cpu": 1.4125000033527613,
+              "submit": 4.043750001117587,
+              "total": 4.431250000372529
+            },
+            {
+              "cpu": 1.2624999955296516,
+              "submit": 3.618750000372529,
+              "total": 3.974999999627471
+            }
+          ],
+          "ms": 4.219,
+          "sim": 1.319,
+          "submitted": 3.85,
+          "triangles": 1055238,
+          "calls": 344.6,
+          "gl": 0,
+          "pos": [
+            -43,
+            -5
+          ],
+          "size": [
+            1280,
+            800
+          ],
+          "time": 40.19999999999983,
+          "details": {
+            "frames": 180,
+            "passes": 7,
+            "calls": 269,
+            "triangles": 702419,
+            "targets": 20212872,
+            "traced": true,
+            "temporal": true,
+            "shadow": false,
+            "mirror": false,
+            "historyWeight": 0.5,
+            "mirrorBytes": 1003520
+          }
+        },
+        {
+          "testCores": 1.33,
+          "otherCores": 3.51,
+          "load1": 8.07,
+          "gpu": [
+            80
+          ],
+          "gpuMean": 80,
+          "name": "fort",
+          "passes": {
+            "shadow": {
+              "calls": 29.8,
+              "triangles": 163706,
+              "models": [
+                [
+                  "MeshDepthMaterial",
+                  57150
+                ],
+                [
+                  "red",
+                  9800
+                ],
+                [
+                  "Риззи",
+                  9120
+                ],
+                [
+                  "Кожа и чеканка",
+                  8778
+                ],
+                [
+                  "fort",
+                  6100
+                ],
+                [
+                  "well",
+                  6100
+                ],
+                [
+                  "hill",
+                  6100
+                ],
+                [
+                  "tower",
+                  6100
+                ],
+                [
+                  "hut",
+                  6100
+                ],
+                [
+                  "wheelhouse",
+                  6049
+                ],
+                [
+                  "Bodybaked",
+                  5325
+                ]
+              ]
+            },
+            "primary": {
+              "calls": 199.5,
+              "triangles": 640309,
+              "models": [
+                [
+                  "MeshStandardMaterial",
+                  111966
+                ],
+                [
+                  "MeshLambertMaterial",
+                  61202
+                ],
+                [
+                  "tower",
+                  48796
+                ],
+                [
+                  "ShaderMaterial",
+                  43970
+                ],
+                [
+                  "cliff",
+                  43520
+                ],
+                [
+                  "Риззи",
+                  18240
+                ],
+                [
+                  "Кожа и чеканка",
+                  17556
+                ],
+                [
+                  "crate",
+                  15944
+                ],
+                [
+                  "ruin",
+                  15894
+                ],
+                [
+                  "keg",
+                  13742
+                ],
+                [
+                  "Ветер",
+                  13320
+                ]
+              ]
+            },
+            "post": {
+              "calls": 6,
+              "triangles": 6,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  6
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.293749999254942,
+              "submit": 3.287499999627471,
+              "total": 3.743749998509884
+            },
+            {
+              "cpu": 1.2749999985098839,
+              "submit": 3.256250001490116,
+              "total": 3.606250001117587
+            },
+            {
+              "cpu": 1.3187499977648258,
+              "submit": 3.400000000372529,
+              "total": 3.699999999254942
+            }
+          ],
+          "ms": 3.7,
+          "sim": 1.294,
+          "submitted": 3.287,
+          "triangles": 804021,
+          "calls": 235.3,
+          "gl": 0,
+          "pos": [
+            48,
+            20.29
+          ],
+          "size": [
+            1280,
+            800
+          ],
+          "time": 41.199999999999775,
+          "details": {
+            "frames": 240,
+            "passes": 7,
+            "calls": 206,
+            "triangles": 640985,
+            "targets": 20212872,
+            "traced": true,
+            "temporal": true,
+            "shadow": false,
+            "mirror": false,
+            "historyWeight": 0.5,
+            "mirrorBytes": 1003520
+          }
+        },
+        {
+          "testCores": 1.23,
+          "otherCores": 3.19,
+          "load1": 8.07,
+          "gpu": [
+            77
+          ],
+          "gpuMean": 77,
+          "name": "light",
+          "passes": {
+            "shadow": {
+              "calls": 41,
+              "triangles": 235079,
+              "models": [
+                [
+                  "MeshDepthMaterial",
+                  81007
+                ],
+                [
+                  "keg",
+                  28436
+                ],
+                [
+                  "crate",
+                  28436
+                ],
+                [
+                  "hut",
+                  18299
+                ],
+                [
+                  "cabin",
+                  12200
+                ],
+                [
+                  "Риззи",
+                  9120
+                ],
+                [
+                  "Кожа и чеканка",
+                  8778
+                ],
+                [
+                  "dealer",
+                  8295
+                ],
+                [
+                  "wheelhouse",
+                  6049
+                ],
+                [
+                  "Bodybaked",
+                  5325
+                ],
+                [
+                  "Hair001baked",
+                  4392
+                ]
+              ]
+            },
+            "primary": {
+              "calls": 212,
+              "triangles": 543725,
+              "models": [
+                [
+                  "MeshStandardMaterial",
+                  134582
+                ],
+                [
+                  "MeshLambertMaterial",
+                  66566
+                ],
+                [
+                  "ShaderMaterial",
+                  60210
+                ],
+                [
+                  "granite 1",
+                  24362
+                ],
+                [
+                  "Риззи",
+                  18240
+                ],
+                [
+                  "Кожа и чеканка",
+                  17556
+                ],
+                [
+                  "cliff 2",
+                  14364
+                ],
+                [
+                  "Ветер",
+                  13320
+                ],
+                [
+                  "wheelhouse",
+                  12098
+                ],
+                [
+                  "Bodybaked",
+                  10649
+                ],
+                [
+                  "crate",
+                  9279
+                ]
+              ]
+            },
+            "post": {
+              "calls": 6,
+              "triangles": 6,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  6
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.1875000018626451,
+              "submit": 3.074999999254942,
+              "total": 3.443749999627471
+            },
+            {
+              "cpu": 1.1624999959021807,
+              "submit": 3.018749998882413,
+              "total": 3.375
+            },
+            {
+              "cpu": 1.181250000372529,
+              "submit": 3.018749998882413,
+              "total": 3.400000000372529
+            }
+          ],
+          "ms": 3.4,
+          "sim": 1.181,
+          "submitted": 3.019,
+          "triangles": 778810,
+          "calls": 259,
+          "gl": 0,
+          "pos": [
+            -49,
+            33
+          ],
+          "size": [
+            1280,
+            800
+          ],
+          "time": 42.19999999999972,
+          "details": {
+            "frames": 300,
+            "passes": 7,
+            "calls": 218,
+            "triangles": 543731,
+            "targets": 20212872,
+            "traced": true,
+            "temporal": true,
+            "shadow": false,
+            "mirror": false,
+            "historyWeight": 0.5,
+            "mirrorBytes": 1003520
+          }
+        },
+        {
+          "testCores": 1.39,
+          "otherCores": 3.92,
+          "load1": 8.07,
+          "gpu": [
+            76
+          ],
+          "gpuMean": 76,
+          "name": "sun",
+          "passes": {
+            "shadow": {
+              "calls": 52.5,
+              "triangles": 276253,
+              "models": [
+                [
+                  "MeshDepthMaterial",
+                  115255
+                ],
+                [
+                  "crate",
+                  21161
+                ],
+                [
+                  "keg",
+                  20613
+                ],
+                [
+                  "hut",
+                  18299
+                ],
+                [
+                  "cabin",
+                  12200
+                ],
+                [
+                  "wheelhouse",
+                  12098
+                ],
+                [
+                  "Риззи",
+                  9120
+                ],
+                [
+                  "Кожа и чеканка",
+                  8778
+                ],
+                [
+                  "pied",
+                  5850
+                ],
+                [
+                  "dealer",
+                  5328
+                ],
+                [
+                  "Bodybaked",
+                  5325
+                ]
+              ]
+            },
+            "primary": {
+              "calls": 268,
+              "triangles": 725820,
+              "models": [
+                [
+                  "MeshStandardMaterial",
+                  223704
+                ],
+                [
+                  "MeshLambertMaterial",
+                  95971
+                ],
+                [
+                  "ShaderMaterial",
+                  61876
+                ],
+                [
+                  "tower",
+                  23090
+                ],
+                [
+                  "Риззи",
+                  18240
+                ],
+                [
+                  "Кожа и чеканка",
+                  17556
+                ],
+                [
+                  "wheelhouse",
+                  15498
+                ],
+                [
+                  "cliff 2",
+                  14364
+                ],
+                [
+                  "Ветер",
+                  13320
+                ],
+                [
+                  "spire",
+                  12200
+                ],
+                [
+                  "grey",
+                  12147
+                ]
+              ]
+            },
+            "post": {
+              "calls": 6,
+              "triangles": 6,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  6
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.300000000745058,
+              "submit": 3.768750000745058,
+              "total": 4.081250000745058
+            },
+            {
+              "cpu": 1.337500000372529,
+              "submit": 3.599999999627471,
+              "total": 3.931250000372529
+            },
+            {
+              "cpu": 1.1250000018626451,
+              "submit": 3.174999998882413,
+              "total": 3.525000000372529
+            }
+          ],
+          "ms": 3.931,
+          "sim": 1.3,
+          "submitted": 3.6,
+          "triangles": 1002079,
+          "calls": 326.5,
+          "gl": 0,
+          "pos": [
+            -27,
+            27
+          ],
+          "size": [
+            1280,
+            800
+          ],
+          "time": 43.19999999999966,
+          "details": {
+            "frames": 360,
+            "passes": 7,
+            "calls": 274,
+            "triangles": 725826,
+            "targets": 20212872,
+            "traced": true,
+            "temporal": true,
+            "shadow": false,
+            "mirror": false,
+            "historyWeight": 0.5,
+            "mirrorBytes": 1003520
+          }
+        },
+        {
+          "testCores": 1.11,
+          "otherCores": 3.58,
+          "load1": 8.07,
+          "gpu": [
+            75
+          ],
+          "gpuMean": 75,
+          "name": "forest",
+          "passes": {
+            "shadow": {
+              "calls": 23.5,
+              "triangles": 141906,
+              "models": [
+                [
+                  "MeshDepthMaterial",
+                  63552
+                ],
+                [
+                  "granite 0",
+                  17940
+                ],
+                [
+                  "Риззи",
+                  9120
+                ],
+                [
+                  "granite",
+                  8970
+                ],
+                [
+                  "Кожа и чеканка",
+                  8778
+                ],
+                [
+                  "scree",
+                  5408
+                ],
+                [
+                  "Bodybaked",
+                  5325
+                ],
+                [
+                  "portal",
+                  4398
+                ],
+                [
+                  "Hair001baked",
+                  4392
+                ],
+                [
+                  "ledge",
+                  4056
+                ],
+                [
+                  "stump",
+                  3470
+                ]
+              ]
+            },
+            "primary": {
+              "calls": 273,
+              "triangles": 705851,
+              "models": [
+                [
+                  "MeshStandardMaterial",
+                  174128
+                ],
+                [
+                  "MeshLambertMaterial",
+                  88135
+                ],
+                [
+                  "ShaderMaterial",
+                  67980
+                ],
+                [
+                  "hut",
+                  25678
+                ],
+                [
+                  "granite 1",
+                  22488
+                ],
+                [
+                  "Риззи",
+                  18240
+                ],
+                [
+                  "cliff 2",
+                  17556
+                ],
+                [
+                  "Кожа и чеканка",
+                  17556
+                ],
+                [
+                  "cabin",
+                  16266
+                ],
+                [
+                  "Ветер",
+                  13320
+                ],
+                [
+                  "granite",
+                  12718
+                ]
+              ]
+            },
+            "post": {
+              "calls": 6,
+              "triangles": 6,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  6
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.1250000037252903,
+              "submit": 3.043750001117587,
+              "total": 3.743750000372529
+            },
+            {
+              "cpu": 1.049999998882413,
+              "submit": 2.681250000372529,
+              "total": 3.831250000745058
+            },
+            {
+              "cpu": 1.2875000033527613,
+              "submit": 3.306250000372529,
+              "total": 4.012499999254942
+            }
+          ],
+          "ms": 3.831,
+          "sim": 1.125,
+          "submitted": 3.044,
+          "triangles": 847763,
+          "calls": 302.5,
+          "gl": 0,
+          "pos": [
+            -83,
+            -65
+          ],
+          "size": [
+            1280,
+            800
+          ],
+          "time": 44.199999999999605,
+          "details": {
+            "frames": 420,
+            "passes": 7,
+            "calls": 279,
+            "triangles": 705857,
+            "targets": 20212872,
+            "traced": true,
+            "temporal": true,
+            "shadow": false,
+            "mirror": false,
+            "historyWeight": 0.5,
+            "mirrorBytes": 1003520
+          }
+        },
+        {
+          "testCores": 1.24,
+          "otherCores": 4.69,
+          "load1": 8.07,
+          "gpu": [
+            85
+          ],
+          "gpuMean": 85,
+          "name": "watch",
+          "passes": {
+            "shadow": {
+              "calls": 34,
+              "triangles": 183881,
+              "models": [
+                [
+                  "MeshDepthMaterial",
+                  48306
+                ],
+                [
+                  "tower",
+                  18299
+                ],
+                [
+                  "red",
+                  9800
+                ],
+                [
+                  "Риззи",
+                  9120
+                ],
+                [
+                  "crate",
+                  9074
+                ],
+                [
+                  "Кожа и чеканка",
+                  8778
+                ],
+                [
+                  "keg",
+                  6871
+                ],
+                [
+                  "fort",
+                  6100
+                ],
+                [
+                  "cabin",
+                  6100
+                ],
+                [
+                  "well",
+                  6100
+                ],
+                [
+                  "hill",
+                  6100
+                ]
+              ]
+            },
+            "primary": {
+              "calls": 201,
+              "triangles": 611687,
+              "models": [
+                [
+                  "MeshStandardMaterial",
+                  108120
+                ],
+                [
+                  "tower",
+                  48796
+                ],
+                [
+                  "ShaderMaterial",
+                  48206
+                ],
+                [
+                  "cliff",
+                  43520
+                ],
+                [
+                  "MeshLambertMaterial",
+                  31333
+                ],
+                [
+                  "ruin",
+                  22185
+                ],
+                [
+                  "Риззи",
+                  18240
+                ],
+                [
+                  "Кожа и чеканка",
+                  17556
+                ],
+                [
+                  "crate",
+                  15944
+                ],
+                [
+                  "granite 2",
+                  14056
+                ],
+                [
+                  "keg",
+                  13742
+                ]
+              ]
+            },
+            "post": {
+              "calls": 6,
+              "triangles": 6,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  6
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.4625000040978193,
+              "submit": 3.706249998882413,
+              "total": 3.981249999254942
+            },
+            {
+              "cpu": 1.293749999254942,
+              "submit": 3.368750000372529,
+              "total": 3.768750000745058
+            },
+            {
+              "cpu": 1.331249998882413,
+              "submit": 3.456249998882413,
+              "total": 3.8125
+            }
+          ],
+          "ms": 3.813,
+          "sim": 1.331,
+          "submitted": 3.456,
+          "triangles": 795574,
+          "calls": 241,
+          "gl": 0,
+          "pos": [
+            48,
+            23
+          ],
+          "size": [
+            1280,
+            800
+          ],
+          "time": 45.19999999999955,
+          "details": {
+            "frames": 480,
+            "passes": 7,
+            "calls": 207,
+            "triangles": 611693,
+            "targets": 20212872,
+            "traced": true,
+            "temporal": true,
+            "shadow": false,
+            "mirror": false,
+            "historyWeight": 0.5,
+            "mirrorBytes": 1003520
+          }
+        }
+      ],
+      "atlas": 43253760,
+      "launch": 1704,
+      "menu": 1224,
+      "build": "B0"
+    },
+    {
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "mode": "eco",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "size": [
+        926,
+        578
+      ],
+      "scenes": [
+        {
+          "testCores": 1.45,
+          "otherCores": 4.12,
+          "load1": 8.23,
+          "gpu": [
+            69,
+            68
+          ],
+          "gpuMean": 68.5,
+          "name": "farm",
+          "passes": {
+            "primary": {
+              "calls": 142,
+              "triangles": 216178,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  56501
+                ],
+                [
+                  "MeshStandardMaterial",
+                  22008
+                ],
+                [
+                  "MeshLambertMaterial",
+                  18482
+                ],
+                [
+                  "cabin",
+                  12828
+                ],
+                [
+                  "Кожа и чеканка",
+                  12270
+                ],
+                [
+                  "pied",
+                  11700
+                ],
+                [
+                  "Bodybaked",
+                  10649
+                ],
+                [
+                  "Hair001baked",
+                  8784
+                ],
+                [
+                  "Уступ 0",
+                  4933
+                ],
+                [
+                  "Уступ 3",
+                  4905
+                ],
+                [
+                  "Долина 0·8",
+                  4390
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.5124999973922968,
+              "submit": 3.118750000372529,
+              "total": 3.268750000745058
+            },
+            {
+              "cpu": 1.3812499977648258,
+              "submit": 2.893749998882413,
+              "total": 2.993750000372529
+            },
+            {
+              "cpu": 1.106249999254942,
+              "submit": 2.375,
+              "total": 2.518749998882413
+            }
+          ],
+          "ms": 2.994,
+          "sim": 1.381,
+          "submitted": 2.894,
+          "triangles": 216178,
+          "calls": 142,
+          "gl": 0,
+          "pos": [
+            -27.4,
+            27.5
+          ],
+          "size": [
+            926,
+            578
+          ],
+          "time": 38.199999999999946,
+          "details": {
+            "frames": 60,
+            "passes": 1,
+            "calls": 142,
+            "triangles": 216178,
+            "targets": 0,
+            "traced": false,
+            "temporal": false,
+            "shadow": false,
+            "mirror": false,
+            "mirrorBytes": 0
+          }
+        },
+        {
+          "testCores": 1.27,
+          "otherCores": 4.23,
+          "load1": 8.23,
+          "gpu": [
+            69
+          ],
+          "gpuMean": 69,
+          "name": "bridge",
+          "passes": {
+            "primary": {
+              "calls": 110.2,
+              "triangles": 98287,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  33274
+                ],
+                [
+                  "Переправы",
+                  6114
+                ],
+                [
+                  "Уступ 1",
+                  4923
+                ],
+                [
+                  "Долина 0·6",
+                  4840
+                ],
+                [
+                  "MeshLambertMaterial",
+                  4641
+                ],
+                [
+                  "Каменная переправа",
+                  4044
+                ],
+                [
+                  "Долина 0·7",
+                  3872
+                ],
+                [
+                  "granite 2",
+                  3514
+                ],
+                [
+                  "cliff 2",
+                  3192
+                ],
+                [
+                  "Долина 0·5",
+                  2496
+                ],
+                [
+                  "tower",
+                  2440
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.5375000014901161,
+              "submit": 2.75,
+              "total": 2.912499999627471
+            },
+            {
+              "cpu": 1.2125000040978193,
+              "submit": 2.09375,
+              "total": 2.1875
+            },
+            {
+              "cpu": 1.2124999985098839,
+              "submit": 2.362499998882413,
+              "total": 2.487499998882413
+            }
+          ],
+          "ms": 2.487,
+          "sim": 1.213,
+          "submitted": 2.362,
+          "triangles": 98287,
+          "calls": 110.2,
+          "gl": 0,
+          "pos": [
+            -1.9989238318529297,
+            11.016183465835928
+          ],
+          "size": [
+            926,
+            578
+          ],
+          "time": 39.19999999999989,
+          "details": {
+            "frames": 120,
+            "passes": 1,
+            "calls": 109,
+            "triangles": 97593,
+            "targets": 0,
+            "traced": false,
+            "temporal": false,
+            "shadow": false,
+            "mirror": false,
+            "mirrorBytes": 0
+          }
+        },
+        {
+          "testCores": 1.39,
+          "otherCores": 3.37,
+          "load1": 8.23,
+          "gpu": [
+            67
+          ],
+          "gpuMean": 67,
+          "name": "storm",
+          "passes": {
+            "primary": {
+              "calls": 160.5,
+              "triangles": 238430,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  97258
+                ],
+                [
+                  "MeshLambertMaterial",
+                  15895
+                ],
+                [
+                  "Кожа и чеканка",
+                  12270
+                ],
+                [
+                  "Bodybaked",
+                  10649
+                ],
+                [
+                  "MeshStandardMaterial",
+                  9912
+                ],
+                [
+                  "Трактовый мост",
+                  9784
+                ],
+                [
+                  "Hair001baked",
+                  8784
+                ],
+                [
+                  "Долина 0·7",
+                  7510
+                ],
+                [
+                  "Долина 0·8",
+                  6654
+                ],
+                [
+                  "Уступ 0",
+                  4933
+                ],
+                [
+                  "Уступ 2",
+                  4917
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.2624999973922968,
+              "submit": 2.575000001117587,
+              "total": 2.706250000745058
+            },
+            {
+              "cpu": 1.1625000014901161,
+              "submit": 2.424999998882413,
+              "total": 2.612499998882413
+            },
+            {
+              "cpu": 1.1750000026077032,
+              "submit": 2.456250000745058,
+              "total": 2.556250000372529
+            }
+          ],
+          "ms": 2.612,
+          "sim": 1.175,
+          "submitted": 2.456,
+          "triangles": 238430,
+          "calls": 160.5,
+          "gl": 0,
+          "pos": [
+            -43,
+            -5
+          ],
+          "size": [
+            926,
+            578
+          ],
+          "time": 40.19999999999983,
+          "details": {
+            "frames": 180,
+            "passes": 1,
+            "calls": 161,
+            "triangles": 238120,
+            "targets": 0,
+            "traced": false,
+            "temporal": false,
+            "shadow": false,
+            "mirror": false,
+            "mirrorBytes": 0
+          }
+        },
+        {
+          "testCores": 1.2,
+          "otherCores": 3.15,
+          "load1": 8.23,
+          "gpu": [
+            63
+          ],
+          "gpuMean": 63,
+          "name": "fort",
+          "passes": {
+            "primary": {
+              "calls": 134,
+              "triangles": 183809,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  55893
+                ],
+                [
+                  "MeshLambertMaterial",
+                  21212
+                ],
+                [
+                  "MeshStandardMaterial",
+                  16014
+                ],
+                [
+                  "Кожа и чеканка",
+                  12270
+                ],
+                [
+                  "tower",
+                  11240
+                ],
+                [
+                  "Bodybaked",
+                  10649
+                ],
+                [
+                  "Hair001baked",
+                  8784
+                ],
+                [
+                  "cliff",
+                  3192
+                ],
+                [
+                  "Долина 0·10",
+                  3108
+                ],
+                [
+                  "Долина 0·9",
+                  2904
+                ],
+                [
+                  "spire",
+                  2808
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.1562500055879354,
+              "submit": 2.443749999627471,
+              "total": 2.637499999254942
+            },
+            {
+              "cpu": 1.2812500018626451,
+              "submit": 2.724999999627471,
+              "total": 2.862500000745058
+            },
+            {
+              "cpu": 1.2937499955296516,
+              "submit": 2.618749998509884,
+              "total": 2.762499999254942
+            }
+          ],
+          "ms": 2.762,
+          "sim": 1.281,
+          "submitted": 2.619,
+          "triangles": 183809,
+          "calls": 134,
+          "gl": 0,
+          "pos": [
+            48,
+            20.29
+          ],
+          "size": [
+            926,
+            578
+          ],
+          "time": 41.199999999999775,
+          "details": {
+            "frames": 240,
+            "passes": 1,
+            "calls": 134,
+            "triangles": 183809,
+            "targets": 0,
+            "traced": false,
+            "temporal": false,
+            "shadow": false,
+            "mirror": false,
+            "mirrorBytes": 0
+          }
+        },
+        {
+          "testCores": 1.05,
+          "otherCores": 2.73,
+          "load1": 8.23,
+          "gpu": [
+            60
+          ],
+          "gpuMean": 60,
+          "name": "light",
+          "passes": {
+            "primary": {
+              "calls": 127,
+              "triangles": 167185,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  57945
+                ],
+                [
+                  "MeshLambertMaterial",
+                  12550
+                ],
+                [
+                  "Кожа и чеканка",
+                  12270
+                ],
+                [
+                  "Bodybaked",
+                  10649
+                ],
+                [
+                  "Hair001baked",
+                  8784
+                ],
+                [
+                  "MeshStandardMaterial",
+                  6988
+                ],
+                [
+                  "Долина 0·8",
+                  5018
+                ],
+                [
+                  "Уступ 0",
+                  4933
+                ],
+                [
+                  "Уступ 3",
+                  4905
+                ],
+                [
+                  "cliff 2",
+                  4788
+                ],
+                [
+                  "Долина 0·7",
+                  4478
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.1249999981373549,
+              "submit": 2.387500001117587,
+              "total": 2.506250001490116
+            },
+            {
+              "cpu": 1.081249998882413,
+              "submit": 2.174999998882413,
+              "total": 2.543749999254942
+            },
+            {
+              "cpu": 1.0875000022351742,
+              "submit": 2.212500000372529,
+              "total": 2.356249999254942
+            }
+          ],
+          "ms": 2.506,
+          "sim": 1.088,
+          "submitted": 2.213,
+          "triangles": 167185,
+          "calls": 127,
+          "gl": 0,
+          "pos": [
+            -49,
+            33
+          ],
+          "size": [
+            926,
+            578
+          ],
+          "time": 42.19999999999972,
+          "details": {
+            "frames": 300,
+            "passes": 1,
+            "calls": 127,
+            "triangles": 167185,
+            "targets": 0,
+            "traced": false,
+            "temporal": false,
+            "shadow": false,
+            "mirror": false,
+            "mirrorBytes": 0
+          }
+        },
+        {
+          "testCores": 1.14,
+          "otherCores": 3.55,
+          "load1": 8.23,
+          "gpu": [
+            71
+          ],
+          "gpuMean": 71,
+          "name": "sun",
+          "passes": {
+            "primary": {
+              "calls": 158,
+              "triangles": 257876,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  111264
+                ],
+                [
+                  "MeshLambertMaterial",
+                  29664
+                ],
+                [
+                  "Кожа и чеканка",
+                  12270
+                ],
+                [
+                  "MeshStandardMaterial",
+                  10670
+                ],
+                [
+                  "Bodybaked",
+                  10649
+                ],
+                [
+                  "Hair001baked",
+                  8784
+                ],
+                [
+                  "Долина 0·8",
+                  6654
+                ],
+                [
+                  "Долина 0·7",
+                  5574
+                ],
+                [
+                  "Уступ 1",
+                  4923
+                ],
+                [
+                  "Уступ 2",
+                  4917
+                ],
+                [
+                  "tower",
+                  4880
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.1249999981373549,
+              "submit": 2.399999998509884,
+              "total": 2.743749998509884
+            },
+            {
+              "cpu": 1.0749999973922968,
+              "submit": 2.350000001490116,
+              "total": 2.506250001490116
+            },
+            {
+              "cpu": 1.018749998882413,
+              "submit": 2.168749999254942,
+              "total": 2.299999998882413
+            }
+          ],
+          "ms": 2.506,
+          "sim": 1.075,
+          "submitted": 2.35,
+          "triangles": 257876,
+          "calls": 158,
+          "gl": 0,
+          "pos": [
+            -27,
+            27
+          ],
+          "size": [
+            926,
+            578
+          ],
+          "time": 43.19999999999966,
+          "details": {
+            "frames": 360,
+            "passes": 1,
+            "calls": 158,
+            "triangles": 257876,
+            "targets": 0,
+            "traced": false,
+            "temporal": false,
+            "shadow": false,
+            "mirror": false,
+            "mirrorBytes": 0
+          }
+        },
+        {
+          "testCores": 1.09,
+          "otherCores": 2.36,
+          "load1": 7.89,
+          "gpu": [
+            71
+          ],
+          "gpuMean": 71,
+          "name": "forest",
+          "passes": {
+            "primary": {
+              "calls": 154,
+              "triangles": 262617,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  122974
+                ],
+                [
+                  "MeshLambertMaterial",
+                  15788
+                ],
+                [
+                  "Кожа и чеканка",
+                  12270
+                ],
+                [
+                  "MeshStandardMaterial",
+                  11044
+                ],
+                [
+                  "Bodybaked",
+                  10649
+                ],
+                [
+                  "granite",
+                  9472
+                ],
+                [
+                  "Hair001baked",
+                  8784
+                ],
+                [
+                  "Долина 0·5",
+                  5936
+                ],
+                [
+                  "Долина 0·7",
+                  5724
+                ],
+                [
+                  "Уступ 1",
+                  4923
+                ],
+                [
+                  "Уступ 2",
+                  4917
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.143749998882413,
+              "submit": 2.418749999254942,
+              "total": 2.606249999254942
+            },
+            {
+              "cpu": 1.050000000745058,
+              "submit": 2.168750001117587,
+              "total": 2.287499999627471
+            },
+            {
+              "cpu": 1.1000000014901161,
+              "submit": 2.287500001490116,
+              "total": 2.375
+            }
+          ],
+          "ms": 2.375,
+          "sim": 1.1,
+          "submitted": 2.288,
+          "triangles": 262617,
+          "calls": 154,
+          "gl": 0,
+          "pos": [
+            -83,
+            -65
+          ],
+          "size": [
+            926,
+            578
+          ],
+          "time": 44.199999999999605,
+          "details": {
+            "frames": 420,
+            "passes": 1,
+            "calls": 154,
+            "triangles": 262617,
+            "targets": 0,
+            "traced": false,
+            "temporal": false,
+            "shadow": false,
+            "mirror": false,
+            "mirrorBytes": 0
+          }
+        },
+        {
+          "testCores": 1.07,
+          "otherCores": 3.58,
+          "load1": 7.89,
+          "gpu": [
+            67
+          ],
+          "gpuMean": 67,
+          "name": "watch",
+          "passes": {
+            "primary": {
+              "calls": 133,
+              "triangles": 187234,
+              "models": [
+                [
+                  "ShaderMaterial",
+                  55641
+                ],
+                [
+                  "MeshLambertMaterial",
+                  17660
+                ],
+                [
+                  "MeshStandardMaterial",
+                  16734
+                ],
+                [
+                  "Кожа и чеканка",
+                  12270
+                ],
+                [
+                  "tower",
+                  11240
+                ],
+                [
+                  "Bodybaked",
+                  10649
+                ],
+                [
+                  "Hair001baked",
+                  8784
+                ],
+                [
+                  "Долина 0·10",
+                  4076
+                ],
+                [
+                  "cliff",
+                  3192
+                ],
+                [
+                  "Долина 0·9",
+                  2904
+                ],
+                [
+                  "hut",
+                  2810
+                ]
+              ]
+            }
+          },
+          "samples": [
+            {
+              "cpu": 1.1687499955296516,
+              "submit": 2.456249998882413,
+              "total": 2.537499999627471
+            },
+            {
+              "cpu": 1.2062500026077032,
+              "submit": 2.549999998882413,
+              "total": 2.650000000372529
+            },
+            {
+              "cpu": 1.1249999981373549,
+              "submit": 2.387499999254942,
+              "total": 2.487499998882413
+            }
+          ],
+          "ms": 2.537,
+          "sim": 1.169,
+          "submitted": 2.456,
+          "triangles": 187234,
+          "calls": 133,
+          "gl": 0,
+          "pos": [
+            48,
+            23
+          ],
+          "size": [
+            926,
+            578
+          ],
+          "time": 45.19999999999955,
+          "details": {
+            "frames": 480,
+            "passes": 1,
+            "calls": 133,
+            "triangles": 187234,
+            "targets": 0,
+            "traced": false,
+            "temporal": false,
+            "shadow": false,
+            "mirror": false,
+            "mirrorBytes": 0
+          }
+        }
+      ],
+      "atlas": 6266880,
+      "launch": 1026,
+      "menu": 1184,
+      "build": "B0"
+    }
+  ]
+}

@@ -43,6 +43,15 @@ function ringFloor(w, x, z) {
     }
   return y;
 }
+function distantDrum(i) {
+  return geo('belfryDistant' + i, () => {
+    const p = group(),
+      [, h, r, t] = drumShape[i];
+    clad(cyl(p, i ? '#93836c' : '#76695b', 0, 0, 0, r, t, h, 7), inlay.sandstone);
+    if (i === 2) cyl(p, '#53392b', 0, 0.31, 0, 0.465, 0.374, 0.19, 7);
+    return bakeCraft(p).geometry;
+  });
+}
 class FireRing {
   constructor(world, shelf) {
     this.shelf = shelf;
@@ -53,6 +62,9 @@ class FireRing {
     this.batches = drumShape.map((_, i) => {
       const m = instances(world.root, spireStone(i), craftMat, 16, true);
       m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      m.frustumCulled = true;
+      // Entire ring plus all possible debris trajectories.
+      m.boundingSphere = new T.Sphere(vec(chimeHill.x, shelf + 1.35, chimeHill.z), 22.6);
       m.name = 'Чаши звонницы ' + (i + 1);
       return m;
     });
@@ -160,7 +172,7 @@ class FireRing {
     obj.updateMatrix();
     let floorY = -Infinity;
     const v = vec(),
-      points = this.batches[k].geometry.attributes.position;
+      points = spireStone(k).attributes.position;
     for (let j = 0; j < points.count; j += 1) {
       v.fromBufferAttribute(points, j).applyMatrix4(obj.matrix);
       floorY = max(floorY, ringFloor(this, v.x, v.z) - v.y);
@@ -197,6 +209,12 @@ class FireRing {
     piece.rest = t >= life;
   }
   update(s) {
+    const d = dist(chimeHill, camera.position);
+    const far = d > (lowDetail ? 31 : 58) + (this.distant ? -2 : 2);
+    if (this.distant !== far) {
+      this.distant = far;
+      for (let i = 0; i < 3; i++) this.batches[i].geometry = far ? distantDrum(i) : spireStone(i);
+    }
     const records = s?.hunt?.pillars;
     if (!records) return;
     for (const q of this.items) {

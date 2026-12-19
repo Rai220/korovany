@@ -64,6 +64,10 @@ class Outcrops {
     this.lastPos = vec(1e4, 0, 1e4);
     this.lastFacing = vec();
     this.axis = vec();
+    this.frustum = new T.Frustum();
+    this.projection = new T.Matrix4();
+    this.clip = new T.Matrix4();
+    this.sphere = new T.Sphere();
   }
   plant(name, x, y, z, w, h, d, heading = 0, pitch = 0, roll = 0, range = 1) {
     const a = relics.get(name),
@@ -89,6 +93,18 @@ class Outcrops {
         q.name = a.key + ' ' + j;
         return q;
       });
+      group.batches = group.meshes.map((mesh) => new FieldInstances([mesh]));
+      group.cliff = isOutcrop(a.key);
+      // Rotated shelves can extend far beyond their planting site. The
+      // box of every LOD together encloses all visible silhouettes.
+      const shape = new T.Box3(),
+        bounds = new T.Box3();
+      for (const geo of a.meshes) shape.union(geo.boundingBox);
+      const radius = new T.Sphere();
+      for (const item of members) {
+        bounds.copy(shape).applyMatrix4(item.model).getBoundingSphere(radius);
+        item.bounds = radius.clone();
+      }
     }
   }
   update(view = camera) {
@@ -97,6 +113,8 @@ class Outcrops {
     if (
       this.lite === lowDetail &&
       this.low === budget.pressure &&
+      this.eye === view &&
+      this.projection.equals(view.projectionMatrix) &&
       this.lastPos.distanceToSquared(pos) < 0.208 &&
       this.lastFacing.dot(front) > 0.998
     )
@@ -105,13 +123,18 @@ class Outcrops {
     this.lite = lowDetail;
     this.lastPos.copy(pos);
     this.lastFacing.copy(front);
+    this.eye = view;
+    this.projection.copy(view.projectionMatrix);
+    this.frustum.setFromProjectionMatrix(
+      this.clip.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse)
+    );
     const end = lowDetail ? 30 : budget.pressure ? 55 : 87,
       near = lowDetail ? 2.87 : budget.pressure ? 6.98 : 12.26,
       mid = lowDetail ? 10.12 : budget.pressure ? 18.51 : 29.5;
-    for (const { a, members, meshes } of this.groups.values()) {
-      for (const m of meshes) m.count = 0;
+    for (const { a, members, meshes, batches, cliff } of this.groups.values()) {
+      for (const batch of batches) batch.reset();
       meshes[0].material = lowDetail ? a.reduced : a.mat;
-      if (isOutcrop(a.key)) {
+      if (cliff) {
         for (let j = 1; j < meshes.length; j++) meshes[j].material = lowDetail ? a.distant : shelfStone;
       }
       for (const q of members) {
@@ -124,20 +147,19 @@ class Outcrops {
         if (dd > beyond * beyond) continue;
         const facing = x * front.x + z * front.z + y * front.y;
         const d = sqrt(dd);
-        if (d > (lowDetail ? 7.47 : 19) + radius && facing + radius < d * 0.301) continue;
+        // Reserve the motion tolerated by the early return above, both
+        // in metres and in camera angle. Reflection and shadow passes
+        // still see nearby stones outside the primary pyramid.
+        const sphere = this.sphere.copy(q.bounds);
+        sphere.radius += 0.48 + 0.072 * sphere.center.distanceTo(pos);
+        const seen = this.frustum.intersectsSphere(sphere);
+        if (!seen && (lowDetail || (d > 19 + radius && facing + radius < d * 0.301))) continue;
         const l = (d - radius * 0.58) / q.scale;
         const lod = l < near + (q.level === 0 ? 2.71 : 0) ? 0 : l < mid + (q.level === 1 ? 3.21 : 0) ? 1 : 2;
         q.level = lod;
-        const m = meshes[lod];
-        m.setMatrixAt(m.count++, q.model);
+        batches[lod].add(q.model.elements, seen);
       }
-      for (const m of meshes) {
-        m.visible = m.count > 0;
-        if (!m.count) continue;
-        m.instanceMatrix.clearUpdateRanges();
-        m.instanceMatrix.addUpdateRange(0, m.count * 16);
-        m.instanceMatrix.needsUpdate = true;
-      }
+      for (const batch of batches) batch.submit(view);
     }
   }
 }

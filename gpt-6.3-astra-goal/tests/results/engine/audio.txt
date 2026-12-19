@@ -1,0 +1,43 @@
+Serial run with one temporary Chromium process. Separate browser context for each check.
+
+> input
+Keyboard, pointer, chart, shop, dance, glider, photo PNG, simulated controller [ -2.1421452154558547, true ] [ true, 0.774614472123369, 0.833926453143535, true, 'map', '' ]
+Voice tracks decoded and non-silent { decoded: 129, resident: 22, capacity: 22 }
+Touch mount, formation, dismount, action palette, stick [ -25.719673053009092, 27.54011651786967 ] [ -28.40757949933479, 27.835645498879337 ]
+PASS input 29.00s
+
+> dialogue
+Speech playback {"events":[{"name":"charge","t":2.2106666666666666,"end":3.482666666666667,"rate":1},{"name":"horn","t":3.6133333333333333,"end":3.751333333333333,"rate":1},{"name":"boss","t":3.788333333333333,"end":3.991333333333333,"rate":1},{"name":"win","t":4.028333333333333,"end":4.162,"rate":1}],"mouthSpoke":true,"voiced":24,"peakMouth":0.23298602958577003,"muted":true,"channels":1,"samples":129,"range":[1.272,7.008],"maxPeak":0.6803526878356934,"music":"meadow"}
+PASS dialogue 6.28s
+
+> voices
+Listening room Риззи, Ива, Ратмир, Брон, Лавр, Лист, Лана, Финн, Сойка, Роса, Хранительница света, Грета, Тим, Хранитель углей, Клин, Гул, Марта, Семён, Лука, Арина, Федя 64 previews, mute and level recall, opening [["intro",1.9546666666666668,4.224,"Риззи Караван из коров? Корован! А я-то думала, опечатка!"],["steal",6.317333333333333,3.264,"Риззи А права на корову тут, надеюсь, не нужны?"]]
+PASS voices 15.37s
+
+> overtones
+{
+  meadow: [ 2, 73.846, 0.5221, 0.0868, 2474.74 ],
+  echo: [ 2, 67.368, 0.3855, 0.0697, 1870.28 ],
+  charge: [ 2, 50.861, 0.5813, 0.0991, 1786.85 ],
+  watch: [ 2, 66.207, 0.5211, 0.0866, 2261.99 ]
+} [ 'meadow', 'echo', 'charge', 'watch', 'meadow' ] 19 [ 1, 1 ] 0.34823477268218994 0.7556173801422119
+PASS overtones 5.61s
+
+> soundstage
+Acoustic zones, seamless loops, master mute {
+  trace: [
+    [ 'morning', 0.077 ],
+    [ 'night', 0.029 ],
+    [ 'rain', 0.146 ],
+    [ 'river', 0.101 ],
+    [ 'fire', 0.229 ]
+  ],
+  muted: 0
+}
+PASS soundstage 5.55s
+
+> history
+Journal replay, interruption, mute and persistence [ 'intro', 'steal', 'call0' ]
+PASS history 4.62s
+
+Passed 6 / 6

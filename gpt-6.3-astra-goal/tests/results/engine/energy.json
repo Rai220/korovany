@@ -1,0 +1,169 @@
+[
+  {
+    "testCores": 0.59,
+    "otherCores": 3.5,
+    "load1": 12.46,
+    "gpu": [
+      66,
+      67,
+      68,
+      66,
+      67,
+      69,
+      72,
+      66
+    ],
+    "gpuMean": 67.63,
+    "seconds": 3.211299999982119,
+    "sim": 3.2164999999999973,
+    "frames": 193,
+    "callbacks": 193,
+    "scene": [
+      2227,
+      1391
+    ],
+    "size": "1440x900",
+    "mode": "auto",
+    "screen": "",
+    "atlas": 43253760,
+    "targets": 30899944,
+    "mirror": 0,
+    "drawsPerSecond": 18246,
+    "trianglesPerSecond": 54474290,
+    "hz": 60.1,
+    "gl": 0
+  },
+  {
+    "testCores": 0.34,
+    "otherCores": 3.52,
+    "load1": 11.86,
+    "gpu": [
+      69,
+      70,
+      70,
+      71,
+      73,
+      65,
+      74,
+      70
+    ],
+    "gpuMean": 70.25,
+    "seconds": 3.219899999976158,
+    "sim": 3.2331999999999805,
+    "frames": 97,
+    "callbacks": 193,
+    "scene": [
+      926,
+      578
+    ],
+    "size": "1440x900",
+    "mode": "eco",
+    "screen": "",
+    "atlas": 6266880,
+    "targets": 0,
+    "mirror": 0,
+    "drawsPerSecond": 4975,
+    "trianglesPerSecond": 6060937,
+    "hz": 30.13,
+    "gl": 0
+  },
+  {
+    "testCores": 0.32,
+    "otherCores": 4.75,
+    "load1": 11.95,
+    "gpu": [
+      69,
+      74,
+      69,
+      70,
+      72,
+      71,
+      72,
+      71
+    ],
+    "gpuMean": 71,
+    "seconds": 3.2104000000059605,
+    "sim": 3.1998999999999924,
+    "frames": 96,
+    "callbacks": 193,
+    "scene": [
+      926,
+      578
+    ],
+    "size": "1440x900",
+    "mode": "eco",
+    "screen": "",
+    "atlas": 6266880,
+    "targets": 0,
+    "mirror": 0,
+    "drawsPerSecond": 4895,
+    "trianglesPerSecond": 5974865,
+    "hz": 29.9,
+    "gl": 0
+  },
+  {
+    "testCores": 0.54,
+    "otherCores": 4.45,
+    "load1": 11.71,
+    "gpu": [
+      69,
+      65,
+      67,
+      65,
+      67,
+      66,
+      67,
+      67
+    ],
+    "gpuMean": 66.63,
+    "seconds": 3.208800000011921,
+    "sim": 3.216599999999957,
+    "frames": 193,
+    "callbacks": 193,
+    "scene": [
+      2227,
+      1391
+    ],
+    "size": "1440x900",
+    "mode": "auto",
+    "screen": "",
+    "atlas": 43253760,
+    "targets": 30899944,
+    "mirror": 0,
+    "drawsPerSecond": 17879,
+    "trianglesPerSecond": 51940791,
+    "hz": 60.15,
+    "gl": 0
+  },
+  {
+    "testCores": 0.1,
+    "otherCores": 3.05,
+    "load1": 11.71,
+    "gpu": [
+      65,
+      73,
+      71,
+      73,
+      71
+    ],
+    "gpuMean": 70.6,
+    "seconds": 2.1059000000059607,
+    "sim": 0,
+    "frames": 0,
+    "callbacks": 127,
+    "scene": [
+      2227,
+      1391
+    ],
+    "size": "1440x900",
+    "mode": "auto",
+    "screen": "pause",
+    "atlas": 43253760,
+    "targets": 30899944,
+    "mirror": 0,
+    "drawsPerSecond": 0,
+    "trianglesPerSecond": 0,
+    "hz": 0,
+    "gl": 0
+  }
+]

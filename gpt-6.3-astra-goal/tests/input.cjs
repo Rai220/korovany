@@ -116,7 +116,11 @@ const { testPage } = require('./browser.cjs');
           if (!v || !v.some((n) => Math.abs(n) > 0.07)) throw Error('missing ' + code);
         }
         a.stopSpeech();
-        return a.cache.size;
+        // A bounded LRU contains only the most recent decodes.
+        const decoded = Object.keys(window.lines).length;
+        const capacity = budget.lean ? 10 : lowDetail ? 22 : 64;
+        if (a.cache.size > capacity) throw Error('Voice buffer cache exceeded budget');
+        return { decoded, resident: a.cache.size, capacity };
       })
     );
   });

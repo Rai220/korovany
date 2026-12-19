@@ -264,7 +264,7 @@ function canopyMat(texture, far = false) {
   };
   return m;
 }
-function treePortrait(stem, crown, texture, width, height) {
+function treePortrait(stem, crown, texture, width, height, reuse = null) {
   const scene = new T.Scene(),
     eye = new T.OrthographicCamera(-width / 2, width / 2, height, 0, 0.1, 56);
   eye.position.z = 18;
@@ -294,21 +294,37 @@ function treePortrait(stem, crown, texture, width, height) {
     alphaTest: 0.381,
   });
   scene.add(new T.Mesh(stem, grain), new T.Mesh(crown, leaf));
-  const target = new T.WebGLRenderTarget(416, 576, {
-    generateMipmaps: true,
-    minFilter: T.LinearMipmapLinearFilter,
-  });
+  const target =
+    reuse ??
+    new T.WebGLRenderTarget(416, 576, {
+      generateMipmaps: true,
+      minFilter: T.LinearMipmapLinearFilter,
+    });
   const bg = renderer.getClearColor(new T.Color()),
     a = renderer.getClearAlpha(),
     restore = renderer.getRenderTarget();
-  renderer.setRenderTarget(target);
-  renderer.setClearColor(0x050703, 0);
-  renderer.render(scene, eye);
-  renderer.setRenderTarget(restore);
-  renderer.setClearColor(bg, a);
-  grain.dispose();
-  leaf.dispose();
+  try {
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(0x050703, 0);
+    renderer.render(scene, eye);
+  } finally {
+    renderer.setRenderTarget(restore);
+    renderer.setClearColor(bg, a);
+    grain.dispose();
+    leaf.dispose();
+  }
   return target;
+}
+// Unlike source images, generated render targets lose their contents
+// on a GL reset. Repaint in place so the direct and HDR materials both
+// keep a valid reference. No campaign state is retained by the listener.
+let portraitCanvas;
+function restoreForestCards() {
+  for (const { template } of orchard) {
+    if (!template) continue;
+    const { stem, geo, leaves, flat, pic } = template;
+    treePortrait(stem, geo, leaves.map, flat.parameters.width, flat.parameters.height, pic);
+  }
 }
 // Estimate how much skylight can reach a branch from above and both
 // shoulders. Bake it into the five species, including their far silhouettes.
@@ -502,6 +518,11 @@ function nurture(kind) {
   return { stem, geo, flat, pic, leaves: canopyMat(texture), distant: canopyMat(pic.texture, true) };
 }
 function forestKit(parent, kind, limit) {
+  if (renderer && portraitCanvas !== renderer.domElement) {
+    portraitCanvas?.removeEventListener('webglcontextrestored', restoreForestCards);
+    portraitCanvas = renderer.domElement;
+    portraitCanvas.addEventListener('webglcontextrestored', restoreForestCards);
+  }
   const oak = (orchard[kind].template ??= nurture(kind));
   return [
     instances(parent, oak.stem, barkShader(), limit, true),
@@ -511,7 +532,6 @@ function forestKit(parent, kind, limit) {
 }
 class Grove {
   constructor(p, wld, r) {
-    this.tmp = new T.Object3D();
     this.list = [];
     this.rings = [];
     const add = (x, z, k, s) => {
@@ -572,6 +592,10 @@ class Grove {
     for (const v of wld.villageTrees) this.list.push({ ...v, y: altitude(v.x, v.z), t: r() * TAU });
     for (let j = 0; j < orchard.length; j++)
       this.rings.push(forestKit(p, j, this.list.filter((o) => o.k === j).length));
+    this.draws = this.rings.map(([stem, crown, card]) => ({
+      tree: new FieldInstances([stem, crown]),
+      flat: new FieldInstances([card], true),
+    }));
     this.lod = { near: 0, far: 0 };
     // A single conservative cylinder contains the full crown, trunk and
     // distant card for every yaw. Include all three even in the crossfade.
@@ -596,6 +620,29 @@ class Grove {
     });
     this.cells = new Map();
     for (const q of this.list) {
+      // Trees never move in world space. Only the billboard's two
+      // horizontal axes turn, so retain the other twelve components.
+      const x = q.s * cos(q.t),
+        z = q.s * sin(q.t);
+      q.stem = new Float32Array([
+        x,
+        0,
+        -z,
+        0,
+        0,
+        q.s * (1 + 0.1 * sin(q.t * 3)),
+        0,
+        0,
+        z,
+        0,
+        x,
+        0,
+        q.x,
+        q.y - 0.14,
+        q.z,
+        1,
+      ]);
+      q.card = q.stem.slice();
       const key = floor(q.x / 12) + floor(q.z / 12) * 64;
       if (!this.cells.has(key)) this.cells.set(key, []);
       this.cells.get(key).push(q);
@@ -650,45 +697,72 @@ class Grove {
     const tier = lowDetail ? 2 : budget.pressure ? 1 : 0;
     // Only the direct renderer has one view. Shadow maps and mirrors on
     // the full renderer may legitimately use trees outside that view.
-    const single = lowDetail && view?.position === pos;
-    if (!single && this.last && this.last.tier === tier && !this.last.single && dist(pos, this.last) < 0.153)
+    const eye = view?.position === pos ? view : null;
+    const single = lowDetail && !!eye;
+    const last = this.last;
+    // The single-pass renderer uses the current frustum even when the
+    // player is standing still but rotates or zooms the camera.
+    if (
+      last &&
+      last.eye === eye &&
+      last.tier === tier &&
+      last.x === pos.x &&
+      last.y === pos.y &&
+      last.z === pos.z &&
+      (!eye || (last.projection.equals(eye.projectionMatrix) && last.pose.equals(eye.matrixWorldInverse)))
+    )
       return;
-    if (single) {
-      this.frustum.setFromProjectionMatrix(
-        this.clip.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse)
-      );
+    const record = (this.last ??= { projection: new T.Matrix4(), pose: new T.Matrix4() });
+    record.x = pos.x;
+    record.y = pos.y;
+    record.z = pos.z;
+    record.tier = tier;
+    record.eye = eye;
+    if (eye) {
+      record.projection.copy(view.projectionMatrix);
+      record.pose.copy(view.matrixWorldInverse);
+      this.frustum.setFromProjectionMatrix(this.clip.multiplyMatrices(record.projection, record.pose));
       for (const plane of this.frustum.planes) plane.flat = Math.hypot(plane.normal.x, plane.normal.z);
     }
-    this.last = { x: pos.x, z: pos.z, tier, single };
     const from = [22, 14, 9][tier],
       to = [28, 19, 12][tier],
       reach = [151, 118, 98][tier];
     forestBands.value.set(from, to, reach);
-    for (const ring of this.rings) for (const b of ring) b.count = 0;
+    for (const { tree, flat } of this.draws) {
+      tree.reset();
+      flat.reset();
+    }
     this.lod.near = this.lod.far = this.lod.both = 0;
-    const tmp = this.tmp;
+    const end2 = (reach + 0.21) ** 2,
+      near2 = (to + 0.21) ** 2,
+      card2 = (from - 0.21) ** 2;
     for (const item of this.list) {
-      const d = dist(pos, item);
-      if (d > reach + 0.21 || (single && d > 3.21 && this.outside(this.frustum, item))) continue;
-      const [stem, full, card] = this.rings[item.k];
-      tmp.position.set(item.x, item.y - 0.14, item.z);
-      tmp.scale.set(item.s, item.s * (1 + 0.1 * sin(item.t * 3)), item.s);
-      item.near = d < to + 0.21;
+      const dx = pos.x - item.x,
+        dz = pos.z - item.z,
+        d2 = dx * dx + dz * dz;
+      if (d2 > end2) continue;
+      const inView = !eye || d2 < 3.21 * 3.21 || !this.outside(this.frustum, item);
+      if (single && !inView) continue;
+      const { tree, flat } = this.draws[item.k];
+      item.near = d2 < near2;
       if (item.near) {
-        tmp.rotation.y = item.t;
-        tmp.updateMatrix();
-        stem.setMatrixAt(stem.count++, tmp.matrix);
-        full.setMatrixAt(full.count++, tmp.matrix);
+        tree.add(item.stem, inView);
         this.lod.near++;
       }
-      if (d > from - 0.21) {
-        tmp.rotation.y = angle(item, pos);
-        tmp.updateMatrix();
-        card.setMatrixAt(card.count++, tmp.matrix);
+      if (d2 > card2) {
+        const m = item.card,
+          k = item.s / sqrt(d2);
+        m[0] = m[10] = k * dz;
+        m[8] = k * dx;
+        m[2] = -m[8];
+        flat.add(m, inView);
         this.lod.far++;
         if (item.near) this.lod.both++;
       }
     }
-    for (const ring of this.rings) for (const b of ring) b.instanceMatrix.needsUpdate = true;
+    for (const { tree, flat } of this.draws) {
+      tree.submit(eye);
+      flat.submit(eye);
+    }
   }
 }

@@ -415,6 +415,7 @@ function practicePanel(g, id) {
       keys +
       '<p class="trialNote">Тренировка не изменяет сохранения похода.</p><div class="actions">' +
       options +
+      (paused ? action('graphics', 'Графика · ' + modeTitles[budget.preset]) : '') +
       action('rehearse', paused ? 'Начать заново' : 'Ещё раз', paused ? 'secondary' : 'primary') +
       action('opponents', 'Все поединки') +
       action('menu', 'В меню') +

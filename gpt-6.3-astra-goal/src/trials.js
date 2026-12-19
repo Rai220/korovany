@@ -316,10 +316,7 @@ class Trial {
       ? action('help', 'Управление') +
         action('photo', 'Фоторежим') +
         action('sound', ui.audio.on ? 'Выключить звук' : 'Включить звук') +
-        action(
-          'quality',
-          lowDetail ? 'Графика · Скорость' : budget.automatic ? 'Графика · Авто' : 'Графика · Полная'
-        )
+        action('graphics', 'Графика · ' + modeTitles[budget.preset])
       : '';
     return {
       h: title,

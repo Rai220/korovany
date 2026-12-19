@@ -15,6 +15,81 @@ function bootHeight(x, z, y) {
       if (abs(x - b.x) < b.w && abs(z - b.z) < b.d && b.top < y + 0.29) h = max(h, b.top);
   return h;
 }
+// The VRM splits hair and clothing by their original studio materials.
+// After the valley outfit is applied, each group has one opaque finish
+// and one skeleton. Pack the visible primitives once, before GPU upload.
+// Leave morph targets, hidden layers and differently bound props alone.
+function batchHeroSkin(root, prefix) {
+  const parts = [];
+  root.traverseVisible((q) => {
+    if (q.isSkinnedMesh && q.name.startsWith(prefix)) parts.push(q);
+  });
+  if (parts.length < 2) return;
+  const first = parts[0],
+    material = first.material;
+  if (Array.isArray(material) || material.transparent) return;
+  const attrs = first.geometry.attributes,
+    keys = Object.keys(attrs);
+  let vertices = 0,
+    count = 0;
+  for (const q of parts) {
+    const g = q.geometry;
+    if (
+      q.parent !== first.parent ||
+      q.children.length ||
+      q.material !== material ||
+      q.skeleton !== first.skeleton ||
+      q.bindMode !== first.bindMode ||
+      !q.bindMatrix.equals(first.bindMatrix) ||
+      !q.matrix.equals(first.matrix) ||
+      !g.index ||
+      g.drawRange.start !== 0 ||
+      g.drawRange.count !== Infinity ||
+      Object.keys(g.morphAttributes).length ||
+      Object.keys(g.attributes).length !== keys.length
+    )
+      return;
+    for (const key of keys) {
+      const a = g.attributes[key],
+        model = attrs[key];
+      if (
+        !a ||
+        a.isInterleavedBufferAttribute ||
+        a.itemSize !== model.itemSize ||
+        a.normalized !== model.normalized ||
+        a.array.constructor !== model.array.constructor
+      )
+        return;
+    }
+    vertices += g.attributes.position.count;
+    count += g.index.count;
+  }
+  if (vertices > 65535) return;
+  const packed = new T.BufferGeometry();
+  packed.userData.shared = true;
+  for (const key of keys) {
+    const a = attrs[key],
+      dest = new a.array.constructor(vertices * a.itemSize);
+    let at = 0;
+    for (const q of parts) {
+      const source = q.geometry.attributes[key].array;
+      dest.set(source, at);
+      at += source.length;
+    }
+    packed.setAttribute(key, new T.BufferAttribute(dest, a.itemSize, a.normalized));
+  }
+  const order = new Uint16Array(count);
+  let at = 0,
+    offset = 0;
+  for (const q of parts) {
+    for (const i of q.geometry.index.array) order[at++] = i + offset;
+    offset += q.geometry.attributes.position.count;
+  }
+  packed.setIndex(new T.BufferAttribute(order, 1));
+  first.geometry = packed;
+  first.boundingSphere = first.boundingBox = null;
+  for (let i = 1; i < parts.length; i++) parts[i].removeFromParent();
+}
 async function prepareHero() {
   const avatar = await new RizziRig.Avatar().load('rizzi.vrm');
   // The model's studio terminal is unused in the valley. Even its zero-
@@ -54,6 +129,8 @@ async function prepareHero() {
   };
   await bindLikeness(hero);
   commission(hero);
+  batchHeroSkin(avatar.vrm.scene, 'Bodybaked');
+  batchHeroSkin(avatar.vrm.scene, 'Hair001baked');
   outfit(hero);
   travelLamp(hero);
   buildChair(hero);
@@ -200,6 +277,13 @@ function wrist(h, side, x, y, z, strength, elbowY = -0.52) {
   hand.quaternion.slerp(new T.Quaternion(), strength);
   for (const [n, q] of h.grip[side]) A.blendBone(n, q, strength);
 }
+// twoBoneIK reads the three world matrices on its input chain. Updating
+// from the tip walks its ancestors up to the root without traversing the
+// raw VRM, spring bones, fingers or clothing for every hand adjustment.
+function prepareGrips(avatar) {
+  avatar.bone('leftHand').updateWorldMatrix(true, false);
+  avatar.bone('rightHand').updateWorldMatrix(true, false);
+}
 function actionLayer(h, dt) {
   const A = h.avatar,
     c = h.motion,
@@ -285,7 +369,8 @@ function actionLayer(h, dt) {
       });
     }
   }
-  h.root.updateMatrixWorld(true);
+  const drawBow = hold > 0.01 && !p.dive && ranged && steel.draw <= 0.11;
+  if (mount > 0.01 || glide > 0.01 || g.inspection || drawBow) prepareGrips(A);
   relaxedArms(h, g, dt);
   if (mount > 0.01)
     for (const [s, side] of [
@@ -300,6 +385,7 @@ function actionLayer(h, dt) {
         boot = A.bone(side + 'Foot');
       const stirrup = h.root.localToWorld(vec(0.482 * s, 0.378, 0.084));
       const pole = vec(0.42 * s, 0.37, 0.875).applyQuaternion(h.root.quaternion);
+      boot.updateWorldMatrix(true, false);
       RizziRig.twoBoneIK(upper, lower, boot, stirrup, pole, mount, 1, vec(-c.v0sign, 0, 0));
       const ankle = boot.getWorldQuaternion(new T.Quaternion());
       const shoe = vec(0.17 * s, -0.05, 1)
@@ -325,15 +411,15 @@ function actionLayer(h, dt) {
   if (p.dive) {
     A.addBone('spine', torso(0.35));
     A.addBone('chest', torso(0.32));
-    h.root.updateMatrixWorld(true);
+    prepareGrips(A);
     wrist(h, 'right', -0.061, 0.761, 0.48, 1);
     wrist(h, 'left', 0.079, 0.804, 0.54, 1);
   }
-  if (hold > 0.01 && !p.dive && ranged && steel.draw <= 0.11) {
+  if (drawBow) {
     wrist(h, 'left', 0.08, 1.18 + 0.13 * atk, 0.39 + 0.24 * atk, hold);
     wrist(h, 'right', -0.15, 1.16 + 0.18 * atk, 0.24 - 0.22 * min(1, atk * 1.42), hold, 0.05);
   }
-  h.root.updateMatrixWorld(true);
+  if (steel.draw > 0.0001) prepareGrips(A);
   weaponPose(h, g);
 }
 // Attach to solved joints in character space, independent of the VRM export convention.
@@ -343,8 +429,6 @@ function equipment(h, g, speed) {
     p = g.p,
     t = g.s.time;
   const joint = (name) => root.worldToLocal(A.bone(name).getWorldPosition(vec()));
-  const left = joint('leftHand'),
-    upper = joint('upperChest');
   const ready = h.hold > 0.32,
     phase = g.attackTime > 0 ? 1 - g.attackTime / g.attackDuration : 0;
   const ranged = g.attackTime > 0 ? g.aiming : p.range;
@@ -363,19 +447,24 @@ function equipment(h, g, speed) {
     if (!ready) h.bow.visible = false;
   }
   h.barrier.visible = h.guard > 0.05 && ranged;
-  h.barrier.position.copy(left).add(vec(0, 0, 0.11));
-  h.barrier.scale.setScalar(h.guard);
-  h.barrier.rotation.z = t * 0.45;
+  const left = h.barrier.visible || (h.bow.visible && ready) ? joint('leftHand') : null;
+  if (h.barrier.visible) {
+    h.barrier.position.copy(left).z += 0.11;
+    h.barrier.scale.setScalar(h.guard);
+    h.barrier.rotation.z = t * 0.45;
+  }
   h.glideRig.visible = h.glide > 0.025;
   h.glideRig.position.set(0, 2.04, 0.18);
   h.glideRig.scale.setScalar(h.glide);
   h.glideRig.rotation.z = 0.07 * sin(t * 2);
-  if (ready) {
+  if (ready && h.bow.visible) {
     h.bow.position.copy(left).add(vec(0.01, 0.007, 0.04));
     h.bow.rotation.set(0.05, 0, -0.43 + 0.42 * sin(phase * PI));
-  } else {
-    h.bow.position.copy(upper).add(vec(0.02, -0.126, -0.144));
-    h.bow.rotation.set(0, PI, 0.78);
+  } else if (!ready) {
+    if (h.bow.visible) {
+      h.bow.position.copy(joint('upperChest')).add(vec(0.02, -0.126, -0.144));
+      h.bow.rotation.set(0, PI, 0.78);
+    }
     h.bow.scale.setScalar(0.91);
   }
   // Follow the gambeson as the upper body twists. The VRM bind space is
@@ -493,7 +582,10 @@ function animateHero(g, dt) {
               ? 'surprised'
               : 'smile')
   );
-  const n = max(1, Math.ceil(dt * 60)),
+  // 60 Hz rAF alternates between 16.6 and 16.7 ms. Leave headroom for
+  // that jitter to avoid a second full VRM solve every other frame. The
+  // elapsed time is unchanged and physics has its own substep budget.
+  const n = max(1, Math.ceil(dt * 54)),
     d = dt ? dt / n : 1 / 60;
   for (let i = 1; i <= n; i++) {
     c.yaw = turn(prevYaw, yaw, i / n);
@@ -518,8 +610,8 @@ function animateHero(g, dt) {
     );
     fightingFeet(h, g, d, hiking);
     c.airTime += d;
-    c.rollS = { t: (1 - g.dodge / ROLL_TIME) * 1.13 };
-    c.slideS = { t: g.scree?.time ?? 0.72 - (g.sliding || 0) };
+    (c.rollS ??= {}).t = (1 - g.dodge / ROLL_TIME) * 1.13;
+    (c.slideS ??= {}).t = g.scree?.time ?? 0.72 - (g.sliding || 0);
     c.dancing = !!p.dance;
     c.crouchW = mix(
       c.crouchW,

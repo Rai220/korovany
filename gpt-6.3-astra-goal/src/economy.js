@@ -150,6 +150,11 @@ function setFieldQuality(w, low) {
     w.root.traverse((o) => {
       if (!o.isMesh) return;
       const mat = o.material;
+      if (o.name?.startsWith('Уступ ')) {
+        const face = (w.fastCrag ??= weatheredStone());
+        table.push([o, mat, face]);
+        return;
+      }
       let cheap = variants.get(mat);
       if (!cheap) {
         if (mat === craftMat || mat.userData?.court) cheap = stone;
@@ -236,32 +241,7 @@ function budgetTurf() {
   });
 }
 function budgetWater(original) {
-  return new T.ShaderMaterial({
-    uniforms: original.uniforms,
-    side: T.DoubleSide,
-    vertexShader: streamVertex,
-    fragmentShader: `
-     varying vec3 vWorld;
-     varying vec4 water;
-     varying vec2 stream;
-     uniform sampler2D waves;
-     uniform float time,lightAmt,rain,dusk,fogDist;
-     uniform vec3 fogTint;
-     void main(){
-       float speed=.124+.116*rain;
-       vec3 v=texture2D(waves,stream*.144+vec2(0.,time*speed)).xyw;
-       vec3 tint=mix(vec3(.024,.116,.138),vec3(.096,.28,.312),v.g);
-       vec3 eye=cameraPosition-vWorld;
-       float reach=length(eye);
-       float reflectance=1.-abs(eye.y/max(reach,.01));
-       tint=mix(tint,vec3(.278,.412,.491),.48*reflectance*v.b);
-       float foam=smoothstep(.614,1.21,water.z+.517*v.z);
-       tint=mix(tint,vec3(.721,.779,.834),foam);
-       tint*=mix(vec3(.15,.23,.31),vec3(1.),lightAmt)*(1.-rain*.34);
-       tint+=dusk*vec3(.073,.04,.021);
-       gl_FragColor=vec4(sqrt(mix(fogTint,tint,exp(-fogDist*fogDist*reach*reach))),1.);
-     }`,
-  });
+  return quickRiverMaterial(original);
 }
 let thinCloth;
 function travelDetail() {

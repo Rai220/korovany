@@ -439,9 +439,12 @@ class World {
     setFieldQuality(this, false);
     this.qualityMaterials?.forEach((v) => v.dispose());
     this.normalLand?.dispose();
+    this.fastCrag?.dispose();
     this.liteLand?.dispose();
     this.ao.dispose();
     this.lightChart.dispose();
+    if (leanSky.value === this.cachedShade) leanSky.value = null;
+    this.cachedShade?.dispose();
     this.meadows.dispose();
     this.air.dispose();
     this.life.dispose();

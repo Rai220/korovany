@@ -347,6 +347,7 @@ function meadowMat() {
     s.uniforms.skylight = { value: skyLibrary[2] };
     s.uniforms.hearthMap = hearths;
     s.uniforms.cloudChart = cloudChart;
+    Object.assign(s.uniforms,valleyVisibility);
 
     s.vertexShader =
       sunOverHills +
@@ -454,77 +455,96 @@ function meadowMat() {
   };
   return m;
 }
-function soil(x, z, r) {
+const soilColours = ['#52643b', '#92a653', '#2a704e', '#ad7840', '#b8b261', '#475658'].map(
+  (c) => new T.Color(c)
+);
+function soil(x, z, r, out = { color: new T.Color() }) {
   const grove = smooth(-5, -26, x) * smooth(7, -17, z);
   const warm = smooth(-20, 9, x) * smooth(-16, 15, z);
   const gold = smooth(10, 40, z) * smooth(6, -30, x);
   const patch = 0.5 + 0.22 * sin(x * 0.265 + z * 0.14) + 0.19 * sin(z * 0.354) * cos(x * 0.21) + 0.19 * r;
-  const slope =
-    max(abs(altitude(x + 1, z) - altitude(x - 1, z)), abs(altitude(x, z + 1) - altitude(x, z - 1))) * 0.5;
-  let color = new T.Color('#52643b').lerp(new T.Color('#92a653'), clamp(patch, 0, 1));
-  color.lerp(new T.Color('#2a704e'), grove * 0.59);
-  color.lerp(new T.Color('#ad7840'), warm * 0.72);
-  color.lerp(new T.Color('#b8b261'), gold * 0.27);
-  color.lerp(new T.Color('#475658'), smooth(14, 34, altitude(x, z)) * 0.74);
-  return { color, slope };
+  out.nx = altitude(x - 1, z) - altitude(x + 1, z);
+  out.nz = altitude(x, z - 1) - altitude(x, z + 1);
+  out.slope = max(abs(out.nx), abs(out.nz)) * 0.5;
+  out.color
+    .copy(soilColours[0])
+    .lerp(soilColours[1], clamp(patch, 0, 1))
+    .lerp(soilColours[2], grove * 0.59)
+    .lerp(soilColours[3], warm * 0.72)
+    .lerp(soilColours[4], gold * 0.27)
+    .lerp(soilColours[5], smooth(14, 34, altitude(x, z)) * 0.74);
+  return out;
 }
+// Sample the immutable valley once, including the duplicated border rows
+// between tiles. The first number of the full-period world LCG identifies
+// its seed. Replays still consume the same stream before planting trees.
+let landSurvey;
 function terrain(parent, r) {
   const mat = meadowMat(),
-    buckets = [],
-    stride = 22;
-  const offset = FIELD;
-  const colors = new Float32Array(SIDE * SIDE * 3),
-    mask = new Float32Array(SIDE * SIDE * 4);
-  for (let z = -FIELD; z <= FIELD; z++)
-    for (let x = -FIELD; x <= FIELD; x++) {
-      const n = (z + offset) * SIDE + x + offset;
-      const { color, slope } = soil(x, z, r());
-      const w = waterInfo(x, z),
-        trail = road(x, z),
-        a = abs(x) - 48,
-        b = 48 - abs(z);
-      const path = min(trail, Math.hypot(a, b * 0.87) * 0.25);
-      colors.set(color.toArray(), n * 3);
-      mask.set([min(5, path), min(slope, 1), 1 - smooth(0.25, 1.5, w.d), smooth(42, 71, relief[n])], n * 4);
-    }
-  for (let z = -FIELD; z < FIELD; z += stride)
-    for (let x = -FIELD; x < FIELD; x += stride) {
-      const g = new T.BufferGeometry(),
-        v = [],
-        c = [],
-        uv = [],
-        ind = [];
-      for (let j = 0; j <= stride; j++)
-        for (let i = 0; i <= stride; i++) {
-          const n = (z + j + offset) * SIDE + x + i + offset;
-          v.push(x + i, relief[n], z + j);
-          c.push(...colors.subarray(n * 3, n * 3 + 3));
-          uv.push(...mask.subarray(n * 4, n * 4 + 4));
-          if (j < stride && i < stride) {
-            const k = j * (stride + 1) + i;
-            ind.push(k, k + stride + 1, k + 1, k + 1, k + stride + 1, k + stride + 2);
+    stride = 22,
+    width = stride + 1,
+    seed = r();
+  if (landSurvey?.heights === relief && landSurvey.seed === seed) {
+    for (let i = 1; i < SIDE * SIDE; i++) r();
+  } else {
+    const cells = SIDE * SIDE;
+    const field = {
+      position: new Float32Array(cells * 3),
+      color: new Float32Array(cells * 3),
+      terrainMask: new Float32Array(cells * 4),
+      normal: new Float32Array(cells * 3),
+    };
+    const sample = { color: new T.Color() };
+    const mask = field.terrainMask;
+    for (let z = -FIELD; z <= FIELD; z++)
+      for (let x = -FIELD; x <= FIELD; x++) {
+        const n = (z + FIELD) * SIDE + x + FIELD,
+          i = n * 3,
+          k = n * 4;
+        const { color, slope, nx, nz } = soil(x, z, n ? r() : seed, sample);
+        field.position[i] = x;
+        field.position[i + 1] = relief[n];
+        field.position[i + 2] = z;
+        const length = sqrt(nx * nx + nz * nz + 4);
+        field.normal[i] = nx / length;
+        field.normal[i + 1] = 2 / length;
+        field.normal[i + 2] = nz / length;
+        color.toArray(field.color, i);
+        mask[k] = min(5, road(x, z), Math.hypot(abs(x) - 48, (48 - abs(z)) * 0.87) * 0.25);
+        mask[k + 1] = min(slope, 1);
+        mask[k + 2] = 1 - smooth(0.25, 1.5, waterInfo(x, z).d);
+        mask[k + 3] = smooth(42, 71, relief[n]);
+      }
+    const indices = [];
+    for (let j = 0; j < stride; j++)
+      for (let i = 0; i < stride; i++) {
+        const k = j * width + i;
+        indices.push(k, k + width, k + 1, k + 1, k + width, k + width + 1);
+      }
+    const tiles = [];
+    for (let z = 0; z < SIDE - 1; z += stride)
+      for (let x = 0; x < SIDE - 1; x += stride) {
+        const tile = {};
+        for (const name in field) {
+          const size = name === 'terrainMask' ? 4 : 3;
+          const data = (tile[name] = new Float32Array(width * width * size));
+          for (let j = 0; j < width; j++) {
+            const start = ((z + j) * SIDE + x) * size;
+            data.set(field[name].subarray(start, start + width * size), j * width * size);
           }
         }
-      g.setAttribute('position', new T.Float32BufferAttribute(v, 3));
-      g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
-      g.setAttribute('terrainMask', new T.Float32BufferAttribute(uv, 4));
-      g.setIndex(ind);
-      const normal = new Float32Array(v.length);
-      for (let i = 0; i < v.length; i += 3) {
-        const a = v[i],
-          b = v[i + 2],
-          nx = altitude(a - 1, b) - altitude(a + 1, b),
-          nz = altitude(a, b - 1) - altitude(a, b + 1);
-        const length = sqrt(nx * nx + nz * nz + 4);
-        normal[i] = nx / length;
-        normal[i + 1] = 2 / length;
-        normal[i + 2] = nz / length;
+        tiles.push(tile);
       }
-      g.setAttribute('normal', new T.BufferAttribute(normal, 3));
-      g.computeBoundingSphere();
-      buckets.push({ geometry: g, material: mat, userData: {} });
-    }
-  return buckets;
+    landSurvey = { heights: relief, seed, tiles, index: new T.Uint16BufferAttribute(indices, 1) };
+  }
+  return landSurvey.tiles.map((survey) => {
+    const geometry = new T.BufferGeometry();
+    for (const name in survey)
+      geometry.setAttribute(name, new T.BufferAttribute(survey[name], name === 'terrainMask' ? 4 : 3));
+    geometry.setIndex(landSurvey.index);
+    geometry.computeBoundingSphere();
+    return { geometry, material: mat, userData: {}, survey };
+  });
 }
 
 // Grade the travelled strip with a continuous elevation profile between posts.

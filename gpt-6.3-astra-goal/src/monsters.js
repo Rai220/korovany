@@ -398,7 +398,7 @@ function stormWard(skeleton) {
 function makeBeast(n) {
   const k = n.species,
     hero = n.boss;
-  const root = group(),
+  const root = new ActorGroup(),
     body = group(root);
   const size = hero ? [1.792, 1.72, 1.392, 1.818][k] : [0.911, 0.851, 0.851, 1.053][k];
   root.scale.setScalar(size);

@@ -810,3 +810,133 @@
 #hud.dyingLight #touch:active {
   opacity: 1;
 }
+
+/* The same settings screen is available at the title and during a pause. */
+#panel[data-screen='graphics'] {
+  width: min(540px, 94vw);
+  padding: clamp(20px, 3.2vh, 36px);
+  font-size: clamp(13px, 1.74vh, 16px);
+}
+#panel[data-screen='graphics'] h2 {
+  margin: 0.14em 0 0.49em;
+  line-height: 1.04;
+}
+.renderModes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 1.1em;
+}
+.renderModes button,
+.renderTabs button {
+  border: 1px solid #a480555c;
+  border-radius: 2px;
+  color: #ebd8ad;
+  background: #1d2225;
+  font:
+    500 1em/1.32 Golos,
+    system-ui,
+    sans-serif;
+  padding: 0.82em 0.94em;
+  text-align: left;
+}
+.renderModes button {
+  display: block;
+  position: relative;
+}
+.renderModes button:before {
+  content: '';
+  position: absolute;
+  right: 1em;
+  top: 1.2em;
+  border: 1px solid #bfa276aa;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+}
+.renderModes button[aria-pressed='true']:before {
+  background: #ffda95;
+  box-shadow: 0 0 9px #ffb3538c;
+}
+.renderModes button[aria-pressed='true'] {
+  background: linear-gradient(125deg, #403426, #28241c);
+  border-color: #e5bd79;
+  color: #ffdb95;
+}
+.renderModes b {
+  display: block;
+  font:
+    700 1.65em/1.05 Royal,
+    serif;
+  letter-spacing: 0.022em;
+  margin-bottom: 0.2em;
+}
+.renderLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #dec39630;
+  padding: 0.86em 0;
+}
+.renderLine b {
+  color: #f6e3bf;
+  font-weight: 500;
+}
+.renderLine span,
+.renderModes span {
+  display: block;
+  font-size: 0.84em;
+  line-height: 1.44;
+  color: #cfc8bc;
+  margin-top: 0.2em;
+}
+.renderTabs {
+  display: flex;
+  gap: 4px;
+}
+.renderTabs button {
+  font-size: 0.92em;
+  padding: 0.55em 0.74em;
+  min-width: 3em;
+  min-height: 34px;
+  text-align: center;
+}
+.renderTabs button[aria-pressed='true'] {
+  background: #eac384;
+  color: #20160d;
+  border-color: #f9d494;
+}
+.renderModes button:enabled:hover,
+.renderTabs button:enabled:hover {
+  border-color: #fff1c0;
+}
+.renderTabs button:disabled {
+  opacity: 0.51;
+}
+#panel[data-screen='graphics'] .primary {
+  width: 100%;
+  margin-top: 0.62em;
+}
+#performanceReadout small {
+  display: block;
+  line-height: 1.37;
+}
+@media (max-width: 450px) {
+  #panel[data-screen='graphics'] {
+    padding: 20px 15px;
+  }
+  .renderModes {
+    gap: 6px;
+  }
+  .renderModes button {
+    padding: 0.7em 0.62em;
+  }
+  .renderTabs button {
+    padding: 0.43em 0.53em;
+    min-width: 2.4em;
+  }
+  .renderLine {
+    gap: 5px;
+  }
+}

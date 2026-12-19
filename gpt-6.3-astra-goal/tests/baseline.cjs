@@ -13,7 +13,13 @@ const profile = path.join(
   __dirname,
   'results',
   'profiles',
-  flags.includes('--field') ? 'before-field' : flags.includes('--slope') ? 'before-slope' : 'before-hunt'
+  flags.includes('--engine')
+    ? 'before-engine'
+    : flags.includes('--field')
+      ? 'before-field'
+      : flags.includes('--slope')
+        ? 'before-slope'
+        : 'before-hunt'
 );
 const catalogue = fs
   .readFileSync(profile + '.sha256', 'utf8')

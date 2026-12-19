@@ -40,7 +40,7 @@ const cataractFragment = `
  varying vec4 jet;
  uniform vec3 sun,fogTint;
  uniform sampler2D waves,brush;
- uniform float time,rain,wind,lightAmt,dusk,lightning,fogDist;
+ uniform float time,rain,wind,lightAmt,dusk,lightning,fogDist,waterDetail;
  void main(){
    float u=flow.w;
    float age=flow.z;
@@ -54,9 +54,15 @@ const cataractFragment = `
    vec2 drift=(curls.ga-.5)*vec2(.121,.087)*(.461+u);
    vec4 a=texture2D(waves,p+drift*.67);
    vec4 b=texture2D(waves,p*vec2(2.127,1.84)+drift+a.gr*.038);
-   vec4 c=texture2D(waves,p*vec2(5.181,3.721)+b.rg*.055+drift*1.57);
-   vec4 bed=texture2D(brush,vec2(flow.x*.29+seed*.72,age*.0191-time*.00918));
-   float ribbon=(a.a-.5)*.64+(b.a-.5)*.412+(c.a-.5)*.203+(bed.r-.5)*.737;
+   vec4 c=a;
+   float rock=curls.r;
+   float lanes=curls.g;
+   if(waterDetail>.0) {
+     c=texture2D(waves,p*vec2(5.181,3.721)+b.rg*.055+drift*1.57);
+     rock=texture2D(brush,vec2(flow.x*.29+seed*.72,age*.0191-time*.00918)).r;
+     lanes=texture2D(waves,vec2(flow.x*.3233+seed,(age-time)*.0367)).a;
+   }
+   float ribbon=(a.a-.5)*.64+(b.a-.5)*.412+(c.a-.5)*.203+(rock-.5)*.737;
    float edge=1.-abs(k*2.-1.);
    float waviness=curls.a*.49+a.a*.28+b.b*.21+c.b*.09;
    float spray=smoothstep(.34,.99,u);
@@ -64,7 +70,6 @@ const cataractFragment = `
    float pattern=.55*curls.b+.41*b.a+.17*c.a;
    float froth=smoothstep(.297,1.088,.039+ribbon+.459*b.b+.292*c.b+u*.249
                        -.36*(1.-clean)+.172*veil+.29*pattern);
-   float lanes=texture2D(waves,vec2(flow.x*.3233+seed,(age-time)*.0367)).a;
    froth=clamp(froth+.321*(lanes-.46),.02,1.);
    float crest=pow(1.-smoothstep(.0,.16,u),2.);
    float thickness=edge*.759+(waviness-.514)*.677+.208*ribbon
@@ -79,8 +84,8 @@ const cataractFragment = `
    vec3 N=normalize(mix(vec3(.0,1.,.0),forward,smoothstep(-.036,.28,u))
        +across*((a.r-.5)*1.419+(b.g-.5)*.666)+vec3(.0,(b.r-.5)*.52,.0));
    float key=max(.0,dot(sun,N));
-   float back=pow(max(0.,dot(-sun,E)),3.);
-   float edgeLight=pow(1.-abs(dot(N,E)),3.);
+   float back=max(0.,dot(-sun,E)); back*=back*back;
+   float edgeLight=max(0.,1.-abs(dot(N,E))); edgeLight*=edgeLight*edgeLight;
    float spec=pow(max(.0,dot(reflect(-E,N),sun)),74.);
    vec3 river=vec3(.014,.093,.116);
    vec3 glass=vec3(.071,.337,.346);
@@ -95,13 +100,16 @@ const cataractFragment = `
    hue=mix(hue,hue*vec3(1.231,.781,.553),dusk*.52);
    hue*=mix(vec3(.086,.174,.256),vec3(1.),lightAmt)*(1.-rain*.268);
    hue+=lightning*vec3(.42,.563,.674);
-   hue=mix(fogTint,hue,exp(-fogDist*fogDist*dist*dist));
+   float air=exp(-fogDist*fogDist*dist*dist);
+   // Thin spray scatters the warm rim of a low sun through the jets.
+   hue+=vec3(.32,.227,.122)*back*cover*(.29+.71*spray)*lightAmt*(1.-rain);
+   hue=mix(fogTint,hue,air);
    float breakup=1.-smoothstep(.692,1.103,u);
    float opacity=(.577+.476*froth)*cover*mix(1.,.541,veil);
    opacity*=mix(.836+.164*breakup,breakup,veil);
    opacity*=1.-.257*smoothstep(.31,.942,u);
    opacity*=1.-smoothstep(.938,1.,u+ribbon*.033);
-   hue+=(vec3(.139,.171,.189)*clean+vec3(.139)*smoothstep(.33,.926,u))*lightAmt*(1.-.37*rain)*exp(-fogDist*fogDist*dist*dist);
+   hue+=(vec3(.139,.171,.189)*clean+vec3(.139)*smoothstep(.33,.926,u))*lightAmt*(1.-.37*rain)*air;
    gl_FragColor=vec4(hue,clamp(opacity,.0,1.));
    #include <colorspace_fragment>
  }
@@ -160,7 +168,7 @@ const spumeVertex = `
  attribute vec4 spout;
  attribute vec4 spray;
  varying vec4 coord;
- uniform float time,rain,wind;
+ uniform float time,rain,wind,mistScale;
  void main(){
    float type=spout.w;
    float seed=spray.w;
@@ -181,10 +189,11 @@ const spumeVertex = `
    vec4 eye=modelViewMatrix*vec4(p,1.);
    float d=max(.02,-eye.z);
    float lift=type>1.5?.476+u:1.;
-   float size=spray.y*lift*projectionMatrix[1][1]*687./d;
+   float size=spray.y*lift*projectionMatrix[1][1]*687.*mistScale/d;
    gl_Position=projectionMatrix*eye;
-   gl_PointSize=clamp(size,.69,247.);
+   gl_PointSize=clamp(size,.69,min(247.,266.*mistScale));
    coord=vec4(u,seed,type,(1.-smoothstep(41.,78.,d))*smoothstep(.23,1.9,d)*smoothstep(.31,1.36,size));
+   if(coord.w<.001){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;}
  }
 `;
 const spumeFragment = `
@@ -252,11 +261,14 @@ function fallsChannel(parent, spec, d, H, materials, number) {
     chute = [],
     surfacePoints = [],
     ids = [],
+    middle = [],
     small = [];
   const wash = [],
     washUV = [],
     washData = [],
-    washIdx = [];
+    washIdx = [],
+    washHalf = [],
+    washFar = [];
   const droplets = [],
     spray = [],
     billows = [];
@@ -373,6 +385,11 @@ function fallsChannel(parent, spec, d, H, materials, number) {
           const a = end - across - 2,
             b = end - across - 1;
           ids.push(a, b, end, a, end, end - 1);
+          if (!loose) middle.push(a, b, end, a, end, end - 1);
+          else if (layer === 1 && i % 2 === 0 && j % 2 === 0) {
+            const above = (across + 1) * (j ? 2 : 1);
+            middle.push(end - above - 2, end - above, end, end - above - 2, end, end - 2);
+          }
         }
         if (!loose && j >= 0 && (j === 0 || j % 4 === 0) && i > 0 && i % 2 === 0) {
           const end = first + (j + 1) * (across + 1) + i;
@@ -402,6 +419,14 @@ function fallsChannel(parent, spec, d, H, materials, number) {
         if (i && j) {
           const v = head + j * (steps + 1) + i;
           washIdx.push(v - steps - 2, v - steps - 1, v, v - steps - 2, v, v - 1);
+          if (i % 2 === 0 && j % 2 === 0) {
+            const line = 2 * (steps + 1);
+            washHalf.push(v - line - 2, v - line, v, v - line - 2, v, v - 2);
+          }
+          if (i % 4 === 0 && j % 4 === 0) {
+            const line = 4 * (steps + 1);
+            washFar.push(v - line - 4, v - line, v, v - line - 4, v, v - 4);
+          }
         }
       }
     for (let j = 0; j < 144; j++) {
@@ -465,7 +490,18 @@ function fallsChannel(parent, spec, d, H, materials, number) {
   fog.renderOrder = 3;
   stage.add(falling, pool, fog);
   const low = new T.Uint16BufferAttribute(small, 1),
-    high = sheets.index;
+    medium = new T.Uint16BufferAttribute(middle, 1),
+    high = sheets.index,
+    fullWash = whitewash.index,
+    halfWash = new T.Uint16BufferAttribute(washHalf, 1),
+    farWash = new T.Uint16BufferAttribute(washFar, 1);
+  // Thin evenly across every jet and type of droplet. Truncating the
+  // original buffer left most of the plunge pool entirely without spray.
+  const totalSpray = specks.attributes.position.count;
+  const order = new Uint16Array(totalSpray);
+  let at = 0;
+  for (const start of [0, 4, 2, 6, 1, 5, 3, 7]) for (let k = start; k < totalSpray; k += 8) order[at++] = k;
+  specks.setIndex(new T.BufferAttribute(order, 1));
   return {
     origin,
     d,
@@ -483,11 +519,16 @@ function fallsChannel(parent, spec, d, H, materials, number) {
       const dist = origin.distanceToSquared(pos);
       const lite = lowDetail || budget.pressure;
       const full = dist < (lowDetail ? 28 : lite ? 51 : 88) ** 2;
-      sheets.index = full ? high : low;
+      const close = !lite && dist < 39 * 39;
+      sheets.index = !full ? low : close ? high : medium;
+      whitewash.index = close ? fullWash : lowDetail || dist > 56 * 56 ? farWash : halfWash;
       detailIndex(shell.geometry, 0.463, lowDetail && !full);
-      pool.visible = dist < (lowDetail ? 31 : 83) ** 2;
+      pool.visible = dist < (lowDetail ? 45 : 83) ** 2;
       fog.visible = dist < (lowDetail ? 19 : lite ? 42 : 68) ** 2;
-      if (fog.visible) specks.setDrawRange(0, lowDetail ? min(700, droplets.length / 3) : Infinity);
+      if (fog.visible) {
+        const rate = lowDetail ? (budget.lean ? 0.125 : 0.25) : close ? 1 : 0.5;
+        specks.setDrawRange(0, Math.ceil(totalSpray * rate));
+      }
     },
   };
 }

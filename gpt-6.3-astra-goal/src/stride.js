@@ -4,19 +4,19 @@
 const uphillLimit = Math.tan((43 * PI) / 180);
 function strideProfile(g, heading) {
   const p = g.p;
+  const dx = sin(heading),
+    dz = cos(heading);
   const floor = walkingSurface(p.x, p.z);
-  const first = surface(p.x + 0.32 * sin(heading), p.z + 0.32 * cos(heading));
-  const behind = surface(p.x - 0.24 * sin(heading), p.z - 0.24 * cos(heading));
-  const next = surface(p.x + 0.96 * sin(heading), p.z + 0.96 * cos(heading));
+  const first = surface(p.x + 0.32 * dx, p.z + 0.32 * dz);
+  const behind = surface(p.x - 0.24 * dx, p.z - 0.24 * dz);
+  const next = surface(p.x + 0.96 * dx, p.z + 0.96 * dz);
   const current = (first - behind) / 0.56;
   const near = (next - floor) / 0.96;
   const predicted = abs(current) > abs(near) ? current : near;
   // The approach to a climb takes the energy out of the run before the
   // first tall step. Once on it, regulate vertical as well as forward speed.
   const lateral = abs(
-    (surface(p.x + 0.251 * cos(heading), p.z - 0.251 * sin(heading)) -
-      surface(p.x - 0.251 * cos(heading), p.z + 0.251 * sin(heading))) /
-      0.502
+    (surface(p.x + 0.251 * dz, p.z - 0.251 * dx) - surface(p.x - 0.251 * dz, p.z + 0.251 * dx)) / 0.502
   );
   const steep = max(abs(predicted), lateral * 0.726);
   const speed =
@@ -34,7 +34,7 @@ function strideProfile(g, heading) {
 // Stop uphill motion at the rock face while leaving the component along
 // the contour available. Descent over a true drop is a fall, not a run.
 function terrainStep(g, p, x, z, oldHeight) {
-  const movement = dist(p, { x, z });
+  const movement = Math.hypot(p.x - x, p.z - z);
   if (movement < 1e-6) return;
   const rise = walkingSurface(p.x, p.z) - oldHeight;
   // The toe of the next step needs somewhere to land too. Leave the
@@ -72,14 +72,14 @@ function terrainStep(g, p, x, z, oldHeight) {
     const lateral = (dx * normZ - dz * normX) / length;
     if (abs(lateral) > movement * 0.26) {
       world.move(p, (lateral * normZ) / length, (-lateral * normX) / length);
-      if (walkingSurface(p.x, p.z) > oldHeight + uphillLimit * dist(p, { x, z }) + 0.00006) {
+      if (walkingSurface(p.x, p.z) > oldHeight + uphillLimit * Math.hypot(p.x - x, p.z - z) + 0.00006) {
         p.x = x;
         p.z = z;
       }
     }
   }
   g.slopeStop = true;
-  if (g.s.time >= (g.slopeHint ?? 0) && dist(p, { x, z }) < 0.17 * movement) {
+  if (g.s.time >= (g.slopeHint ?? 0) && Math.hypot(p.x - x, p.z - z) < 0.17 * movement) {
     ui.notify('Слишком круто · пройдите вдоль склона', 1.45);
     g.slopeHint = g.s.time + 6;
   }
@@ -217,18 +217,19 @@ function skateContact(h, g, dt) {
     )
   );
   h.root.updateMatrixWorld(true);
-  coat.skeleton.update();
   const probe = vec();
+  // Like the other garments, the armour binds at the identity. Read its
+  // boot samples in world space without constructing a second palette.
+  const samples = poseSamples(coat, h.skates);
   let correction = -0.639;
-  for (const i of h.skates) {
-    coat.applyBoneTransform(i, probe.fromBufferAttribute(a.position, i));
-    probe.applyMatrix4(coat.matrixWorld);
+  for (let i = 0; i < h.skates.length; ++i) {
+    sampleContact(coat, samples, i, probe);
     correction = max(correction, surface(probe.x, probe.z) - probe.y);
   }
   const testJoint = (name, radius) => {
     const joint = h.avatar.vrm.humanoid.getRawBoneNode(name);
     if (!joint) return;
-    joint.getWorldPosition(probe);
+    probe.setFromMatrixPosition(joint.matrixWorld);
     correction = max(correction, surface(probe.x, probe.z) + radius * sqrt(1 + slip.grade ** 2) - probe.y);
   };
   for (const prefix of ['left', 'right']) {

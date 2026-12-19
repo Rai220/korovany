@@ -41,6 +41,50 @@ testPage(async ({ page, start, assert }) => {
   assert.ok(nearest > -0.008 && deepestRay > -0.008 && lowestLive > -0.02);
   assert.ok(Math.min(...levels) > -0.016);
   assert.ok(records.every((q) => q.torso < 0.17 * (q.big ? 1.9 : 1)));
+  // The weapon can line up exactly with the bank normal during an idle
+  // breath. Check the entire cycle instead of a single random phase.
+  const steel = await page.evaluate(() => {
+    const actor = makeActor(1, false, null, 39, 'ambush', 'iron');
+    const n = { x: 48, z: 20.29, yaw: PI, lift: 0, hp: 100 };
+    const m = actor.rig.mesh,
+      v = vec(),
+      oldClock = clock,
+      wind = climate.wind.value;
+    const ids = [...new Set(m.geometry.index.array)],
+      wrist = actor.rig.bones['wrist-1'];
+    const rows = [];
+    camera.position.set(n.x + 4.26, surface(n.x, n.z) + 2.21, n.z);
+    try {
+      for (const speed of [0.28, 0.4, 0.79, 1.2]) {
+        let low = Infinity,
+          angle = 0,
+          prev = null;
+        climate.wind.value = speed;
+        for (let i = 0; i < 180; i++) {
+          clock = i / 12;
+          actor.root.position.set(n.x, surface(n.x, n.z), n.z);
+          actor.root.rotation.set(0, n.yaw, 0);
+          actor.pose(0.409, 0, 0, false, false, {}, 0, 0, 0);
+          stanceOnBank(actor, n, 0);
+          actor.root.updateMatrixWorld(true);
+          if (prev) angle = max(angle, prev.angleTo(wrist.quaternion));
+          prev = wrist.quaternion.clone();
+          for (const id of ids) {
+            m.getVertexPosition(id, v).applyMatrix4(m.matrixWorld);
+            low = min(low, v.y - surface(v.x, v.z));
+          }
+        }
+        rows.push({ speed, low, angle });
+      }
+    } finally {
+      clock = oldClock;
+      climate.wind.value = wind;
+      disposeTree(actor.root);
+    }
+    return rows;
+  });
+  console.log('Iron armour, 720 idle poses and wrist rotation over 1/12 s', JSON.stringify(steel));
+  assert.ok(steel.every((r) => r.low > -0.008 && r.angle < 0.12));
   const locations = await page.evaluate(() => {
     ui.audio.on = false;
     ui.start(2);

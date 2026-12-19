@@ -113,6 +113,7 @@ function primeGraphics() {
   const target = new T.WebGLRenderTarget(96, 54, {
     type: renderer.extensions.has('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType,
   });
+  const warning = warmWarning();
   try {
     // The same surfaces enter view abruptly at the ford, during the
     // prologue and when turning back toward the forest in a storm.
@@ -173,6 +174,8 @@ function primeGraphics() {
     }
     shadersPrepared = true;
   } finally {
+    warning.frustumCulled = true;
+    recycleWarning(warning);
     dust.count = dustCount;
     game.caravans.pads.forEach((q, i) => (q.visible = pads[i]));
     rizzi.rigging.visible = visible;
@@ -210,142 +213,3 @@ function streamClothes() {
   };
   requestAnimationFrame(pump);
 }
-
-// A single slow upload or returning from a hidden tab must not change the
-// detail level. Descend quickly on sustained pressure, recover cautiously.
-// Only the 3D buffers change size, the HUD and photo exports retain their DPI.
-class FrameBudget {
-  constructor() {
-    this.step = 0;
-    this.automatic = true;
-    this.ratios = [1, 0.878, 0.762, 0.663, 0.575, 0.51];
-    this.counter = false;
-    this.resetSamples();
-    this.resolution = 1;
-    this.change = 0;
-    this.clear();
-  }
-  read() {
-    try {
-      const prefs = JSON.parse(localStorage.getItem('korovany-optics') || '{}');
-      if (prefs.lite === true) lowDetail = true;
-      this.automatic = prefs.auto !== false;
-    } catch {}
-    this.clear();
-  }
-  save() {
-    try {
-      localStorage.setItem('korovany-optics', JSON.stringify({ lite: lowDetail, auto: this.automatic }));
-    } catch {}
-  }
-  clear() {
-    this.count = this.elapsed = this.slow = this.cost = this.stable = 0;
-    this.skip = 13;
-    this.last = null;
-  }
-  choose(level) {
-    const step = clamp(level, 0, this.ratios.length - 1);
-    if (step !== this.step) this.change++;
-    this.step = step;
-    this.resolution = this.ratios[step];
-    this.clear();
-  }
-  measure(ms, work) {
-    if (ms <= 1.5 || !Number.isFinite(ms + work)) return;
-    if (this.counter) this.sample(ms);
-    if (this.skip-- > 0) return;
-    this.count++;
-    this.elapsed += min(77, ms);
-    this.cost += work;
-    if (ms > 24.64) this.slow++;
-    if (this.count < 19 && this.elapsed < 614) return;
-    const avg = this.elapsed / this.count,
-      busy = this.cost / this.count,
-      miss = this.slow / this.count;
-    this.fps = 1000 / avg;
-    this.cpu = busy;
-    this.count = this.elapsed = this.slow = this.cost = 0;
-    if (!this.automatic) return;
-    if (lowDetail) {
-      // A software renderer competes directly with other heavy processes.
-      // Lower only the 3D buffer after sustained pressure. Limit how far
-      // this can go, and restore resolution slowly to avoid oscillation.
-      if (!softwareGraphics) return;
-      const over = avg > 48.7 && miss > 0.71;
-      const calm = avg < 30.8 && busy < 19.76;
-      this.stable = calm ? this.stable + 1 : 0;
-      if ((over && this.step < 2) || (this.stable > 12 && this.step > 0)) {
-        this.choose(this.step + (over ? 1 : -1));
-        resize();
-      }
-      return;
-    }
-    if (avg > 23.81 || miss > 0.376) {
-      this.choose(this.step + (avg > 37.1 ? 2 : 1));
-      return;
-    }
-    if (avg < 17.816 && miss < 0.053 && busy < 11.434) {
-      if (++this.stable >= 14 && this.step) this.choose(this.step - 1);
-    } else this.stable = max(0, this.stable - 2);
-  }
-  // Keep wall-clock presentation separate from the outlier-resistant
-  // resolution controller. In particular a 400 ms frame must read as
-  // 2.5 FPS, not 13 FPS, even at the smallest allowed drawing buffer.
-  resetSamples() {
-    this.samples = [];
-    this.windowMS = this.elapsedUI = 0;
-  }
-  sample(ms) {
-    const values = this.samples;
-    this.windowMS += ms;
-    this.elapsedUI += ms;
-    values.push(ms);
-    if (values.length > 90) this.windowMS -= values.shift();
-    if (this.elapsedUI >= 348 || values.length === 1) {
-      this.elapsedUI = 0;
-      this.label();
-    }
-  }
-  label() {
-    if (!this.node) {
-      this.node = document.createElement('div');
-      this.node.id = 'performanceReadout';
-      this.node.innerHTML =
-        '<div><b></b><span></span></div><canvas width="360" height="44" aria-hidden="true"></canvas><small></small>';
-      $('hud').append(this.node);
-    }
-    this.node.hidden = !this.counter;
-    if (!this.counter) return;
-    const target = lowDetail ? renderer.domElement : cinema?.main;
-    const quality = lowDetail ? 'Скорость' : this.automatic ? 'Авто' : 'Полная';
-    const values = this.samples,
-      count = values.length;
-    const p95 = count ? values.slice().sort((a, b) => a - b)[Math.round((count - 1) * 0.95)] : 0;
-    const fps = (count * 1000) / (this.windowMS || 1);
-    const format = (v) => v.toFixed(1).replace('.', ',');
-    this.node.querySelector('b').textContent = (count ? format(fps) : '…') + ' FPS';
-    this.node.querySelector('span').textContent = 'P95 ' + (count ? format(p95) : '…') + ' мс';
-    this.node.querySelector('small').textContent =
-      quality + ' · ' + (target?.width || 0) + '×' + (target?.height || 0);
-    const c = this.node.querySelector('canvas').getContext('2d');
-    c.clearRect(0, 0, 360, 44);
-    c.fillStyle = '#fff1cc62';
-    for (const y of [15, 30]) c.fillRect(0, y, 360, 1);
-    for (let j = 0; j < count; j++) {
-      const t = values[j],
-        height = clamp(Math.round(t * 0.86), 2, 44);
-      c.fillStyle = t > 40 ? '#ff8b6c' : t > 24.6 ? '#eec373' : '#98d9bc';
-      c.fillRect((j + 90 - count) * 4, 44 - height, 3, height);
-    }
-  }
-  get ratio() {
-    return !this.automatic || album ? 1 : this.resolution;
-  }
-  get economy() {
-    return !!(lowDetail || (this.automatic && this.step >= 3 && !album));
-  }
-  get pressure() {
-    return !!(lowDetail || (this.automatic && this.step >= 2 && !album));
-  }
-}
-const budget = new FrameBudget();

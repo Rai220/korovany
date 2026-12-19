@@ -49,7 +49,14 @@ class Meadows {
     return grassland(this, ix, iz);
   }
   update(p) {
-    if (this.prev && dist(this.prev, p) < 1.25 && this.lastLow === lowDetail) return;
+    const near = budget.lean ? 10 : budget.pressure ? 13 : 18;
+    if (
+      this.prev &&
+      (p.x - this.prev.x) ** 2 + (p.z - this.prev.z) ** 2 < 1.25 ** 2 &&
+      this.lastLow === lowDetail &&
+      this.lastNear === near
+    )
+      return;
     if (this.lastLow !== lowDetail) {
       this.mat = lowDetail ? this.simple : this.full;
       for (const tile of this.tiles.values()) {
@@ -60,27 +67,38 @@ class Meadows {
     }
     this.prev = { x: p.x, z: p.z };
     this.lastLow = lowDetail;
+    this.lastNear = near;
     const ix = floor(p.x / 9),
       iz = floor(p.z / 9);
     const far = lowDetail ? 16 : budget.pressure ? 21 : 31;
-    for (let x = ix - 4; x <= ix + 4; x++)
-      for (let z = iz - 4; z <= iz + 4; z++) {
+    const span = Math.ceil((far + 4) / 9);
+    const shown = (far + 4) ** 2,
+      retained = (far + 14) ** 2;
+    for (let x = ix - span; x <= ix + span; x++)
+      for (let z = iz - span; z <= iz + span; z++) {
         const k = 1000 * z + x,
-          d = Math.hypot(x * 9 + 4.5 - p.x, z * 9 + 4.5 - p.z);
-        if (d > far + 4 || abs(x) > 21 || abs(z) > 21) continue;
+          d = (x * 9 + 4.5 - p.x) ** 2 + (z * 9 + 4.5 - p.z) ** 2;
+        if (d > shown || abs(x) > 21 || abs(z) > 21) continue;
         if (!this.tiles.has(k)) this.tiles.set(k, this.create(x, z));
       }
     for (const [key, tile] of this.tiles) {
       const { ix: x, iz: z, coarse } = tile.userData;
-      const d = Math.hypot(x * 9 + 4.5 - p.x, z * 9 + 4.5 - p.z);
-      if (d > far + 14) {
+      const d = (x * 9 + 4.5 - p.x) ** 2 + (z * 9 + 4.5 - p.z) ** 2;
+      if (d > retained) {
         tile.removeFromParent();
         tile.geometry.dispose();
         this.tiles.delete(key);
         continue;
       }
-      tile.visible = d < far + 4;
-      tile.geometry.setDrawRange(0, d > (budget.pressure ? 13 : 18) ? coarse : Infinity);
+      // Far clumps are a stable prefix of the native field. Reduce the
+      // density over several strides instead of replacing a 9 m square
+      // in a single frame. Keep entire crossed pairs in the lite tier.
+      const g = tile.geometry;
+      const batch = lowDetail ? 12 : 6;
+      const fraction = 1 - smooth(near - 3, near + 3, sqrt(d));
+      const count = coarse + batch * Math.round(((g.index.count - coarse) * fraction) / batch);
+      tile.visible = d < shown && count > 0;
+      g.setDrawRange(0, count);
     }
   }
   dispose() {

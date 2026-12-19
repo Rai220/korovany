@@ -1,4 +1,53 @@
 'use strict';
+// JointMap and Rizzi's armour bind at the identity. Factor skinning once:
+// each nonzero influence stores weight * (inverseBind * position, 1).
+// At pose time only the bone-to-world transform remains. One probe set
+// per geometry and LOD, shared by everyone wearing the same equipment.
+const contactSamples = new WeakMap();
+function poseSamples(mesh, ids) {
+  let samples = contactSamples.get(ids);
+  if (samples) return samples;
+  const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
+  const joints = [],
+    values = [],
+    end = new Uint32Array(ids.length);
+  const v = vec();
+  for (let j = 0; j < ids.length; j++) {
+    const i = ids[j];
+    for (let k = 4 * i; k < 4 * i + 4; ++k) {
+      const weight = skinWeight.array[k];
+      if (!weight) continue;
+      const slot = skinIndex.array[k];
+      v.fromBufferAttribute(position, i).applyMatrix4(mesh.skeleton.boneInverses[slot]);
+      joints.push(slot);
+      values.push(v.x * weight, v.y * weight, v.z * weight, weight);
+    }
+    end[j] = joints.length;
+  }
+  samples = { joints: Uint8Array.from(joints), values: Float64Array.from(values), end };
+  contactSamples.set(ids, samples);
+  return samples;
+}
+function sampleContact(mesh, samples, index, point) {
+  const { joints, values, end } = samples;
+  const bones = mesh.skeleton.bones;
+  let x = 0,
+    y = 0,
+    z = 0;
+  for (let k = index ? end[index - 1] : 0; k < end[index]; ++k) {
+    const m = bones[joints[k]].matrixWorld.elements,
+      i = k * 4;
+    const u = values[i],
+      v = values[i + 1],
+      w = values[i + 2],
+      weight = values[i + 3];
+    x += m[0] * u + m[4] * v + m[8] * w + m[12] * weight;
+    y += m[1] * u + m[5] * v + m[9] * w + m[13] * weight;
+    z += m[2] * u + m[6] * v + m[10] * w + m[14] * weight;
+  }
+  point.set(x, y, z);
+}
+
 // The toes are not generally centred on an ankle. Collect the sole's
 // perimeter from the actual bind-space geometry. Four corners alone miss
 // the points of a boot, the sickle feet of a crawler and the wolf's toes.
@@ -46,11 +95,12 @@ function bootElevation(m, leg, scale, bearing) {
     }
     bootPrints.set(geometry, prints);
   }
-  const q = new T.Quaternion().setFromUnitVectors(groundUp, leg.up).multiply(bearing);
-  const probe = vec();
+  const q = leg.tilt.setFromUnitVectors(groundUp, leg.up);
+  const oriented = leg.orientation.copy(q).multiply(bearing);
+  const probe = leg.probe;
   let support = -Infinity;
   for (const point of prints[leg.s]) {
-    probe.copy(point).applyQuaternion(q).multiplyScalar(scale);
+    probe.copy(point).applyQuaternion(oriented).multiplyScalar(scale);
     support = max(support, surface(leg.target.x + probe.x, leg.target.z + probe.z) - probe.y);
   }
   return support;
@@ -59,11 +109,12 @@ function soleCorrection(a, dt, lower, upper) {
   const m = a.rig.mesh,
     idx = soleIndices(m);
   if (!idx.length) return;
-  const point = vec();
+  const points = poseSamples(m, idx),
+    point = vec();
   let push = -Infinity;
   a.root.updateMatrixWorld(true);
-  for (const j of idx) {
-    m.getVertexPosition(j, point).applyMatrix4(m.matrixWorld);
+  for (let j = 0; j < idx.length; ++j) {
+    sampleContact(m, points, j, point);
     push = max(push, surface(point.x, point.z) - point.y);
   }
   const next = clamp(push + 0.005, lower, upper);
@@ -88,27 +139,45 @@ function standingLegs(a, n, dt) {
       shin,
       boot,
       target: vec(),
+      probe: vec(),
       up: vec(0, 1, 0),
+      tilt: new T.Quaternion(),
+      orientation: new T.Quaternion(),
+      shinAxis: shin.position.clone().normalize(),
+      bootAxis: boot.position.clone().normalize(),
       alpha: shin.position.length(),
       beta: boot.position.length(),
     };
   }));
-  hip.updateWorldMatrix(true, true);
-  const inv = hip.matrixWorld.clone().invert();
-  const pivot = hip.getWorldQuaternion(new T.Quaternion()).invert();
+  const work = (a.bankSolve ??= {
+    inverse: new T.Matrix4(),
+    pivot: new T.Quaternion(),
+    bearing: new T.Quaternion(),
+    first: new T.Quaternion(),
+    second: new T.Quaternion(),
+    dip: vec(),
+    front: vec(),
+    knee: vec(),
+    low: vec(),
+  });
+  // Only these two branches are needed before solving. The full skeleton
+  // is propagated once the new hip and ankle transforms are known.
+  const pivot = hip.getWorldQuaternion(work.pivot).invert();
+  const inv = work.inverse.copy(hip.matrixWorld).invert();
   const yaw = n.yaw;
-  const bearing = new T.Quaternion().setFromAxisAngle(groundUp, yaw);
+  const bearing = work.bearing.setFromAxisAngle(groundUp, yaw);
   const scale = a.root.scale.x;
   const home = a.root.position.y;
+  const blend = dt ? 1 - Math.exp(-dt * 22.63) : 1;
   let sink = 0;
   for (const leg of legs) {
     const { boot, upper, alpha, beta, target } = leg;
-    boot.getWorldPosition(target);
+    upper.updateWorldMatrix(false, true);
+    target.setFromMatrixPosition(boot.matrixWorld);
     const x = target.x + 0.054 * scale * sin(yaw),
       z = target.z + 0.054 * scale * cos(yaw);
     const up = groundNormal(x, z, 0.181 * scale);
     up.lerp(groundUp, max(0, 0.827 - up.y)).normalize();
-    const blend = dt ? 1 - Math.exp(-dt * 22.63) : 1;
     leg.up.lerp(up, leg.started ? blend : 1).normalize();
     const arc = clamp((target.y - home) / scale - 0.151, 0, 0.156);
     const support = bootElevation(a.rig.mesh, leg, scale, bearing);
@@ -124,29 +193,24 @@ function standingLegs(a, n, dt) {
   }
   sink = min(sink, 0.241);
   hip.position.y -= sink;
-  const dip = vec(0, sink, 0).applyQuaternion(hip.quaternion.clone().invert());
-  for (const { s, upper, shin, boot, target, up, alpha, beta } of legs) {
+  const dip = work.dip.set(0, sink, 0).applyQuaternion(work.first.copy(hip.quaternion).invert());
+  for (const { s, upper, shin, boot, target, tilt, alpha, beta, shinAxis, bootAxis } of legs) {
     const axis = target.add(dip).sub(upper.position);
     const span = clamp(axis.length(), abs(alpha - beta) + 0.006, alpha + beta - 0.002);
     axis.normalize();
-    const front = vec(0.256 * s, 0, 1);
+    const front = work.front.set(0.256 * s, 0, 1);
     front.addScaledVector(axis, -front.dot(axis)).normalize();
     const along = (alpha * alpha - beta * beta + span * span) / (2 * span);
-    const knee = axis
-      .clone()
+    const knee = work.knee
+      .copy(axis)
       .multiplyScalar(along)
       .addScaledVector(front, sqrt(max(0, alpha * alpha - along * along)));
-    const low = axis.clone().multiplyScalar(span).sub(knee);
-    const q = new T.Quaternion().setFromUnitVectors(shin.position.clone().normalize(), knee.normalize());
-    const k = new T.Quaternion().setFromUnitVectors(boot.position.clone().normalize(), low.normalize());
+    const low = work.low.copy(axis).multiplyScalar(span).sub(knee);
+    const q = work.first.setFromUnitVectors(shinAxis, knee.normalize());
+    const k = work.second.setFromUnitVectors(bootAxis, low.normalize());
     upper.quaternion.copy(q);
     shin.quaternion.copy(q).invert().multiply(k);
-    boot.quaternion
-      .copy(k)
-      .invert()
-      .multiply(pivot)
-      .multiply(new T.Quaternion().setFromUnitVectors(groundUp, up))
-      .multiply(bearing);
+    boot.quaternion.copy(k).invert().multiply(pivot).multiply(tilt).multiply(bearing);
   }
   soleCorrection(a, dt, -0.075, 0.31);
 }
@@ -160,8 +224,8 @@ function stanceOnBank(a, n, dt) {
   }
   const beast = n.species != null;
   const scale = a.root.scale.x;
-  const up = groundNormal(n.x, n.z, (beast ? 0.916 : 0.381) * scale);
   if (beast) {
+    const up = groundNormal(n.x, n.z, 0.916 * scale);
     const tilt = (a.bankUp ??= up.clone());
     tilt.lerp(up, dt ? 1 - Math.exp(-16 * dt) : 1).normalize();
     const normal = tilt.clone();
@@ -236,8 +300,9 @@ function carryOnBank(a, n) {
       const space = joint.y - surface(joint.x, joint.z);
       if (space > hand.radius * 1.84 * a.root.scale.x + 0.219) break;
       let top = -Infinity;
-      for (const i of hand.ids) {
-        m.getVertexPosition(i, point).applyMatrix4(m.matrixWorld);
+      const points = poseSamples(m, hand.ids);
+      for (let i = 0; i < hand.ids.length; ++i) {
+        sampleContact(m, points, i, point);
         const need = surface(point.x, point.z) - point.y + 0.053;
         if (need > top) {
           top = need;
@@ -258,19 +323,35 @@ function carryOnBank(a, n) {
             }
           }
       if (top < 0.001) break;
-      // If the rock reaches the knuckles, turning around the wrist cannot
-      // free it. Bend at the elbow first and move the whole palm clear.
-      const pivot = hand.key.startsWith('wrist') && space < 0.247 * a.root.scale.x ? b.parent : b;
-      if (pivot !== b) joint.setFromMatrixPosition(pivot.matrixWorld);
+      // Damped least-squares contact. At an almost vertical blade the
+      // wrist has no leverage. Share the correction continuously with
+      // elbow and shoulder instead of snapping to a different joint.
       const normal = groundNormal(tip.x, tip.z, 0.169);
-      axis.crossVectors(tip.sub(joint), normal);
-      const leverage = axis.length();
-      if (leverage < 0.04) break;
-      pivot.parent.getWorldQuaternion(elbow).invert();
-      const step = clamp(Math.atan2(top * normal.y, leverage), 0, 0.381);
-      axis.multiplyScalar(1 / leverage).applyQuaternion(elbow);
-      pivot.quaternion.premultiply(rot.setFromAxisAngle(axis, step));
-      pivot.updateMatrixWorld(true);
+      const links = hand.key.startsWith('wrist') ? 3 : 2;
+      let weight = 0.003;
+      let pivot = b;
+      for (let k = 0; k < links; k++, pivot = pivot.parent) {
+        joint.setFromMatrixPosition(pivot.matrixWorld);
+        axis.crossVectors(point.subVectors(tip, joint), normal);
+        weight += axis.lengthSq() * (k === 0 ? 1 : k === 1 ? 0.48 : 0.23);
+      }
+      pivot = b;
+      let topJoint = b;
+      for (let k = 0; k < links; k++, pivot = pivot.parent) {
+        joint.setFromMatrixPosition(pivot.matrixWorld);
+        axis.crossVectors(point.subVectors(tip, joint), normal);
+        const leverage = axis.length();
+        if (leverage < 0.0001) continue;
+        pivot.parent.getWorldQuaternion(elbow).invert();
+        const step = min(
+          0.352,
+          (1.08 * top * normal.y * leverage * (k === 0 ? 1 : k === 1 ? 0.48 : 0.23)) / weight
+        );
+        axis.multiplyScalar(1 / leverage).applyQuaternion(elbow);
+        pivot.quaternion.premultiply(rot.setFromAxisAngle(axis, step));
+        topJoint = pivot;
+      }
+      topJoint.updateMatrixWorld(true);
     }
   }
 }
@@ -300,12 +381,13 @@ function gatherCloth(a, dt) {
   }
   const at = vec();
   let fold = 0;
+  const points = poseSamples(m, taps);
   for (let iter = 0; iter < 2; iter++) {
     joint.updateWorldMatrix(true, true);
     let correction = 0;
     const anchor = joint.matrixWorld.elements[13];
-    for (const j of taps) {
-      m.getVertexPosition(j, at).applyMatrix4(m.matrixWorld);
+    for (let j = 0; j < taps.length; ++j) {
+      sampleContact(m, points, j, at);
       const stretch = surface(at.x, at.z) + 0.037 - at.y;
       if (stretch > 0) correction = max(correction, stretch / max(0.176, anchor - at.y));
     }

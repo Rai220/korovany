@@ -61,6 +61,10 @@ const cases = [
   'factions',
   'quality',
   'performance',
+  'engine',
+  'device',
+  'visibility',
+  'field-falls',
 ];
 const selected = process.argv.length > 2 ? process.argv.slice(2) : cases;
 const failed = [];

@@ -666,10 +666,14 @@ class Game {
       this.prompt = this.travelMove.type === 'sit' ? { q: p, kind: 'stand', label: 'Встать' } : null;
       return;
     }
-    let items = [];
+    // Stable minimum: equal-priority ties keep the first offered action.
+    // The broad phase also rejects faraway flowers and doors before sqrt.
+    let candidate = null;
     const offer = (q, r, label, kind, priority = 0) => {
-      let d = dist(p, q);
-      if (d <= r) items.push({ q, d: d - priority, label, kind });
+      if (abs(p.x - q.x) > r || abs(p.z - q.z) > r) return;
+      const d = dist(p, q);
+      if (d <= r && (!candidate || d - priority < candidate.d))
+        candidate = { q, d: d - priority, label, kind };
     };
     const finish = readyFinisher(this);
     if (finish) {
@@ -723,8 +727,7 @@ class Game {
         );
     for (let n of s.entities)
       if (n.dead && !n.looted && !n.dragon && this.hostile(n)) offer(n, 2.7, 'Обыскать', 'search');
-    items.sort((a, b) => a.d - b.d);
-    this.prompt = items[0] || null;
+    this.prompt = candidate;
   }
   interact() {
     if (this.duel.action?.finish || this.duel.buffer?.end) return;
@@ -1661,13 +1664,26 @@ class Game {
       }
       let target = enemy ? p : null,
         best = enemy ? dp : Infinity;
-      for (let other of units) {
+      // Separation and the nearest hostile share one scan. Reject pairs
+      // outside both ranges before evaluating the more expensive norm.
+      // Preserve simulation order: each push changes the next search centre.
+      const seek = !n.hunter || dp > 16;
+      let reach = seek ? max(best, 0.862) : 0.862;
+      for (const other of units) {
         if (other === n || other.hp <= 0) continue;
-        const d = dist(n, other);
-        if (d < 0.862 && d > 0.00001) world.move(n, (n.x - other.x) * 5 * dt, (n.z - other.z) * 5 * dt);
-        if ((!n.hunter || dp > 16) && this.hostile(other) !== enemy && d < best) {
+        const dx = n.x - other.x;
+        if (abs(dx) >= reach) continue;
+        const dz = n.z - other.z;
+        if (abs(dz) >= reach) continue;
+        const near = abs(dx) < 0.862 && abs(dz) < 0.862;
+        const opponent = seek && this.hostile(other) !== enemy;
+        if (!near && !opponent) continue;
+        const d = Math.hypot(dx, dz);
+        if (d < 0.862 && d > 0.00001) world.move(n, dx * 5 * dt, dz * 5 * dt);
+        if (opponent && d < best) {
           best = d;
           target = other;
+          reach = max(best, 0.862);
         }
       }
       if (dp < 1.066 && dp > 0.0001 && n.type !== 'commander')
@@ -1785,7 +1801,6 @@ class Game {
         visible = hero || dist(n, this.p) < (lowDetail ? 32 : 58);
       a.root.visible = a.contact.visible = visible;
       if (!visible) continue;
-      const y = surface(n.x, n.z);
       if (hero) {
         animateHero(this, dt);
         const land = world.support(n);
@@ -1799,31 +1814,29 @@ class Game {
         placeFallen(this, n, a);
         continue;
       }
+      const y = surface(n.x, n.z);
       a.root.position.set(n.x, y + (n.lift || 0), n.z);
       a.root.rotation.set(0, a.walk?.bearing ?? n.yaw, 0);
       a.contact.position.set(n.x, y + 0.043, n.z);
       heelShade(a.contact, n.x, n.z);
       if (!a.walk) a.step += dt * (4.6 + a.speed * 1.654);
-      let hit = hero
-        ? this.attackTime > 0
-          ? 1 - this.attackTime / this.attackDuration
-          : 0
-        : a.anim > 0
+      const hit =
+        a.anim > 0
           ? 1 - a.anim / (n.species != null ? 0.54 : n.smash ? 1.34 : this.hostile(n) ? 0.721 : 0.522)
           : 0;
       a.pose(
         a.step,
         a.walk?.weight ?? min(1, a.speed * 0.18),
         hit,
-        hero && this.guard,
-        hero && (this.attackTime ? this.aiming : n.range),
-        n.wounds || {},
-        min(1, (n.dead || 0) * 2.25),
+        false,
+        false,
+        n.wounds,
+        0,
         n.lift || 0,
         dt
       );
       if (a.walk) plantCompanionFeet(a, n, dt);
-      if (n.species == null && this.hostile(n) && !n.dead) poseRival(n, a, dt, this.s.time);
+      if (n.species == null && this.hostile(n)) poseRival(n, a, dt, this.s.time);
       if (n.species === 3) {
         if (a.hurt > 0) a.rig.bones.chest.rotation.x -= a.hurt * 0.731;
       } else if (a.hurt > 0) a.body.rotation.x -= a.hurt * 0.756;

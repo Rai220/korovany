@@ -67,6 +67,12 @@ async function check(engine, browser, url) {
         true
       );
     });
+    const web = url.startsWith('http:');
+    assert.equal(
+      requests.some((s) => s.endsWith('assets/voices.js')),
+      !web,
+      'on-demand voice bank'
+    );
     await p.click('#start');
     await p.waitForFunction(() => game?.s.time > 0.08 && ui.audio.playing && rizzi.avatar.talking, null, {
       timeout: 28000,
@@ -117,6 +123,23 @@ async function check(engine, browser, url) {
     assert.equal(state.dialogue, 1);
     assert.equal(state.rate, 1);
     assert.equal(state.tracks, 6);
+    state.voices = await p.evaluate(async () => {
+      const data = await voiceLibrary.bytes('iva');
+      const duration = (await ui.audio.ctx.decodeAudioData(data.slice().buffer)).duration;
+      return { size: data.length, full: !!window.lines.iva[3], duration };
+    });
+    const source = (await readFile(join(__dirname, '../assets/voices.js'), 'utf8'))
+      .split('window.lines=')[1]
+      .trim()
+      .slice(0, -1);
+    const iva = JSON.parse(source).iva;
+    assert.equal(state.voices.size, Buffer.from(iva[3], 'base64').length);
+    assert.ok(Math.abs(state.voices.duration - iva[2]) < 0.15);
+    assert.equal(
+      state.voices.full,
+      !web || engine === 'webkit',
+      'Chromium receives 206, WebKit exercises a server ignoring Range'
+    );
     await p.reload();
     await p.waitForFunction(() => document.querySelector('#loading').hidden);
     await p.click('#resume');
@@ -168,11 +191,25 @@ async function check(engine, browser, url) {
     '.webp': 'image/webp',
     '.svg': 'image/svg+xml',
   };
+  let ranges = false;
   const server = createServer(async (req, res) => {
     try {
       const p = resolve(temp, '.' + decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname));
       if (!p.startsWith(runtime + sep)) throw Error('bad path');
       const data = await readFile(p);
+      const m = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range || '');
+      if (ranges && m && p.endsWith('voices.js')) {
+        const start = Number(m[1]),
+          end = Number(m[2]);
+        if (start < 0 || end < start || end >= data.length) throw Error('invalid range');
+        res.writeHead(206, {
+          'Content-Type': types['.js'],
+          'Content-Range': 'bytes ' + start + '-' + end + '/' + data.length,
+          'Accept-Ranges': 'bytes',
+        });
+        res.end(data.subarray(start, end + 1));
+        return;
+      }
       res.writeHead(200, { 'Content-Type': types[extname(p)] || 'application/octet-stream' });
       res.end(data);
     } catch {
@@ -204,6 +241,7 @@ async function check(engine, browser, url) {
         '/index.html',
     ];
     for (const engine of [chromium, webkit]) {
+      ranges = engine === chromium;
       const metal = engine === chromium && process.platform === 'darwin';
       const b = await engine.launch(
         metal

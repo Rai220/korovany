@@ -28,26 +28,124 @@ function coarseGround(step) {
     }
   return new T.Uint16BufferAttribute(triangles, 1);
 }
-// One draw per group of adjacent tiles. A group's bounds never depend
-// on LOD, so the main camera, reflections and photo camera can all use the
-// renderer's normal frustum test. Clockwise edges are shared at every grade.
-function groundSheets(w, span = 2) {
+// Terrain strips carry the full grid for physics and ray tests. For each
+// camera submit only the continuous run between the first and last boxes
+// touching the frustum. This keeps the index buffer static on camera turns
+// and preserves all the triangles at the seams. Bounds are in world space.
+const fieldOrigin = new T.Matrix4();
+function clipTerrainStrip(obj, boxes, offsets) {
+  const g = obj.geometry,
+    whole = new T.Box3();
+  for (const b of boxes) whole.union(b);
+  let start = 0,
+    end = boxes.length,
+    previous = 0;
+  obj.intersectsFrustum = function (view) {
+    if (!view.intersectsBox || !this.matrixWorld.equals(fieldOrigin)) {
+      start = 0;
+      end = boxes.length;
+      return view.intersectsObject(this);
+    }
+    if (!view.intersectsBox(whole)) return false;
+    start = 0;
+    end = boxes.length;
+    while (start < end && !view.intersectsBox(boxes[start])) ++start;
+    if (start === end) return false;
+    while (end > start + 1 && !view.intersectsBox(boxes[end - 1])) --end;
+    return true;
+  };
+  obj.onBeforeRender = function () {
+    previous = g.drawRange.count;
+    if (this.frustumCulled) g.setDrawRange(offsets[start], offsets[end] - offsets[start]);
+  };
+  obj.onAfterRender = () => g.setDrawRange(0, previous);
+}
+
+// A shared instance buffer holds foreground transforms first, followed by
+// the objects only required by the directional light or the water mirror.
+// The shadow pass always gets the complete list. Reducing the main draw
+// to a prefix needs no GL buffer swap and never changes a collision shape.
+class FieldInstances {
+  constructor(layers, moving = false) {
+    this.layers = layers;
+    this.buffer = layers[0].instanceMatrix.setUsage(T.DynamicDrawUsage);
+    this.order = moving ? null : new Array(this.buffer.count);
+    this.rear = [];
+    this.reset();
+    for (const mesh of layers) {
+      mesh.instanceMatrix = this.buffer;
+      mesh.onBeforeRender = (renderer, scene, lens) => {
+        if (this.eye === lens) mesh.count = this.front;
+      };
+      mesh.onAfterRender = () => {
+        mesh.count = this.count;
+      };
+    }
+  }
+  reset() {
+    this.count = this.front = 0;
+    this.dirty = this.buffer.count;
+    this.rear.length = 0;
+  }
+  write(matrix) {
+    const i = this.count++;
+    if (this.order) {
+      if (this.order[i] === matrix) return;
+      this.order[i] = matrix;
+    }
+    this.dirty = min(this.dirty, i);
+    this.buffer.array.set(matrix, i * 16);
+  }
+  add(matrix, visible) {
+    if (visible) this.write(matrix);
+    else this.rear.push(matrix);
+  }
+  submit(eye) {
+    this.eye = eye;
+    this.front = this.count;
+    for (const m of this.rear) this.write(m);
+    for (const obj of this.layers) {
+      obj.count = this.count;
+      obj.visible = this.count > 0;
+    }
+    if (this.dirty >= this.count) return;
+    const a = this.buffer;
+    // A second CPU update can happen before the renderer consumes the
+    // first (teleport, camera cut, or while the whole scene is hidden).
+    const pending = a.updateRanges[0];
+    const first = min(this.dirty * 16, pending?.start ?? Infinity);
+    const end = max(this.count * 16, pending ? pending.start + pending.count : 0);
+    a.clearUpdateRanges();
+    a.addUpdateRange(first, end - first);
+    a.needsUpdate = true;
+  }
+}
+function groundSheets(w, span = 16) {
   const count = Math.round(Math.sqrt(w.land.length));
   const sheets = [],
     first = w.land[0].geometry;
-  for (let iz = 0; iz < count; iz += span)
+  for (let iz = 0; iz < count; iz++)
     for (let ix = 0; ix < count; ix += span) {
-      const tiles = [];
-      for (let z = 0; z < span; z++)
-        for (let x = 0; x < span; x++) tiles.push(w.land[(iz + z) * count + ix + x]);
+      const tiles = w.land.slice(iz * count + ix, iz * count + min(count, ix + span));
+      const offsets = new Uint32Array(tiles.length + 1);
+      const boxes = tiles.map(({ geometry: g }) => {
+        g.computeBoundingBox();
+        return g.boundingBox.expandByScalar(0.025);
+      });
       const geometry = new T.BufferGeometry();
       for (const [name, attr] of Object.entries(first.attributes)) {
         const n = tiles.reduce((size, t) => size + t.geometry.attributes[name].array.length, 0);
         const data = new Float32Array(n);
         let j = 0;
         for (const tile of tiles) {
-          const src = tile.geometry.attributes[name].array;
+          const source = tile.geometry.attributes[name];
+          const src = source.array;
           data.set(src, j);
+          // The CPU tile and strip share the same immutable vertices.
+          source.array = data.subarray(j, j + src.length);
+          // Keep the native patch for the next campaign without retaining
+          // a second valley in RAM. Exclude this world's extra support pins.
+          if (tile.survey) tile.survey[name] = source.array.subarray(0, tile.survey[name].length);
           j += src.length;
         }
         geometry.setAttribute(name, new T.BufferAttribute(data, attr.itemSize));
@@ -71,6 +169,20 @@ function groundSheets(w, span = 2) {
       const sheet = mesh(w.root, geometry, w.normalLand);
       sheet.castShadow = false;
       sheet.name = 'Долина ' + ix + '·' + iz;
+      clipTerrainStrip(sheet, boxes, offsets);
+      // Restrict long strips to boxes hit by this ray, independently of
+      // whatever camera was last rendered (the mirror may be offscreen).
+      sheet.raycast = function (cast, hits) {
+        if (!this.matrixWorld.equals(fieldOrigin)) return T.Mesh.prototype.raycast.call(this, cast, hits);
+        const size = geometry.drawRange.count;
+        const first = geometry.drawRange.start;
+        for (let k = 0; k < boxes.length; ++k) {
+          if (!cast.ray.intersectsBox(boxes[k])) continue;
+          geometry.setDrawRange(offsets[k], offsets[k + 1] - offsets[k]);
+          T.Mesh.prototype.raycast.call(this, cast, hits);
+        }
+        geometry.setDrawRange(first, size);
+      };
       const last = new Array(tiles.length);
       for (const tile of tiles) tile.sheet = sheet;
       sheets.push({
@@ -78,23 +190,24 @@ function groundSheets(w, span = 2) {
         sheet,
         refresh(material) {
           sheet.material = material;
-          let dirty = false;
-          for (let i = 0; i < tiles.length; i++)
-            if (last[i] !== tiles[i].geometry.index) {
-              dirty = true;
-              break;
-            }
-          if (!dirty) return;
-          let used = 0;
-          for (let i = 0; i < tiles.length; i++) {
+          let start = 0;
+          while (start < tiles.length && last[start] === tiles[start].geometry.index) ++start;
+          if (start === tiles.length) return;
+          let used = offsets[start];
+          for (let i = start; i < tiles.length; i++) {
             const key = (last[i] = tiles[i].geometry.index);
             const translated = buffers[i].get(key);
             index.array.set(translated, used);
             used += translated.length;
+            offsets[i + 1] = used;
           }
           geometry.setDrawRange(0, used);
+          // A hidden page can change LOD multiple times before upload.
+          const from = index.updateRanges.length
+            ? min(index.updateRanges[0].start, offsets[start])
+            : offsets[start];
           index.clearUpdateRanges();
-          index.addUpdateRange(0, used);
+          index.addUpdateRange(from, used - from);
           index.needsUpdate = true;
         },
       });
@@ -152,21 +265,24 @@ function gradeMeshes(w, pos) {
   }
 
   const pinned = occupiedGround(w, pos);
-  const mid = budget.pressure ? 34 : 86,
-    far = lowDetail ? 74 : 172;
+  const reduced = budget.pressure,
+    mid2 = (reduced ? 34 : 86) ** 2,
+    far2 = (lowDetail ? 74 : 172) ** 2,
+    bank2 = (lowDetail ? 89 : 192) ** 2;
   for (let i = 0; i < w.land.length; i++) {
     const tile = w.land[i];
     const g = tile.geometry,
-      d = dist(g.boundingSphere.center, pos);
+      centre = g.boundingSphere.center,
+      d2 = (centre.x - pos.x) ** 2 + (centre.z - pos.z) ** 2;
 
     g.index =
       tile.userData.deck ||
       pinned[i] ||
-      d < mid ||
-      (!budget.pressure && g.boundingSphere.center.y > 19) ||
-      (tile.userData.bank && d < (lowDetail ? 89 : 192))
+      d2 < mid2 ||
+      (!reduced && centre.y > 19) ||
+      (tile.userData.bank && d2 < bank2)
         ? tile.userData.nativeIndices
-        : d < far
+        : d2 < far2
           ? tile.userData.mid
           : tile.userData.low;
     // A horizon still needs the intervening ground, particularly on the
@@ -181,6 +297,7 @@ function gradeMeshes(w, pos) {
   }
   detailStreets(w);
 }
+
 function splitScenery(p, span) {
   const m = bake(p),
     g = m.geometry,
@@ -247,6 +364,7 @@ function liteTerrain() {
       rain: climate.rain,
       cloud: climate.time,
       ao: ambientOcclusion,
+      leanSky,
       warm: hearths,
       brush: { value: grain() },
       scar: pressed.scar,
@@ -254,6 +372,7 @@ function liteTerrain() {
     },
     vertexShader: `
       uniform float lightAmt,rain;
+      uniform sampler2D leanSky;
       uniform vec3 sun;
       attribute vec4 terrainMask;
       varying vec4 edges;
@@ -267,7 +386,11 @@ function liteTerrain() {
         grass=color;
         vec3 bright=mix(vec3(1.193,1.187,1.033),vec3(.592,.787,.971),rain);
         float sunlit=.517+.676*max(0.,dot(normal,normalize(sun)));
-        lighting=mix(vec3(.142,.209,.396),bright*sunlit,lightAmt);
+        vec3 bank=texture2D(leanSky,(plain+176.5)/353.).rgb;
+        float visibility=mix(bank.g,sun.x<0.?bank.r:bank.b,smoothstep(.08,.812,abs(sun.x)));
+        float shade=(1.-visibility)*lightAmt*(1.-.81*rain);
+        vec3 key=mix(vec3(.366,.504,.679),vec3(1.098,1.054,.973),1.-shade);
+        lighting=mix(vec3(.127,.186,.367),key*bright*sunlit,lightAmt);
         vec4 mvPosition=modelViewMatrix*vec4(position,1.);
         gl_Position=projectionMatrix*mvPosition;
         #include <fog_vertex>

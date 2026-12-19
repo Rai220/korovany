@@ -1,0 +1,6 @@
+4.6 0 solves 350 -> 210 gap 0.066888 depth -0.001419 slip 0 contacts 1212121212
+1.8 0.55 solves 350 -> 210 gap 0.096753 depth -0.010074 slip 0.063336 contacts 121212121
+1.8 -0.55 solves 350 -> 210 gap 0.098871 depth -0.001971 slip 0 contacts 212121212
+4.6 0 solves 336 -> 210 gap 0.065546 depth -0.001432 slip 0 contacts 2121212121
+1.8 0.55 solves 336 -> 210 gap 0.097253 depth -0.010158 slip 0.063004 contacts 212121212
+1.8 -0.55 solves 336 -> 210 gap 0.098427 depth -0.001917 slip 0 contacts 121212121

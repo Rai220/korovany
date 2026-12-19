@@ -76,6 +76,7 @@ function prepareCompany(g, dt) {
   squad.z = p.z;
   const fwdX = sin(squad.yaw),
     fwdZ = cos(squad.yaw);
+  let anchor;
   let count = 0;
   for (const q of g.s.entities) {
     if (q.type !== 'ally' || q.hp <= 0) continue;
@@ -94,7 +95,8 @@ function prepareCompany(g, dt) {
       z = centreZ - shoulder * fwdX;
     // Fall into single file when a bridge railing or gate clips a flank.
     // Keep the goal continuous as that obstacle passes the companion.
-    const narrow = world.near(x, z, 0.51) || abs(surface(x, z) - walkingSurface(p.x, p.z)) > 2.418;
+    const narrow =
+      world.near(x, z, 0.51) || abs(surface(x, z) - (anchor ??= walkingSurface(p.x, p.z))) > 2.418;
     const fold = (a.fold = mix(a.fold || 0, narrow ? 1 : 0, 1 - Math.exp(-dt * (narrow ? 13 : 4.4))));
     const trail = 1.68 + i * 1.097;
     x = mix(x, p.x - fwdX * trail + side * fwdZ * 0.246, fold);
@@ -102,10 +104,10 @@ function prepareCompany(g, dt) {
     if (world.near(x, z, 0.395)) {
       x = centreX;
       z = centreZ;
-    }
-    if (world.near(x, z, 0.395)) {
-      x = p.x;
-      z = p.z;
+      if (world.near(x, z, 0.395)) {
+        x = p.x;
+        z = p.z;
+      }
     }
     post.x = clamp(x, 2 - EDGE, EDGE - 2);
     post.z = clamp(z, 2 - EDGE, EDGE - 2);

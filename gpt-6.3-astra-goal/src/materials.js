@@ -41,7 +41,9 @@ const textureLayers = [
 async function textureStack(suffix, res, srgb) {
   const tile = canvas(res, res),
     ctx = tile.getContext('2d', { willReadFrequently: true });
-  const bytes = new Uint8Array(4 * res * res * textureLayers.length);
+  // Tangent-space normals live on the positive hemisphere. Store XY only.
+  const channels = srgb ? 4 : 2;
+  const bytes = new Uint8Array(channels * res * res * textureLayers.length);
   let next = 0;
   const load = async () => {
     while (next < textureLayers.length) {
@@ -51,13 +53,20 @@ async function textureStack(suffix, res, srgb) {
       img.src = 'data:image/webp;base64,' + window.strata[k];
       await img.decode();
       ctx.drawImage(img, 0, 0, res, res);
-      bytes.set(ctx.getImageData(0, 0, res, res).data, res * res * 4 * i);
-      delete window.strata[k];
+      const data = ctx.getImageData(0, 0, res, res).data;
+      if (srgb) bytes.set(data, res * res * 4 * i);
+      else
+        for (let a = 0, b = i * res * res * 2; a < data.length; a += 4) {
+          bytes[b++] = data[a];
+          bytes[b++] = data[a + 1];
+        }
+      img.removeAttribute('src');
     }
   };
   await Promise.all([load(), load()]);
   const t = new T.DataArrayTexture(bytes, res, res, textureLayers.length);
   if (srgb) t.colorSpace = T.SRGBColorSpace;
+  else t.format = T.RGFormat;
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.minFilter = T.LinearMipmapLinearFilter;
   t.magFilter = T.LinearFilter;
@@ -66,12 +75,55 @@ async function textureStack(suffix, res, srgb) {
   t.needsUpdate = true;
   return t;
 }
-async function preparePaint() {
-  [pigments.value, reliefMap.value] = await Promise.all([
-    textureStack('Diffuse', 640, true),
-    textureStack('nor_gl', 512, false),
-  ]);
-  delete window.strata;
+const materialBudget = {
+  tier: -1,
+  loading: false,
+  queued: false,
+  desired() {
+    return budget.lean ? 0 : lowDetail ? 1 : 2;
+  },
+  async load() {
+    if (this.loading) {
+      this.queued = true;
+      return;
+    }
+    const tier = this.desired();
+    if (tier === this.tier) return;
+    this.loading = true;
+    try {
+      const sizes = [
+        [256, 160],
+        [384, 256],
+        [640, 512],
+      ][tier];
+      const [albedo, normal] = await Promise.all([
+        textureStack('Diffuse', sizes[0], true),
+        textureStack('nor_gl', sizes[1], false),
+      ]);
+      const old = [pigments.value, reliefMap.value];
+      pigments.value = albedo;
+      reliefMap.value = normal;
+      this.tier = tier;
+      for (const t of old) t?.dispose();
+      displayClock.invalidate();
+    } finally {
+      this.loading = false;
+      if (this.queued) {
+        this.queued = false;
+        this.request();
+      }
+    }
+  },
+  request() {
+    clearTimeout(this.timer);
+    // A quick trip through settings should never reallocate the atlas.
+    if (this.loading) this.queued = true;
+    else if (this.desired() !== this.tier)
+      this.timer = setTimeout(() => this.load().catch((e) => console.warn(e)), 680);
+  },
+};
+function preparePaint() {
+  return materialBudget.load();
 }
 const swatchGLSL = `
   uniform highp sampler2DArray pigments;
@@ -81,7 +133,8 @@ const swatchGLSL = `
     return texture(pigments,vec3(p,index)).rgb;
   }
   vec3 facet(vec2 p,float index){
-    return texture(fineNormal,vec3(p,index)).xyz*2.-1.;
+    vec2 xy=texture(fineNormal,vec3(p,index)).rg*2.-1.;
+    return vec3(xy,sqrt(max(.002,1.-dot(xy,xy))));
   }
   vec3 mappedNormal(vec3 raw, vec2 uv, vec3 tangentSample, vec3 location) {
     vec3 a=dFdx(location),b=dFdy(location);

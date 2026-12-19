@@ -421,6 +421,18 @@ class Sound {
     }[name];
     if (tune) tune.forEach((v, i) => this.chime(hz(v), 0.183, i * 0.104, name === 'click' ? 0.23 : 1));
   }
+  trimDecoded() {
+    const limit = budget.lean ? 10 : 22;
+    while (this.cache.size > limit) this.cache.delete(this.cache.keys().next().value);
+    // Keep the original compressed tracks when switching *during* play.
+    // A track already playing remains audible while the next one decodes.
+    if (this.archive && this.tunes) {
+      this.stems = this.archive;
+      this.archive = null;
+      const key = this.track?.key;
+      this.tunes = key ? { [key]: this.track.src.buffer } : {};
+    }
+  }
   async loadTunes() {
     if (this.tunesLoading) return;
     this.tunesLoading = true;
@@ -433,15 +445,25 @@ class Sound {
           tag.onerror = bad;
           document.head.appendChild(tag);
         });
+      // On a small device keep the MP3 pack and expand only the song
+      // being played. The old loop carries the crossfade through decoding.
+      if (lowDetail) {
+        this.stems = window.valleyMusic;
+        delete window.valleyMusic;
+        this.tunes = {};
+        return;
+      }
       const buffers = {};
-      for (const [id, [duration, encoded]] of Object.entries(window.valleyMusic)) {
+      for (const [id, [, encoded]] of Object.entries(window.valleyMusic)) {
         const data = Uint8Array.fromBase64
           ? Uint8Array.fromBase64(encoded)
           : Uint8Array.from(atob(encoded), (x) => x.charCodeAt(0));
         const b = await this.ctx.decodeAudioData(data.buffer);
         buffers[id] = b;
       }
+      this.archive = window.valleyMusic;
       this.tunes = buffers;
+      if (lowDetail) this.trimDecoded();
       delete window.valleyMusic;
     } catch {
       // The live Web Audio arrangement below stays available if a browser
@@ -453,6 +475,25 @@ class Sound {
   mixTune(key) {
     const c = this.ctx;
     if (this.track?.key === key) return;
+    if (this.stems && !this.tunes[key]) {
+      if (!this.decoding) {
+        this.decoding = true;
+        c.decodeAudioData(unitsToBytes(this.stems[key][1]).buffer)
+          .then((buffer) => {
+            this.tunes = { [key]: buffer };
+          })
+          .catch(() => {
+            if (!this.track) {
+              this.tunesFailed = true;
+              this.tunes = null;
+            } else this.tunes[key] = this.track.src.buffer;
+          })
+          .finally(() => {
+            this.decoding = false;
+          });
+      }
+      return;
+    }
     const old = this.track;
     const src = c.createBufferSource();
     src.buffer = this.tunes[key];
@@ -617,6 +658,7 @@ class Sound {
       if (!optional) this.waiting = this.waiting.filter((v) => !v.optional);
       if (this.waiting.length >= 3) this.waiting.splice(1, 1);
       this.waiting.push(entry);
+      if (this.ctx && this.on && this.voicesOn) this.prepare(code).catch(() => {});
       return;
     }
     this.speak(code);
@@ -689,14 +731,19 @@ class Sound {
   }
   async prepare(code) {
     if (!this.ctx || !window.lines[code]) return null;
-    if (!this.cache.has(code)) {
-      const base64 = window.lines[code][3];
-      const bytes = Uint8Array.fromBase64
-        ? Uint8Array.fromBase64(base64)
-        : Uint8Array.from(atob(base64), (x) => x.charCodeAt(0));
-      this.cache.set(code, this.ctx.decodeAudioData(bytes.buffer));
+    const old = this.cache.get(code);
+    if (old) this.cache.delete(code);
+    const promise = old || voiceLibrary.bytes(code).then((data) => this.ctx.decodeAudioData(data.buffer));
+    this.cache.set(code, promise);
+    // A playing Web Audio source retains its buffer independently.
+    const capacity = budget.lean ? 10 : lowDetail ? 22 : 64;
+    while (this.cache.size > capacity) this.cache.delete(this.cache.keys().next().value);
+    try {
+      return await promise;
+    } catch (error) {
+      if (this.cache.get(code) === promise) this.cache.delete(code);
+      throw error;
     }
-    return this.cache.get(code);
   }
   async speak(code, fromQueue = false) {
     const item = window.lines[code];

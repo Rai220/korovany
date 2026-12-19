@@ -1,40 +1,29 @@
 'use strict';
 // The attack envelope conforms to the ground grid. During a charge it
 // becomes a single scar in the road, following the opponent's exact path.
-function foretell(n) {
-  const charge = n.act === 'dash',
-    targets = n.targets;
-  const vertices = [],
-    uv = [],
-    index = [],
-    shape = [];
-  const patches = charge ? [targets[0]] : targets;
-  for (const q of patches) {
-    const width = q.radius * 1.186,
-      lead = charge ? -0.38 : 0;
-    const length = charge ? n.dashLength + 1.21 : width;
-    const rows = charge ? 22 : 14,
-      cols = charge ? 6 : 14;
-    const start = vertices.length / 3;
+// Refill only the positions for the next attack. The topology, UVs,
+// uniform block and shader stay with this scene, including in the gaps
+// between warnings. Simultaneous attacks never share their progress.
+function warningPatch(count, charge, free) {
+  const rows = charge ? 22 : 14,
+    cols = charge ? 6 : 14;
+  const points = (cols + 1) * (rows + 1) * count;
+  const uv = new Float32Array(points * 2);
+  const index = [];
+  let b = 0;
+  for (let k = 0; k < count; k++)
     for (let j = 0; j <= rows; j++)
-      for (let i = 0; i <= cols; i++) {
-        const u = (2 * i) / cols - 1,
-          v = (2 * j) / rows - 1;
-        const dx = u * width,
-          dz = charge ? lead + (v + 1) * 0.5 * length : v * length;
-        const x = charge ? n.x + dx * cos(n.yaw) + dz * sin(n.yaw) : q.x + dx;
-        const z = charge ? n.z - dx * sin(n.yaw) + dz * cos(n.yaw) : q.z + dz;
-        vertices.push(x, surface(x, z) + 0.097, z);
-        uv.push(u, v);
-        if (i && j) {
-          const b = start + j * (cols + 1) + i;
-          index.push(b - cols - 2, b - 1, b, b - cols - 2, b, b - cols - 1);
-        }
+      for (let i = 0; i <= cols; i++, b++) {
+        uv[2 * b] = (2 * i) / cols - 1;
+        uv[2 * b + 1] = (2 * j) / rows - 1;
+        if (i && j) index.push(b - cols - 2, b - 1, b, b - cols - 2, b, b - cols - 1);
       }
-  }
   const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
-  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.setAttribute(
+    'position',
+    new T.BufferAttribute(new Float32Array(points * 3), 3).setUsage(T.DynamicDrawUsage)
+  );
+  g.setAttribute('uv', new T.BufferAttribute(uv, 2));
   g.setIndex(index);
   const m = new T.ShaderMaterial({
     transparent: true,
@@ -45,7 +34,7 @@ function foretell(n) {
       advance: { value: 0 },
       scar: { value: +charge },
       crevices: { value: rapids },
-      hint: { value: new T.Color(n.species === 0 ? '#e99851' : n.final ? '#ed3624' : '#ff5228') },
+      hint: { value: new T.Color() },
     },
     vertexShader: `varying vec2 field;void main(){field=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `
@@ -69,11 +58,61 @@ function foretell(n) {
        #include <colorspace_fragment>
      }`,
   });
+
   m.userData.dispose = true;
-  const q = new T.Mesh(g, m);
-  q.renderOrder = 4;
-  world.root.add(q);
-  return q;
+  m.forceSinglePass = true;
+  const mesh = new T.Mesh(g, m);
+  mesh.renderOrder = 4;
+  mesh.freeWarnings = free;
+  world.root.add(mesh);
+  return mesh;
+}
+function foretell(n) {
+  const charge = n.act === 'dash',
+    count = charge ? 1 : n.targets.length;
+  const table = (world.warningShapes ??= new Map());
+  const key = charge ? -1 : count;
+  if (!table.has(key)) table.set(key, []);
+  const free = table.get(key);
+  const mesh = free.pop() || warningPatch(count, charge, free);
+  const u = mesh.material.uniforms;
+  u.advance.value = 0;
+  u.hint.value.set(n.species === 0 ? '#e99851' : n.final ? '#ed3624' : '#ff5228');
+  const g = mesh.geometry,
+    positions = g.attributes.position,
+    uv = g.attributes.uv.array;
+  const c = charge ? cos(n.yaw) : 1,
+    s = charge ? sin(n.yaw) : 0;
+  let pt = 0;
+  for (let k = 0; k < count; k++) {
+    const target = n.targets[k];
+    const width = target.radius * 1.186;
+    const end = pt + positions.count / count;
+    for (; pt < end; pt++) {
+      const dx = width * uv[pt * 2],
+        v = uv[pt * 2 + 1];
+      const dz = charge ? -0.38 + (v + 1) * 0.5 * (n.dashLength + 1.21) : v * width;
+      const x = charge ? n.x + dx * c + dz * s : target.x + dx;
+      const z = charge ? n.z - dx * s + dz * c : target.z + dz;
+      positions.setXYZ(pt, x, surface(x, z) + 0.097, z);
+    }
+  }
+  positions.needsUpdate = true;
+  g.computeBoundingSphere();
+  mesh.visible = true;
+  return mesh;
+}
+function recycleWarning(mesh) {
+  if (!mesh.freeWarnings || mesh.freeWarnings.length >= 3) return disposeTree(mesh);
+  mesh.visible = false;
+  mesh.freeWarnings.push(mesh);
+}
+function warmWarning() {
+  const { x, z } = game.p;
+  const target = { x, z, radius: 1.221 };
+  const mesh = foretell({ targets: Array(7).fill(target), final: true });
+  mesh.frustumCulled = false;
+  return mesh;
 }
 function spit(root, n, v) {
   const k = n.species,

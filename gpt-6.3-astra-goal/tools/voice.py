@@ -339,7 +339,10 @@ def build(args):
             demo = encode(np.concatenate(audio), 192)
         output = "// Compiled by tools/voice.py. Local mono MP3.\nwindow.lines="
         output += json.dumps(bank, ensure_ascii=False, separators=(",", ":")) + ";\n"
-        write_atomic(GAME / "assets" / "voices.js", output.encode("utf-8"))
+        from voice_index import make_index
+        raw_bank = output.encode("utf-8")
+        write_atomic(GAME / "assets" / "voices.js", raw_bank)
+        write_atomic(GAME / "assets" / "voice-index.js", make_index(raw_bank))
         if demo is not None:
             write_atomic(GAME / "media" / "voices.mp3", demo)
         print(f"Installed {len(bank)} takes for {len(data['cast'])} characters")

@@ -1,4 +1,105 @@
 'use strict';
+// A renderer traversal otherwise walks the entire skeleton of every guard
+// and animal, even in another village. Keep the root transform current.
+// Explicit getWorldPosition / updateWorldMatrix walks made by IK still
+// visit the requested bones, and showing a rig updates the whole tree.
+class ActorGroup extends T.Group {
+  updateMatrixWorld(force) {
+    if (this.visible || !this.parent) super.updateMatrixWorld(force);
+    else this.updateWorldMatrix(false, false, force);
+  }
+}
+
+// The loose sphere on an articulated mesh can still touch the view even
+// when a whole cow is behind the rider's camera. Keep one bind-space box
+// for every influencing bone. With nonnegative skin weights a posed point
+// lies in the convex hull of those transformed boxes. Reject a draw only
+// when *all* its boxes are outside the same plane, including a guard band.
+const jointBoxes = new WeakMap();
+function skinBounds(m) {
+  const g = m.geometry;
+  const cached = jointBoxes.get(g);
+  if (cached) return cached;
+  const { position, skinIndex, skinWeight } = g.attributes;
+  const boxes = m.skeleton.bones.map(() => new T.Box3());
+  const v = vec();
+  for (let i = 0; i < position.count; i++) {
+    v.fromBufferAttribute(position, i);
+    for (let j = i * 4; j < i * 4 + 4; j++)
+      if (skinWeight.array[j] > 0) boxes[skinIndex.array[j]].expandByPoint(v);
+  }
+  const active = [];
+  for (let i = 0; i < boxes.length; i++) {
+    const box = boxes[i];
+    if (box.isEmpty()) continue;
+    box.applyMatrix4(m.skeleton.boneInverses[i]);
+    active.push({ i, lo: box.min, hi: box.max });
+  }
+  jointBoxes.set(g, active);
+  return active;
+}
+function behindClipPlane(m, plane) {
+  const { x, y, z } = plane.normal;
+  for (const { i, lo, hi } of skinBounds(m)) {
+    const e = m.skeleton.bones[i].matrixWorld.elements;
+    const dx = e[0] * x + e[1] * y + e[2] * z,
+      dy = e[4] * x + e[5] * y + e[6] * z,
+      dz = e[8] * x + e[9] * y + e[10] * z;
+    const d =
+      plane.constant +
+      e[12] * x +
+      e[13] * y +
+      e[14] * z +
+      dx * (dx < 0 ? lo.x : hi.x) +
+      dy * (dy < 0 ? lo.y : hi.y) +
+      dz * (dz < 0 ? lo.z : hi.z);
+    if (d >= -0.025) return false;
+  }
+  return true;
+}
+class RigVisibility {
+  constructor() {
+    this.clip = new T.Matrix4();
+    this.frustum = new T.Frustum();
+    this.sphere = new T.Sphere();
+    this.excluded = [];
+  }
+  begin(view) {
+    // Changing a camera, quality tier or pose must immediately restore
+    // the full mesh. Keep weapons, saddles, reins and eyes independent.
+    for (const m of this.excluded) m.layers.enable(0);
+    this.excluded.length = 0;
+    if (!lowDetail || view.layers.mask !== 1) return false;
+    view.updateMatrixWorld();
+    this.frustum.setFromProjectionMatrix(
+      this.clip.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse)
+    );
+    return true;
+  }
+  check(actor) {
+    if (!actor.root.visible) return;
+    const m = actor.rig?.mesh;
+    if (!m || m.layers.mask !== 1 || m.userData.detail === 2 || !m.boundingSphere) return;
+    m.updateWorldMatrix(true, false);
+    const s = this.sphere.copy(m.boundingSphere).applyMatrix4(m.matrixWorld);
+    let edge = 0;
+    const planes = this.frustum.planes;
+    for (let i = 0; i < 6; i++) {
+      const d = planes[i].distanceToPoint(s.center);
+      if (d < -s.radius) return; // handled by the renderer's own sphere test
+      if (d < s.radius) edge |= 1 << i;
+    }
+    if (!edge) return;
+    m.updateWorldMatrix(false, true);
+    for (let i = 0; i < 6; i++)
+      if (edge & (1 << i) && behindClipPlane(m, planes[i])) {
+        m.layers.disable(0);
+        this.excluded.push(m);
+        return;
+      }
+  }
+}
+
 // A shared articulated rig. Local +Z is the direction the character faces.
 const liveries = [
   ['#23604a', '#103632', '#42815a', '#c8954e', '#eac984', '#46281e', '#75452a', '#a9ced0'],
@@ -284,7 +385,7 @@ function makeActor(f, elite = false, profile = null, id = 0, kind = 'merchant', 
 
   const rig = rigSurface(key, biped),
     b = rig.bones;
-  const root = group(),
+  const root = new ActorGroup(),
     body = group(root);
   body.add(rig.mesh);
   const edge = actorEdge(rig, key);
@@ -300,7 +401,7 @@ function makeActor(f, elite = false, profile = null, id = 0, kind = 'merchant', 
     staff = ['sage', 'seer', 'mystic', 'farmer', 'widow'].includes(key);
   const carried = ['forge', 'ranger', 'deserter'].includes(key);
 
-  function pose(t = 0, run = 0, hit = 0, guard = false, ranged = false, wounds = {}, dead = 0, lift = 0) {
+  function pose(t = 0, run = 0, hit = 0, guard = false, ranged = false, wounds, dead = 0, lift = 0) {
     const d = dist(root.position, camera.position);
     if (profile) avatar.lod(d);
     else surfaceDetail(rig, d, 1.036);
@@ -320,7 +421,7 @@ function makeActor(f, elite = false, profile = null, id = 0, kind = 'merchant', 
       0.008 * breath +
       0.045 * drive * abs(beat) -
       0.081 * impact -
-      0.117 * (wounds.leg === 1 ? 1 : 0);
+      0.117 * (wounds?.leg === 1 ? 1 : 0);
     b.hip.rotation.set(0.049 * drive, -beat * 0.13 * drive, 0.049 * drive * cos(t));
     b.spine.rotation.set(0.09 * drive + 0.171 * impact, 0.23 * beat * drive - 0.364 * pitch, 0.017 * breath);
     b.chest.rotation.set(0.039 + 0.021 * breath, 0.04 * cos(phase), -0.023 * drive * beat);
@@ -354,7 +455,7 @@ function makeActor(f, elite = false, profile = null, id = 0, kind = 'merchant', 
     arms[1].arm.rotation.x -= 0.81 * impact + 0.431 * pitch;
     arms[1].fore.rotation.y = 0.611 * pitch;
     if (guard) arms[0].arm.rotation.x -= 0.881;
-    if (wounds.arm === 1) arms[1].arm.rotation.z = 0.193;
+    if (wounds?.arm === 1) arms[1].arm.rotation.z = 0.193;
     if (avatar && ui?.conversation?.actor?.root !== root) perform(false);
   }
   const actor = {

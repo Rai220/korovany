@@ -259,20 +259,49 @@ function tackle(v, key, carrying, tint) {
   return gear;
 }
 
-function animateLegs(rig, phase, moving, gallop, air, bob, grade = 0, pivot = 0) {
-  const { bones: b, asset } = rig;
-  const [front, rear, y] = ungulates[asset.key];
-  const flightLeg = air > 0.1 ? min(1, air) : 0;
-  for (let j = 0; j < 4; j++) {
-    const side = j % 2 ? -1 : 1,
-      forward = j < 2;
-    const u = phase + (side > 0 ? 0 : PI * (1 - 0.68 * gallop)) + (forward ? 0 : mix(1.588, 3.47, gallop));
+// Link lengths and rest-pose angles are properties of the bind skeleton.
+// Sharing the IK formula across the wolf and all five cattle rigs keeps
+// the same hoof trajectory at every distance and frame rate.
+function hoofChains(b) {
+  const links = [];
+  for (let j = 0; j < 4; ++j) {
     const high = b['high' + j],
       low = b['knee' + j],
       ankle = b['hoof' + j],
       a = low.userData.rest,
       c = ankle.userData.rest;
-    const cow = asset.key !== 'hound';
+    const first = Math.hypot(a.y, a.z),
+      second = Math.hypot(c.y, c.z);
+    const hinge = Math.atan2(a.z, -a.y);
+    links.push({
+      high,
+      low,
+      ankle,
+      first,
+      second,
+      hinge,
+      bendRest: Math.atan2(c.z, -c.y) - hinge,
+      lengthY: -a.y - c.y,
+      lengthZ: c.z + a.z,
+      first2: first ** 2,
+      second2: second ** 2,
+      product: 2 * first * second,
+    });
+  }
+  return links;
+}
+function animateLegs(rig, phase, moving, gallop, air, bob, grade = 0, pivot = 0) {
+  const { asset } = rig;
+  const links = (rig.hoofChains ??= hoofChains(rig.bones));
+  const y = ungulates[asset.key][2];
+  const cow = asset.key !== 'hound';
+  const flightLeg = air > 0.1 ? min(1, air) : 0;
+  for (let j = 0; j < 4; j++) {
+    const side = j % 2 ? -1 : 1,
+      forward = j < 2;
+    const u = phase + (side > 0 ? 0 : PI * (1 - 0.68 * gallop)) + (forward ? 0 : mix(1.588, 3.47, gallop));
+    const chain = links[j],
+      { high, low, ankle } = chain;
     // Shorten contact in the gallop. A shaped path gives a more even
     // speed through stance than a swinging pendulum, especially on turns.
     const w = sin(u),
@@ -283,36 +312,35 @@ function animateLegs(rig, phase, moving, gallop, air, bob, grade = 0, pivot = 0)
     const footSwing = path * moving * direction;
     const lifted = cow ? max(0, (v + 0.234 * gallop) / (1 + 0.234 * gallop)) : max(0, v);
     const raised = lifted ** (cow ? 1.71 : 1.36) * moving;
-    const lengthA = Math.hypot(a.y, a.z),
-      lengthB = Math.hypot(c.y, c.z);
     const dy =
-      -a.y -
-      c.y +
+      chain.lengthY +
       bob -
       raised * y * (cow ? 0.091 + 0.062 * gallop : 0.131 + 0.116 * gallop) -
       y * 0.154 * flightLeg;
     const dz =
-      c.z +
-      a.z +
+      chain.lengthZ +
       y *
         (footSwing * (cow ? 0.191 + 0.097 * gallop : 0.135 + 0.147 * gallop) +
           (forward ? 0.103 : -0.179) * flightLeg);
     const bend =
-      Math.acos(
-        clamp((dy * dy + dz * dz - lengthA ** 2 - lengthB ** 2) / (2 * lengthA * lengthB), -0.935, 0.998)
-      ) * (forward ? -1 : 1);
-    const ang = Math.atan2(dz, dy) - Math.atan2(lengthB * sin(bend), lengthA + lengthB * cos(bend));
-    const hinge = Math.atan2(a.z, -a.y);
-    high.rotation.x = hinge - ang;
-    low.rotation.x = Math.atan2(c.z, -c.y) - hinge - bend;
+      Math.acos(clamp((dy * dy + dz * dz - chain.first2 - chain.second2) / chain.product, -0.935, 0.998)) *
+      (forward ? -1 : 1);
+    const ang =
+      Math.atan2(dz, dy) - Math.atan2(chain.second * sin(bend), chain.first + chain.second * cos(bend));
+    high.rotation.set(
+      chain.hinge - ang,
+      high.rotation.y,
+      0.049 * raised * side + (cow ? (forward ? 1 : -1) * pivot * path * 0.184 : 0)
+    );
+    low.rotation.x = chain.bendRest - bend;
     ankle.rotation.x = -high.rotation.x - low.rotation.x + 0.411 * raised - 0.21 * flightLeg - grade * 0.58;
-    high.rotation.z = 0.049 * raised * side + (cow ? (forward ? 1 : -1) * pivot * path * 0.184 : 0);
   }
 }
 class CowPainter {
   constructor(parent) {
     this.node = group(parent);
     this.stand = new Map();
+    this.visibility = new RigVisibility();
     this.wings = buildFins(parent);
     this.obj = new T.Object3D();
     this.shade = instances(
@@ -323,9 +351,17 @@ class CowPainter {
       false
     );
   }
+  prepareView(view) {
+    const pass = this.visibility;
+    if (!pass.begin(view)) return;
+    for (const actor of this.stand.values()) pass.check(actor);
+    for (const [n, a] of game.actors) if (n !== game.p && !n.dragon) pass.check(a);
+    for (const a of game.people.actors) pass.check(a);
+  }
   mount(key, q, lead, faction) {
     const rig = rigSurface(key, quadruped),
-      root = group(this.node);
+      root = new ActorGroup();
+    this.node.add(root);
     coatAnimal(rig.asset);
     root.add(rig.mesh);
     const buckle = q.young ? null : tackle(rig, key, !lead, herdHue(faction));

@@ -45,24 +45,30 @@ function mapValleyLight(w) {
 }
 const sunOverHills = `
  uniform highp sampler2D cloudChart;
+ uniform highp sampler2D mapNow, mapThen;
  uniform vec3 fieldSun;
+ uniform float mapPhase;
+ uniform bool useAtlas;
  varying float hillShade;
  float horizon(vec3 p){
-    if(fieldSun.y<.002||fieldSun.y>.924)return 1.;
-    float contact=1.;
-    float ridge=1.;
-    for(int j=0;j<7;j++){
-      float h=1.953+1.511*float(j*j);
+   if(fieldSun.y<.001)return 1.;
+   float distanceFromEye=length(p.xz-cameraPosition.xz);
+   float distant=smoothstep(12.,28.,distanceFromEye);
+   if(useAtlas){
+     vec2 uv=(p.xz+176.5)/353.;
+     vec3 rays=mix(texture2D(mapThen,uv).rgb,texture2D(mapNow,uv).rgb,mapPhase);
+     return rays.r*mix(1.,rays.g,.565*distant)*mix(.644,1.034,rays.b);
+   }
+   if(fieldSun.y>.924)return 1.;
+   float ridge=1.;
+   for(int j=0;j<4;j++){
+      float h=2.3+float(j*j)*5.72;
       vec3 q=p+fieldSun*h;
       vec4 relief=texture2D(cloudChart,(q.xz+176.5)/353.);
       float earth=relief.r*255.+relief.g-16.;
-      float shade=smoothstep(-.926-h*.071,.611+h*.044,q.y-earth+.328);
-      ridge=min(ridge,shade);
-      float shadeFar=smoothstep(-2.5-h*.134,.69+h*.072,q.y-relief.a*255.+17.384);
-      contact=min(contact,shadeFar);
-    }
-    float coarse=smoothstep(12.,28.,length(cameraPosition.xz-p.xz));
-    return ridge*(1.-.48*coarse*(1.-contact));
+      ridge=min(ridge,smoothstep(-.926-h*.071,.611+h*.044,q.y-earth+.328));
+   }
+   return ridge;
  }
 `;
 // A separate pass at quarter resolution integrates air along the viewing
@@ -175,9 +181,6 @@ class AerialLight {
     u.haze.value = game.s.weather.mist || 0;
     u.strength.value = (0.142 + 0.939 * u.day.value + 0.516 * u.dusk.value) * (1 - 0.871 * u.rain.value);
     u.t.value = game.s.time;
-    this.target.setSize(max(2, w >> 2), max(2, h >> 2));
-    c.quad.material = this.pass;
-    renderer.setRenderTarget(this.target);
-    renderer.render(c.scene, c.eye);
+    c.blit(this.pass, this.target, max(2, w >> 2), max(2, h >> 2));
   }
 }

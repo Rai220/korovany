@@ -1,0 +1,32 @@
+Eco {
+  fps: 29.58798727703502,
+  seconds: 1.3331999999999997,
+  size: [ 926, 578 ],
+  passes: 1,
+  atlas: 6266880,
+  extra: 0,
+  shadow: false,
+  ray: false
+}
+History blending, cut, return [ [ true, 0.5 ], [ true, 0 ], [ true, 0 ] ]
+World and image rays {
+  hdr: 'packed',
+  ray: true,
+  targets: 19714436,
+  wall: [ 0, 255, 255 ],
+  reverse: [ 255, 0 ],
+  builds: 1,
+  litPixels: 98819,
+  static: 0,
+  change: 0.7794545491536459,
+  error: 0
+}
+Simultaneous warnings and pool size {
+  separate: true,
+  reused: true,
+  reset: true,
+  moved: 3,
+  pooled: 3,
+  gl: 0
+}
+Saved options, 30 FPS cap, idle pause, target retirement and return passed.
