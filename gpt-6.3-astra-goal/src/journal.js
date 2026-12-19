@@ -1,5 +1,15 @@
 'use strict';
-const journalPages = ['Поход', 'Корованы', 'Чудовища', 'Гонки', 'Снаряжение', 'Жители', 'Реплики'];
+const journalPages = [
+  'Поход',
+  'Корованы',
+  'Чудовища',
+  'Гонки',
+  'Снаряжение',
+  'Жители',
+  'Реплики',
+  'Школа клинка',
+  'Перегоны',
+];
 const tack = [
   { key: 'speed', label: 'Сёдла попутного ветра', help: 'Корованы движутся на 17% быстрее.', cost: 88 },
   { key: 'ram', label: 'Бубенцы грома', help: 'Урон от тарана повышается с 76 до 125.', cost: 115 },
@@ -283,7 +293,9 @@ function journalPage(idx) {
   }
   if (idx === 5) content = game.people.entries();
   if (idx === 6) content = memoryPage(s, ui.audio);
-  return nav + content;
+  if (idx === 7) content = bladeJournal(game);
+  if (idx === 8) content = raidPage(game);
+  return nav + (idx === 0 ? sagaChapter(game) : '') + content;
 }
 function journalClick(gui, id) {
   const s = game.s,

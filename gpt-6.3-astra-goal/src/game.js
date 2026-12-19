@@ -151,8 +151,11 @@ class Game {
       if (role === 1) this.spawn(atBase(1, -1.87, 10.74), 1, 'commander', 1);
     } else for (let n of this.s.entities) this.attach(n);
     if (this.hunt && onTheHill(this) && this.hunt.n.hp > 0) this.lockedEnemy = this.hunt.n;
+    this.stockade = !this.s.trial ? new Stockade(this) : null;
+    if (riderQuest(this) && !this.s.practice) this.saga = new Pursuit(this);
     this.place();
     this.placeHerds();
+    this.saga?.view.frame();
     this.updateCamera();
     world.update(this.p, this.s.time);
     this.findPrompt();
@@ -172,7 +175,14 @@ class Game {
           ? makeBeast(n)
           : cast >= 0
             ? localActor(cast, n.f, true)
-            : makeActor(n.f, !!n.elite, null, n.id, n.type, n.challenger?.model);
+            : makeActor(
+                n.f,
+                !!n.elite,
+                null,
+                n.id,
+                n.type,
+                n.raider ? 'rogue' : n.challenger?.model
+              );
     if (n.elite) a.root.scale.setScalar(1.139);
     if (n.type === 'commander') a.root.scale.setScalar(1.126);
     const contact = shadow(world.root, n.boss ? 3.77 : 1.57, n.boss ? 2.93 : 1.3);
@@ -286,7 +296,12 @@ class Game {
         'Служба'
       );
     const work = s.contract;
-    const taskHint = relayGoal(this, task) || this.people.task() || this.tales.task();
+    const taskHint =
+      this.saga?.objective() ||
+      relayGoal(this, task) ||
+      this.stockade?.objective() ||
+      this.people.task() ||
+      this.tales.task();
     if (taskHint) return taskHint;
     if (this.mount?.flight)
       return task(
@@ -563,7 +578,7 @@ class Game {
   }
   save(loud = true) {
     this.opening?.stop(this);
-    if (this.s.trial || this.s.practice || this.p.health <= 0) return false;
+    if (this.s.trial || this.s.practice || this.s.sprintTrial || this.p.health <= 0) return false;
     try {
       if (!saveJourney(this, loud)) {
         if (loud) ui.notify('Запись неполная · сохраняю предыдущую версию');
@@ -666,6 +681,10 @@ class Game {
       this.prompt = this.travelMove.type === 'sit' ? { q: p, kind: 'stand', label: 'Встать' } : null;
       return;
     }
+    if (this.saga?.run && !inside) {
+      this.prompt = this.saga.prompt();
+      return;
+    }
     // Stable minimum: equal-priority ties keep the first offered action.
     // The broad phase also rejects faraway flowers and doors before sqrt.
     let candidate = null;
@@ -704,6 +723,7 @@ class Game {
       this.caravans.youngPrompt(offer);
       this.tales.offer(offer);
       this.people.offer(offer);
+      this.stockade?.offer(offer);
       if (!this.mount && p.lift < 1.18 && !p.gliding && !p.launch)
         for (const gate of world.doors)
           offer(gate, gate.kind === 'dungeon' ? 3.16 : 1.97, 'Войти · ' + gate.name, 'enter', 2.7);
@@ -739,6 +759,8 @@ class Game {
     if (!a && s.trial) return ui.notify('Заполните золотую шкалу стойки');
     if (!a) return ui.notify('Подойдите ближе к цели');
     const q = a.q;
+    if (a.kind === 'takeRaid') return this.caravans.hijack(s.herds[this.saga.run.herd], q);
+    if (a.kind === 'deliverRaid') return this.saga.end(true);
     if (a.kind === 'cinder') {
       s.byre.bell = true;
       this.inspection = { start: s.time, active: 0, end: false };
@@ -760,6 +782,7 @@ class Game {
       this.mount.flight.mode = 'land';
       return;
     }
+    if (a.kind === 'stockade') return this.stockade.interact(q);
     if (a.kind === 'resident') return this.people.meet(q);
     if (a.kind === 'rescue') return this.caravans.rescue(q);
     if (a.kind === 'reunion') return this.caravans.reunite(q);
@@ -1025,6 +1048,7 @@ class Game {
   attack(explicit = true) {
     const p = this.p;
     if (this.travelMove || this.sliding || p.launch || p.dive || this.duel.stagger > 0.101) return;
+    if (this.saga?.cast(explicit)) return;
     const height = p.lift - world.support(p);
     if (
       !p.range &&
@@ -1282,11 +1306,15 @@ class Game {
       }
       if (fromPlayer) {
         this.hitPause = max(this.hitPause, 0.009);
-        ui.number(n, damage);
+        ui.number(n, kind==='cable'&&n.raider?'Из седла':damage);
       }
     }
     if (n.hp <= 0) {
       fallStart(this, n, source, fromPlayer, kind);
+      if (n.raider && kind === 'cable') {
+        n.fall.push = angle(n, this.p);
+        n.fall.force = 1.38;
+      }
       n.dead = 0.001;
       n.open = n.cover = n.delay = n.cue = 0;
       n.intent = n.line = null;
@@ -1652,6 +1680,7 @@ class Game {
       n.fight = max(0, n.fight - dt);
       a.speed = 0;
       if (n.species != null) {
+        if (this.stockade?.distract(n, dt)) continue;
         beastAI(this, n, a, dt);
         continue;
       }
@@ -1662,6 +1691,11 @@ class Game {
         n.bypass = false;
         continue;
       }
+      if (n.raider && this.saga?.run) {
+        this.saga.ride(n, a, dt);
+        continue;
+      }
+      if (n.stock && this.stockade?.guide(n, a, dt)) continue;
       let target = enemy ? p : null,
         best = enemy ? dp : Infinity;
       // Separation and the nearest hostile share one scan. Reject pairs
@@ -1811,6 +1845,10 @@ class Game {
       }
       if (n.dead) {
         a.speed = 0;
+        if (a.warg) {
+          a.arrow.visible = a.bow.visible = a.sight.visible = a.beacon.visible = false;
+          this.saga?.view.releaseWolf(a, n);
+        }
         placeFallen(this, n, a);
         continue;
       }
@@ -1819,6 +1857,10 @@ class Game {
       a.root.rotation.set(0, a.walk?.bearing ?? n.yaw, 0);
       a.contact.position.set(n.x, y + 0.043, n.z);
       heelShade(a.contact, n.x, n.z);
+      if (n.raider) {
+        drawRaider(n, a, dt);
+        continue;
+      }
       if (!a.walk) a.step += dt * (4.6 + a.speed * 1.654);
       const hit =
         a.anim > 0
@@ -1854,6 +1896,15 @@ class Game {
         (this.mount ? 2.065 : chairReady(this) ? 1.129 : 1.421) +
         (p.lift > 2 ? p.lift - 0.26 : p.lift * 0.87);
     const view = steadyView(this, dt, h);
+    // Lift the tracking shot above the second cow's panniers. Never
+    // change sides with the target, even when riders cross behind us.
+    const pursuit = this.saga?.run?.phase === 'chase' && this.mount;
+    const chase = (this.chaseMix = mix(
+      this.chaseMix || 0,
+      pursuit ? 1 : 0,
+      dt ? 1 - Math.exp(-dt * 4.57) : 1
+    ));
+    tilt += chase * 0.103;
     const weight = view.amount;
     a += view.orbit;
     tilt += 0.074 * weight;
@@ -1876,6 +1927,7 @@ class Game {
           : this.mount
             ? 6.9
             : 4.27;
+    length -= chase * 1.14;
     length += weight * (inside ? 0.593 : 0.749) + framing * 1.293;
     pivot.y += framing * 0.663;
     pivot.y += weight * 0.074;
@@ -1897,6 +1949,7 @@ class Game {
     const lens =
       (inside ? 54 : 52) +
       framing * 8.61 +
+      chase * 6.36 +
       smooth(4.36, 12, speed) * 5.33 * (1 - weight) +
       2.36 * weight +
       (this.mount?.flight ? 4.12 : 0);
@@ -1906,7 +1959,7 @@ class Game {
       camera.updateProjectionMatrix();
     }
     const offset =
-      (inside ? 0.249 : this.mount ? 0.366 : 0.413 + 0.078 * weight) *
+      (inside ? 0.249 : this.mount ? 0.366 + chase * 0.41 : 0.413 + 0.078 * weight) *
       smooth(1.611, 3.831, length) *
       smooth(0.711, 1.637, camera.aspect);
     const shoulder = vec(-cos(a), 0, sin(a));
@@ -1972,11 +2025,14 @@ class Game {
         this.caravans.tick(d);
         this.tales.tick(d);
         this.people.tick(d);
+        if (!this.saga?.run) this.stockade?.tick(d);
+        this.saga?.tick(d);
       }
       this.updatePlayer(d);
       if (!this.trial) burnStep(this, d);
       if (this.trial?.salute > 0) this.trial.salute -= d;
       else if (!this.trial?.done || this.trial.victory) this.updateUnits(d);
+      this.saga?.rescue();
       this.particles(d);
       if (ui.screen) break;
       if (!inside && !this.trial) {
@@ -1993,6 +2049,7 @@ class Game {
       }
       if (this.trial) this.trial.score(this);
       else if (this.p.health <= 0) {
+        if (this.saga?.run) this.saga.end(false, 'Риззи пала');
         ui.open('death');
         break;
       }
@@ -2000,6 +2057,7 @@ class Game {
     this.opening?.advance(this, presentation);
     overflight(this);
     this.place(dt);
+    this.saga?.view.frame();
     this.updateCamera(realStep);
     this.duel.fx.render();
     frameCamp(this, dt);

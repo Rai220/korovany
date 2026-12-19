@@ -143,6 +143,8 @@ class Chamber {
     this.grove = {};
     this.bakeRoot = group(this.root);
     this.kind = door.kind;
+    this.lower = this.kind === 'dungeon' && !!g.s.room?.depth;
+    if (this.lower) this.door = { ...door, name: depthsLore[door.theme].title };
     this.half = this.kind === 'dungeon' ? 12 : this.kind === 'castle' ? 10 : 6.6;
     this.long = this.kind === 'dungeon' ? 22 : this.kind === 'castle' ? 16 : 7.2;
     if (this.kind === 'archive') this.half = this.long = 32;
@@ -151,7 +153,7 @@ class Chamber {
     this.spawn = { x: 0, z: this.long - 4.23, yaw: PI };
     this.pathGrid();
     this.rng = rng(473 + 173 * door.theme + 647 * door.f);
-    this.marker(this.exit, 'Выйти в долину', 'out', 2.26);
+    this.marker(this.exit, this.lower ? 'Подняться в храм' : 'Выйти в долину', 'out', 2.26);
   }
   pathGrid() {
     this.access = this.outside.access.slice();
@@ -176,11 +178,23 @@ class Chamber {
         if (!this.near(x, z, 0.45)) this.access[(z + EDGE) * GRID + x + EDGE] = 1;
   }
   height(x, z) {
+    if (this.lower) return depthHeight(this.door.theme, z);
     if (this.kind === 'castle') return clamp((-z - 6.4) * 0.38, 0, 1.52);
     if (this.kind === 'dungeon') return clamp((-z - 4.2) * 0.35, 0, 1.4);
     return 0;
   }
-  near(x, z, r = 0.37, y = -99) {
+  near(x, z, r = 0.37, y = -99, cameraProbe = false, actor = null) {
+    // Navigation routes stay on top of built bridges. The player may step
+    // off, jump a gap or recover on the nearest unlocked landing.
+    if (
+      this.lower &&
+      !actor &&
+      !cameraProbe &&
+      y === -99 &&
+      this.depths?.spans &&
+      !this.depths.support(x, z, r)
+    )
+      return true;
     return this.around(x, z).some(
       (b) => !b.open && abs(b.x - x) < b.w + r && abs(b.z - z) < b.d + r && b.top > y
     );
@@ -220,7 +234,7 @@ class Chamber {
       new T.HemisphereLight(
         dungeon ? 0xa5ceff : castle ? 0xe4edff : 0xffeac8,
         0x95717d,
-        dungeon ? 1.02 : 1.54
+        this.kind === 'dungeon' ? 1.696 : dungeon ? 1.02 : 1.54
       )
     );
     const tint = dungeon ? this.door.gem : f === 2 ? '#ff5b31' : '#ffc064';
@@ -246,19 +260,33 @@ class Chamber {
     scene.fog = new T.FogExp2(dungeon ? 0x152036 : castle ? 0x533f44 : 0x744631, dungeon ? 0.026 : 0.013);
     if (this.kind === 'archive') storehouse(this);
     else if (dungeon) {
-      carveVault(this);
-      metroPortal(this, { x: 6.12, z: -20.37 }, 0, 'Спуститься в подземный архив', '#65ffe4', 'archive');
+      this.depths = new VaultJourney(this);
+      if (!this.lower) {
+        carveVault(this);
+        metroPortal(this, { x: 6.12, z: -20.37 }, 0, 'Спуститься в подземный архив', '#65ffe4', 'archive');
+      }
+      this.depths.awaken();
     } else if (castle) greatHall(this);
     else cottage(this);
-    bakeCraft(this.bakeRoot, dungeon ? 'vault' : castle ? 'hall' : 'cabin');
+    const shell = bakeCraft(this.bakeRoot, dungeon ? 'vault' : castle ? 'hall' : 'cabin');
+    // The roof is part of this mesh. It must not shadow the entire
+    // playable floor when the directional key enters through a skylight.
+    if (this.depths) shell.castShadow = false;
     this.gridWalk();
     this.g.s.entities.forEach((n) => this.g.attach(n));
-    if (this.g.s.entities.length === 0 && dungeon && this.progress.unlocked && !this.progress.guardianDead)
+    if (
+      this.g.s.entities.length === 0 &&
+      this.kind === 'dungeon' &&
+      !this.lower &&
+      this.progress.unlocked &&
+      !this.progress.guardianDead
+    )
       this.wake();
-    this.map = roomMap(this);
+    this.map = this.lower ? this.depths.map(roomMap(this)) : roomMap(this);
     return this;
   }
   available(a) {
+    if (a.kind === 'depth') return this.depths.available(a.data);
     if (a.kind === 'below') return !!this.progress.done;
     if (a.kind === 'lever') return !this.progress.lever;
     if (a.kind === 'imprint') return !(this.progress.seals & (1 << a.data));
@@ -270,13 +298,21 @@ class Chamber {
   }
   offer(add) {
     for (const o of this.objects)
-      if (this.available(o)) add(o, o.r, o.label, 'room', o.kind === 'out' ? 3 : 2);
+      if (this.available(o))
+        add(
+          o,
+          o.r,
+          o.kind === 'depth' ? this.depths.label(o) : o.label,
+          'room',
+          o.kind === 'out' ? 3 : o.kind === 'depth' && !this.lower ? 1.43 : 2
+        );
   }
   objective() {
     const d = this.door,
       p = this.progress,
       where = (key) => this.objects.find((a) => a.kind === key);
     const task = (text, goal, tag) => ({ name: d.name, text, where: goal, tag: tag || 'В помещении' });
+    if (this.lower) return this.depths.objective(task);
     if (d.kind === 'archive') return registryTask(this, task);
     if (d.kind === 'dungeon') {
       if (p.done)
@@ -288,7 +324,7 @@ class Chamber {
       if (!p.unlocked) return dungeonTask(this, task);
       if (!p.guardianDead)
         return task(
-          d.theme === 2 ? 'Одолейте Стража горна. Углекрыл ещё в небе.' : 'Одолейте хранителя за решёткой.',
+          'Заманите хранителя в светящийся круг и сорвите печать, чтобы оглушить его.',
           this.g.s.entities.find((n) => n.hp > 0),
           'Хранитель'
         );
@@ -314,7 +350,8 @@ class Chamber {
       p = s.hero,
       j = this.progress;
     if (!this.available(o)) return;
-    if (o.kind === 'out') return leaveRoom(this.g);
+    if (o.kind === 'out') return this.lower ? changeDepth(this, false) : leaveRoom(this.g);
+    if (o.kind === 'depth') return this.depths.strike(o.data);
     if (o.kind === 'below') return descend(this);
     if (this.kind === 'archive') return archiveInteract(this, o);
     if (o.kind === 'chest') {
@@ -361,6 +398,8 @@ class Chamber {
     this.g.findPrompt();
   }
   update(p, t) {
+    this.dt = clamp(t - (this.lastTick ?? t), 0, 0.11);
+    this.lastTick = t;
     const height = this.height(p.x, p.z);
     const hour = this.g.s.weather.hour;
     climate.light.value = smooth(5.46, 7.03, hour) * (1 - smooth(17.093, 18.946, hour));
@@ -393,6 +432,7 @@ class Chamber {
         break;
       }
     this.dynamic.forEach((update) => update(t));
+    this.depths?.update(t);
     for (const [glow, base] of this.lights)
       glow.material.opacity = base * (1 + 0.091 * sin(t * 6 + glow.position.x * 13));
     if (this.guide) {
@@ -402,10 +442,14 @@ class Chamber {
     }
   }
   tick(dt) {
-    if (this.kind === 'dungeon') vaultStep(this, dt);
+    if (this.kind === 'dungeon') {
+      if (!this.lower) vaultStep(this, dt);
+      this.depths.tick(dt);
+    }
     if (this.kind === 'archive') registryStep(this, dt);
   }
   disposeRoom() {
+    this.depths?.dispose();
     for (const m of this.releases || []) m.dispose();
     this.sun.shadow.dispose();
     releaseGlows(this.root);
@@ -463,8 +507,9 @@ function enterRoom(g, door, restore = null) {
   state.turns ??= state.unlocked ? [0, 1, 0] : [3, 3, 2];
   state.notes ??= state.unlocked ? [0, 2, 1] : [];
   state.stones ??= state.unlocked ? [4, 3] : [0, 0];
-  if (!restore) state.visits++;
+  if (!restore) state.visits = (state.visits || 0) + 1;
   s.room = { id: door.id, exterior: s.entities, home: { x: p.x, z: p.z, yaw: door.turn, lift: 0, vy: 0 } };
+  if (door.kind === 'dungeon' && restore?.depth) s.room.depth = true;
   s.entities = state.guests || [];
   delete state.guests;
   inside = new Chamber(world, g, door, state);
@@ -476,13 +521,13 @@ function enterRoom(g, door, restore = null) {
     Object.assign(p, { x: restore.x, z: restore.z, lift: restore.lift, vy: restore.vy, yaw: restore.yaw });
   else Object.assign(p, { ...inside.spawn, lift: 0, vy: 0 });
   s.yaw = restore?.heading ?? p.yaw;
-  s.pitch = restore?.pitch ?? 0.136;
+  s.pitch = restore?.pitch ?? (inside.kind === 'dungeon' ? 0.047 : 0.136);
   s.room.home.x = door.x;
   s.room.home.z = door.z;
   world.build();
   arrive(g);
   if (!restore) {
-    ui.notify(door.name, 2);
+    if (door.kind !== 'dungeon') ui.notify(door.name, 2);
     ui.audio.play('door');
     if (door.kind === 'dungeon') g.say(door.id, true);
     else if (door.id === '3-0') g.say('welcome', true);
@@ -493,7 +538,8 @@ function leaveRoom(g) {
   const place = inside,
     s = g.s,
     room = s.room;
-  place.progress.guests = s.entities;
+  place.progress.guests = place.lower ? place.progress.upperGuard || [] : s.entities;
+  delete place.progress.upperGuard;
   s.entities = room.exterior;
   s.room = null;
   Object.assign(g.p, room.home);
@@ -523,7 +569,16 @@ function restoreOutside(s) {
   const p = s.hero;
   const data = {
     id: s.room.id,
-    pose: { x: p.x, z: p.z, lift: p.lift, yaw: p.yaw, vy: p.vy, heading: s.yaw, pitch: s.pitch },
+    pose: {
+      x: p.x,
+      z: p.z,
+      lift: p.lift,
+      yaw: p.yaw,
+      vy: p.vy,
+      heading: s.yaw,
+      pitch: s.pitch,
+      depth: !!s.room.depth,
+    },
   };
   s.halls[s.room.id].guests = s.entities;
   s.entities = s.room.exterior;

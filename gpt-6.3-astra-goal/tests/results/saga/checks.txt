@@ -1,0 +1,92 @@
+Three serial groups in isolated Chromium contexts, Apple M4 Pro.
+
+PASS opening 27.16s
+PASS raid 7.13s
+PASS dragon 8.05s
+PASS rehearsal 17.88s
+PASS input 28.65s
+PASS dialogue 6.11s
+PASS soundstage 5.24s
+PASS overtones 5.33s
+PASS flame 3.89s
+PASS hazards 3.68s
+PASS camp 8.44s
+PASS wool 7.75s
+PASS voices 14.86s
+PASS history 4.30s
+PASS video 4.95s
+PASS conversations 22.82s
+PASS acting 7.58s
+PASS pledge 21.24s
+
+PASS animation 7.42s
+PASS boots 9.16s
+PASS landscape 3.94s
+PASS decks 3.92s
+PASS cascades 3.87s
+PASS camera 3.65s
+PASS steel 4.38s
+PASS combos 5.15s
+PASS rolls 3.28s
+PASS trials 11.99s
+PASS fight-input 5.42s
+PASS rigs 4.05s
+PASS company 7.98s
+PASS ranks 5.54s
+PASS landings 22.98s
+PASS cinders 7.96s
+PASS giant 3.91s
+PASS roads 4.38s
+PASS footpaths 3.69s
+PASS caravans 8.71s
+PASS reins 3.56s
+PASS sightline 10.19s
+PASS train 11.99s
+PASS calls 4.27s
+PASS flight 5.43s
+PASS escort 6.97s
+PASS market 5.95s
+PASS relay 4.97s
+PASS saves 9.68s
+PASS migration 3.69s
+PASS budget 4.25s
+PASS rain 3.47s
+PASS valley 9.39s
+PASS archive 9.05s
+PASS story 19.91s
+PASS mounted 21.47s
+PASS ridge 3.87s
+PASS factions 15.35s
+PASS quality 4.59s
+PASS performance 21.65s
+PASS engine 8.87s
+PASS device 5.68s
+PASS visibility 4.12s
+PASS field-falls 13.18s
+
+PASS blade-arts 10.34s
+PASS stockade 11.58s
+PASS depths 8.54s
+PASS pursuits 15.43s
+
+66 of 66 passed across these groups.
+
+Additional checks with stronger assertions.
+Story and six routes [
+  [ 1, 0, 0, 0, 'hit,hit', '8.2', 'Груз потерян' ],
+  [ 0, 0, 100, 2, 'hook,hook', '7.9', '' ],
+  [ 0, 1, 100, 1, 'hook,hook,hook', '16.4', '' ],
+  [ 1, 0, 100, 3, 'hook,jump,hook,jump,hook,jump', '20.6', '' ],
+  [ 1, 1, 100, 2, 'hook,jump,hook', '21.3', '' ],
+  [ 2, 0, 100, 4, 'hook,jump,hook,jump,hook,jump', '20.8', '' ],
+  [ 2, 1, 100, 3, 'hook,jump,hook,jump', '29.6', '' ]
+Practice storage, simultaneous expiry, herd ownership, sky keys and endings { held: true, noFly: true, noCargo: true, ending: 'sagaGold' }
+PASS pursuits 15.20s
+FAIL stockade 8.18s
+PASS story 21.36s
+Passed 2 / 3
+
+After checking the existing Iva heal before the new one-time seal.
+Black outpost {"stealth":{"herds":4,"gold":72,"health":110,"escaped":[[26.34172051961313,13.67950750570457],[26.370178263180627,14.957733920549732]]},"grounded":1,"impact":[52,128,52],"escape":"south","road":123,"active":0,"reinforcements":2}
+PASS stockade 11.88s
+Passed 1 / 1

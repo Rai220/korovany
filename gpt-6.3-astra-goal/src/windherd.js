@@ -28,7 +28,7 @@ function windPad(p) {
 }
 function beginWind(g, h, pad, cloud = false) {
   if (waterBound(g, h)) return false;
-  if (g.s.race || g.s.bossActive || g.s.contract) return false;
+  if (g.s.race || g.s.bossActive || g.s.contract || g.saga?.run) return false;
   if (!pad && !cloud && !g.s.skyKeys && !g.s.finished) return false;
   if (!pad && h.pace < 28) {
     ui.notify('Чтобы взлететь, восстановите силы');

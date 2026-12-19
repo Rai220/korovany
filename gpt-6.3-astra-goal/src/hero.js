@@ -421,6 +421,7 @@ function actionLayer(h, dt) {
   }
   if (steel.draw > 0.0001) prepareGrips(A);
   weaponPose(h, g);
+  if (g.saga?.throw) raidArm(h, g);
 }
 // Attach to solved joints in character space, independent of the VRM export convention.
 function equipment(h, g, speed) {

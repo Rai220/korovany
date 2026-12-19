@@ -44,8 +44,24 @@ const steelFragment = `
       float core=exp(-r*9.);
       float edge=1.-smoothstep(.0,.076,abs(r-.681));
       v=.123*max(0.,1.-r)+.62*edge+core;
-    }else{
+    }else if(kind<4.5){
       v=pow(max(.0,1.-r),3.);
+    }else if(kind>5.5){
+      // A faint dust plume, sampled in particle coordinates to stay
+      // attached to the dust when the player turns the camera.
+      float g=fract(sin(dot(floor(coord*19.),vec2(17.68,47.32)))*8912.);
+      v=(.55+.45*g)*(1.-smoothstep(.07,1.,r));
+    }else{
+      // Tapered filaments. The lateral coordinate spans a ribbon in 3D,
+      // while the longitudinal one follows its projected curve.
+      float fade=smoothstep(.0,.083,min(coord.y,1.-coord.y));
+      float edge=abs(p.x+.034*sin(coord.y*31.4));
+      float filament=1.-smoothstep(.03,.148,edge);
+      float fringe=1.-smoothstep(.012,.066,abs(edge-.479));
+      float beads=pow(max(0.,cos(56.55*coord.y)),6.);
+      v=fade*(.18*pow(max(.0,1.-edge),2.)+.93*filament+.38*fringe*beads);
+      hue+=filament*vec3(.671,.581,.428);
+
     }
     gl_FragColor=vec4(hue,v*dye.a);
     #include <colorspace_fragment>
@@ -87,6 +103,8 @@ class SteelBatch {
     this.quads = 0;
     this.capacity = size;
     this.v = [vec(), vec(), vec(), vec()];
+    this.tintCentre = vec();
+    this.tangent = vec();
     this.r = vec();
     this.u = vec();
   }
@@ -145,6 +163,35 @@ class SteelBatch {
     a.copy(end).lerp(b, 0.13).addScaledVector(velocity, -length);
     c.copy(end).lerp(d, 0.13).addScaledVector(velocity, -length);
     this.quad(a, b, c, d, color, level, 1);
+  }
+  // Sweep in a plane around a horizontal axis. At a ground impact each
+  // edge independently samples the river bank, bridge or chamber floor.
+  arc(center, yaw, tilt, radius, half, a0, a1, hue, gain, steps, ground = false, rise = 0, limits = null) {
+    if (gain < 0.004 || radius < 0.011 || this.quads + steps > this.capacity) return;
+    const [a, b, c, d] = this.v;
+    const x = cos(yaw),
+      z = -sin(yaw),
+      c0 = cos(tilt),
+      s0 = sin(tilt);
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps,
+        t = mix(a0, a1, u);
+      const h = sin(t),
+        dx = x * cos(t) - z * h * c0,
+        dz = z * cos(t) + x * h * c0;
+      const y = center.y + u * rise;
+      const outer = limits ? min(radius + half, limits[i]) : radius + half;
+      const inner = max(0, min(radius - half, outer));
+      c.set(center.x + dx * inner, y + s0 * h * inner, center.z + dz * inner);
+      d.set(center.x + dx * outer, y + s0 * h * outer, center.z + dz * outer);
+      if (ground) {
+        c.y = surface(c.x, c.z) + 0.061;
+        d.y = surface(d.x, d.z) + 0.061;
+      }
+      if (i) this.quad(a, b, c, d, hue, gain, 5, (i - 1) / steps, u);
+      a.copy(c);
+      b.copy(d);
+    }
   }
   submit() {
     const o = this.root;
@@ -341,7 +388,15 @@ class Exchanges {
     if (!this.others.has(n)) this.others.set(n, path);
     const red = n.intent ? !!n.bypass : !!intents[n.recent]?.bypass;
     const bright = n.delay > 0 ? 0.53 * smooth(0.249, 0.058, n.delay) : n.rebound;
-    path.begin(n.intent || n.recent, t, start, end, bright, red ? redSteel : pearlSteel, 0.128);
+    path.begin(
+      n.intent || n.recent,
+      t,
+      start,
+      end,
+      bright,
+      red ? redSteel : (n.intent || n.recent) === 'rebuke' ? artColors.rebuke : pearlSteel,
+      0.128
+    );
   }
   sample() {
     const d = this.duel,
@@ -358,21 +413,23 @@ class Exchanges {
         const sword = rizzi.blade;
         const base = vec(0, 0, 0.074).applyMatrix4(sword.matrixWorld);
         const tip = vec(0, 0, edgeLength).applyMatrix4(sword.matrixWorld);
-        const hue = move.counter
-          ? coldSteel
-          : move.finish
-            ? pearlSteel
-            : move.heavy
-              ? [2.051, 1.116, 0.467]
-              : brightSteel;
+        const hue = move.art
+          ? artColors[move.art]
+          : move.counter
+            ? coldSteel
+            : move.finish
+              ? pearlSteel
+              : move.heavy
+                ? [2.051, 1.116, 0.467]
+                : brightSteel;
         this.main.begin(
           d.sequence,
           t,
           base,
           tip,
-          strength * (move.finish ? 1.183 : move.heavy ? 0.928 : 0.746),
+          strength * (move.art ? 1.12 : move.finish ? 1.183 : move.heavy ? 0.928 : 0.746),
           hue,
-          move.heavy || move.finish ? 0.192 : 0.142
+          move.art ? 0.228 : move.heavy || move.finish ? 0.192 : 0.142
         );
       }
     }
@@ -392,6 +449,7 @@ class Exchanges {
     const b = this.batch;
     b.start();
     this.sample();
+    bladeArtEffects(b, this.duel.arts);
     for (const { n, kind } of this.waiting) this.burst(n, kind);
     this.waiting.length = 0;
     for (const g of this.glints) {
@@ -444,4 +502,237 @@ function steadyView(g, dt, h) {
   a.point.z = mix(a.point.z, p.z, xy);
   a.point.y = mix(a.point.y, h, vertical);
   return a;
+}
+
+// All techniques share the existing dynamic combat batch and depth test.
+// No new lights or independent frame loops. The low-detail tier keeps
+// silhouettes and hit timing but removes a layer of fine sparks.
+function bladeArtEffects(b, arts) {
+  const d = arts.d,
+    g = d.g,
+    move = d.action?.art;
+  if (!move && !arts.wave && !arts.bursts.length && !arts.returned.length && !arts.next) return;
+  const c = b.tintCentre,
+    axis = b.tangent;
+  const n = lowDetail ? 12 : 23;
+  const muted = d.reduced ? 0.52 : 1;
+  const amount = lowDetail ? 0.84 : 1;
+  const t = d.t;
+  const p = g.p;
+  if (move) {
+    const hue = artColors[move],
+      yaw = p.yaw;
+    const x = sin(yaw),
+      z = cos(yaw);
+    const gain = muted * smooth(0.02, 0.197, t) * (1 - smooth(0.598, 0.964, t));
+    const ground = walkingSurface(p.x, p.z) + (p.lift || 0);
+    const tip = c.set(0, 0, edgeLength).applyMatrix4(rizzi.blade.matrixWorld);
+    b.star(tip, 0.369, 0.183, hue, 0.866 * gain, 2, yaw);
+    if (move === 'mirror') {
+      c.set(p.x + x * 0.679, ground + 1.065, p.z + z * 0.679);
+      const r = 0.76 + 0.15 * sin(t * PI);
+      b.arc(c, yaw, PI * 0.475, r, 0.134, t * 4.4, t * 4.4 + TAU, hue, gain, n * 2);
+      if (!lowDetail)
+        b.arc(c, yaw, PI * 0.52, r * 0.73, 0.078, -t * 10, 4.73 - t * 10, brightSteel, 0.891 * gain, n);
+    } else if (move === 'knell' && t < 0.535) {
+      c.set(p.x, ground + 0.069, p.z);
+      const k = t / 0.535;
+      const r = mix(1.89, 0.131, smooth(0, 1, k));
+      b.arc(c, yaw, 0, r, 0.055 + k * 0.072, -k * 4, TAU - k * 4, hue, gain, n * 2, true);
+      c.y = ground + 0.339 * k;
+      for (let i = 0; i < (lowDetail ? 2 : 3); i++) {
+        const a = (i * TAU) / (lowDetail ? 2 : 3) + t * 8.6;
+        b.arc(c, yaw, 0.041, r * 0.517, 0.082, a, a + 2.83, hue, gain * 0.688, n, false, 0.88 + 1.04 * k);
+      }
+    } else if (move === 'sickle') {
+      const side = d.action.side;
+      c.set(p.x, ground + 0.991, p.z);
+      const at = PI * 0.5 + side * (t - 0.48) * 4.91;
+      b.arc(c, yaw, side * 0.281, 1.623, 0.149, at - side * 1.34, at, hue, 0.784 * gain, n);
+    } else if (move === 'fang') {
+      for (const sign of [-1, 1]) {
+        c.set(p.x + sign * z * 0.177 + x * 1.559, ground + 1.091, p.z - sign * x * 0.177 + z * 1.559);
+        axis.set(x * 10, 0.16 * sign, z * 10);
+        b.chip(c, axis, 0.187, 0.022, hue, 1.082 * gain);
+      }
+    } else if (move === 'chisel') {
+      c.set(p.x, ground + 0.993, p.z);
+      const at = t * 3.87 - 1.43;
+      b.arc(c, yaw - PI * 0.5, 1.32, 1.418, 0.089, at - 1.23, at, hue, 0.596 * gain, n);
+    }
+  }
+  for (const pulse of arts.bursts) {
+    const age = pulse.age / 0.481,
+      gain = (1 - age) ** 2 * amount * muted;
+    const color = artColors[pulse.event] || brightSteel;
+    const r = (0.152 + 0.866 * (1 - (1 - age) ** 3)) * pulse.amp;
+    b.arc(pulse.pos, pulse.angle, 1.26, r, 0.098, age * PI, TAU + age * PI, color, 1.126 * gain, n * 2);
+    b.star(pulse.pos, r * 1.913, r * 0.94, pearlSteel, 0.735 * gain, 2, -0.258);
+    if (!lowDetail)
+      b.arc(
+        pulse.pos,
+        pulse.angle + 0.83,
+        -0.657,
+        r * 0.817,
+        0.063,
+        -age * 5,
+        4.67 - age * 5,
+        color,
+        0.695 * gain,
+        n
+      );
+  }
+  for (const bolt of arts.returned) {
+    b.chip(bolt.pos, bolt.vel, 0.086, 0.057, artColors.mirror, 1.533 * muted);
+    b.chip(bolt.pos, bolt.vel, 0.057, 0.024, brightSteel, 1.786 * muted);
+    b.star(bolt.pos, 0.372, 0.251, brightSteel, 1.1 * muted, 2);
+  }
+  const wave = arts.wave;
+  if (wave) {
+    const age = clamp(wave.age / 0.63, 0, 1);
+    const gain = muted * (1 - smooth(0.52, 1, age));
+    const radius = wave.radius;
+    c.set(wave.x, wave.y + 0.067, wave.z);
+    b.arc(
+      c,
+      wave.yaw,
+      0,
+      radius,
+      0.144,
+      0,
+      TAU,
+      artColors.knell,
+      0.983 * gain,
+      wave.limits.length - 1,
+      true,
+      0,
+      wave.limits
+    );
+    b.arc(
+      c,
+      wave.yaw,
+      0,
+      radius * 0.872,
+      0.146,
+      0,
+      TAU,
+      hotSteel,
+      0.618 * gain,
+      wave.limits.length - 1,
+      true,
+      0,
+      wave.limits
+    );
+    for (const segment of wave.cracks) {
+      const light =
+        clamp((radius - segment.start) / 0.237, 0, 1) * (1 - smooth(0.35, 2.87, radius - segment.end));
+      if (light > 0.003)
+        b.quad(
+          segment.a,
+          segment.b,
+          segment.c,
+          segment.d,
+          artColors.knell,
+          gain * light * 1.267,
+          5,
+          0.14,
+          0.86
+        );
+    }
+    for (const drop of wave.debris) {
+      const travel = wave.age - drop.at;
+      if (travel <= 0 || travel >= drop.life) continue;
+      const f = travel / drop.life;
+      c.copy(drop.origin).addScaledVector(drop.vel, travel);
+      c.y -= 6.71 * travel * travel;
+      if (c.y < surface(c.x, c.z)) continue;
+      const power = gain * (1 - f * f);
+      if (drop.smoke) {
+        const w = drop.width * (0.28 + 0.926 * f);
+        b.star(c, w, 0.628 * w, stoneDust, 0.116 * power, 6, drop.turn);
+      } else {
+        axis.copy(drop.vel);
+        axis.y -= 13.42 * travel;
+        b.chip(c, axis, 0.027 + 0.019 * drop.turn, drop.width, drop.hue, 1.41 * power);
+      }
+    }
+  }
+  if (arts.next && !move && arts.next.n.hp > 0) {
+    const q = arts.next.n;
+    const gain = muted * smooth(0, 0.276, arts.next.until - g.s.time);
+    c.set(q.x, walkingSurface(q.x, q.z) + (q.lift || 0) + (q.boss ? 2.176 : 1.447), q.z);
+    c.addScaledVector(axis.copy(camera.position).sub(c).normalize(), 0.359);
+    const hue = arts.next.move === 'fang' ? artColors.fang : artColors.sickle;
+    const theta = PI * 0.25 + 0.24 * sin(g.s.time * 3);
+    b.arc(c, g.s.yaw, PI * 0.5, 0.163, 0.044, theta, theta + TAU, hue, gain, 4);
+    b.star(c, 0.14, 0.15, hue, 0.902 * gain, 3);
+  }
+}
+
+const stoneDust = [1.18, 0.716, 0.387];
+// Build the scars from actual ground coordinates once at impact. The
+// front stops at a wall and throws dirt from each point as it reaches it.
+function breakStone(wave, seed, reduced) {
+  const random = rng(731 + seed * 1167);
+  const steps = lowDetail ? 36 : 69;
+  const limits = (wave.limits = new Float32Array(steps + 1));
+  const cracks = (wave.cracks = []),
+    debris = (wave.debris = []);
+  const stone = (x, z) => vec(x, surface(x, z) + 0.036, z);
+  for (let j = 0; j < steps; j++) {
+    const theta = wave.yaw + (TAU * j) / steps;
+    const x = cos(theta),
+      z = sin(theta);
+    let far = 6.4;
+    if (!world.court)
+      for (let at = 0.37; at < 6.41; at += 0.37) {
+        const sx = wave.x + x * at,
+          sz = wave.z + z * at;
+        if (world.near(sx, sz, 0.054) || abs(surface(sx, sz) - wave.y) > 2.41) {
+          far = max(0.06, at - 0.26);
+          break;
+        }
+      }
+    limits[j] = far;
+    if (j % 6 === 1) {
+      let u = 0.41;
+      const width = 0.033 + random() * 0.042;
+      let a = stone(wave.x + x * u + z * width, wave.z + z * u - x * width);
+      let b = stone(wave.x + x * u - z * width, wave.z + z * u + x * width);
+      let side = 0;
+      while (u < far - 0.24) {
+        const v = min(far, u + 0.29 + 0.469 * random());
+        side += (random() - 0.5) * 0.417;
+        const w = width * (1 - 0.094 * v);
+        const c = stone(wave.x + x * v + z * (side + w), wave.z + z * v - x * (side + w));
+        const d = stone(wave.x + x * v + z * (side - w), wave.z + z * v - x * (side - w));
+        cracks.push({ a, b, c, d, start: u, end: v });
+        a = c;
+        b = d;
+        u = v;
+      }
+    }
+    if (reduced && j % 3) continue;
+    const count = lowDetail ? 1 : 3;
+    for (let k = 0; k < count; k++) {
+      const radius = (0.12 + 0.82 * random()) * far;
+      if (radius < 0.48) continue;
+      const origin = stone(wave.x + radius * x, wave.z + radius * z);
+      const smoke = k === 0 && j % 3 === 2;
+      const speed = (smoke ? 0.52 : 1.8) + random() * 1.92;
+      const vy = smoke ? 1.73 + random() : 1.61 + 3.97 * random();
+      const at = (0.58 * (1.44 - sqrt(1.44 * 1.44 - (1.76 * radius) / 6.2))) / 0.88;
+      debris.push({
+        origin,
+        at,
+        smoke,
+        turn: random(),
+        width: smoke ? 0.55 + 0.623 * random() : 0.006 + 0.013 * random(),
+        hue: random() < 0.81 ? hotSteel : pearlSteel,
+        life: 0.119 + random() * 0.273,
+        vel: vec(x * speed, vy, z * speed),
+      });
+    }
+  }
+  limits[steps] = limits[0];
 }

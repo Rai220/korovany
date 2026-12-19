@@ -13,6 +13,7 @@ const beastMoves = {
 };
 function watchRival(g) {
   if (onTheHill(g) && g.hunt.n.hp > 0) return g.hunt.n;
+  if (g.saga?.run && g.mount) return null;
   const focus = g.duel.focus;
   if (g.lockedEnemy?.hp > 0) return g.lockedEnemy;
   if (
@@ -25,6 +26,7 @@ function watchRival(g) {
     mark = null;
   for (const n of g.s.entities) {
     if (!g.hostile(n) || n.hp <= 0) continue;
+    if (n.stock && (!g.s.stockade?.alarm || g.s.stockade.rescued)) continue;
     const leader = (n.boss || n.elite) && (n.awake || n.final);
     const range = dist(g.p, n);
     if (range > (leader ? 28 : n.fight > 0 ? 9.3 : 5.36)) continue;
@@ -75,11 +77,13 @@ function fightHud(g, set) {
   plate.hidden = !n;
   const cue = dangerCue(g, n);
   const aid = !!(cue && !g.dodge && !g.sliding && !d.action?.finish && g.immune < 0.177);
+  const counter = d.counter > 0 && g.prompt?.kind !== 'execute';
+  const incoming = !aid && !counter && d.arts.incoming();
   if (n) {
     if (!plate.querySelector('b')) {
       set(
         'threat',
-        '<strong></strong><div class="fatal"><i></i></div><div class="poise"><i></i></div><b></b>'
+        '<strong></strong><div class="fatal"><i></i></div><div class="poise"><i></i></div><b></b><small id="artCue" hidden></small>'
       );
     }
     const name = (n.ward ? '◇ '.repeat(n.ward) : '') + duelName(n);
@@ -127,14 +131,20 @@ function fightHud(g, set) {
                       : '';
     }
     if (d.action?.finish) status = 'Последний звон';
-    const b = plate.lastChild;
+    const b = plate.children[3];
+    schoolCue(g, n, aid ? cue : null, incoming || counter, plate.children[4]);
     if (status !== b.textContent) b.textContent = status;
   }
-  const counter = d.counter > 0 && g.prompt?.kind !== 'execute';
   const arrow = cue?.intent === 'loose' || ['bubble', 'volley'].includes(cue?.act);
   const warn = $('guardCue');
-  warn.hidden = !(aid || counter);
-  if (!warn.hidden) {
+  warn.hidden = !(aid || counter || incoming);
+  if (incoming) {
+    const key = controller.live ? '↓ + LT + X' : 'S + F + J';
+    const text = d.arts.touch.matches ? 'Назад + щит и меч' : 'Зеркало';
+    warn.style.setProperty('--beat', (incoming / 0.52).toFixed(3));
+    warn.className = 'returning lit';
+    set('guardCue', '<i></i>' + hotkey(key) + '<strong>' + text + '</strong><i></i>');
+  } else if (!warn.hidden) {
     const red = aid && cue.bypass;
     const leave = red && (g.mount || chairReady(g) || g.p.lift > 0.15);
     const tired = red && !leave && g.p.stam < 21;
@@ -200,4 +210,85 @@ function bladeKeys(hot, g) {
     hot('Z', 'bell', 'Звон', g.p.resonance >= 50) +
     (g.s.trial ? hot('H', 'flask', 'Настой', g.p.potions > 0) : hot('O', 'target', 'Цель', !!g.lockedEnemy))
   );
+}
+
+// A single contextual line under the enemy's guard. A red warning always
+// has priority over a link. Avoid per-frame DOM writes for steady hints.
+function schoolCue(g, rival, cue, defense, node) {
+  const d = g.duel,
+    arts = d.arts;
+  const hidden = g.p.range || g.mount || g.trial?.done || g.p.wounds.arm === 1 || rival.dragon;
+  node.hidden = !!hidden;
+  if (hidden) return;
+  const { points, sparks } = arts.record;
+  const ready = points >= 6 && sparks === 3;
+  const urgent = defense || cue?.bypass || (cue && cue.delay < 0.31);
+  const follow = !urgent && arts.next;
+  const left = arts.readBy(rival);
+  const guard = ui.keys.KeyF || ui.keys.Mouse2;
+  let prompt = null;
+  if (follow) {
+    prompt = follow.move === 'fang' ? ['W + J', 'Клык', 'Вперёд + меч'] : ['A / D + J', 'Серп', 'Вбок + меч'];
+  } else if (!urgent && !d.action && !rival.open && g.p.stam >= forms.chisel.stam) {
+    const distance = dist(g.p, rival);
+    const close = distance < 3.4;
+    if (cue && points >= 3 && (cue.intent === 'loose' || ['volley', 'bubble'].includes(cue.act))) {
+      prompt = ['', 'Готовьте Зеркало', 'Готовьте Зеркало'];
+    } else if (cue && close && cue === rival && !rival.ward) {
+      prompt = ['F + J', 'Перебой', 'Щит + меч'];
+    } else if (close && rival.cover > 0 && points >= 1 && g.p.stam >= forms.sickleLeft.stam) {
+      prompt = ['A / D + F + J', 'Серп', 'Вбок + щит и меч'];
+    } else if (ready && g.p.stam >= forms.knell.stam && distance < 6.2) {
+      prompt = ['F + Shift + J', 'Звон', 'Щит + сильный'];
+    } else if (close && left && !(rival.stun > 0)) {
+      prompt = ['', 'Смените приём', 'Смените приём'];
+    } else if (close && !rival.ward) {
+      prompt =
+        guard && points > 0 && g.p.stam >= forms.sickleLeft.stam
+          ? ['A / D + J', 'Серп', 'Вбок + меч']
+          : ['F + J', 'Перебой', 'Щит + меч'];
+    }
+  }
+  const key =
+    (prompt?.[0] || '') +
+    '|' +
+    (prompt?.[1] || '') +
+    '|' +
+    sparks +
+    '|' +
+    !!follow +
+    '|' +
+    ready +
+    '|' +
+    (controller.live ? 'pad' : 'key');
+  if (node._blade !== key) {
+    node._blade = key;
+    const tones =
+      '<em class="bladeTone ' +
+      (sparks > 0 ? 'full' : '') +
+      '"></em><em class="bladeTone ' +
+      (sparks > 1 ? 'full' : '') +
+      '"></em><em class="bladeTone ' +
+      (sparks > 2 ? 'full' : '') +
+      '"></em>';
+    const combo = prompt?.[0] || '';
+    const keys = controller.live
+      ? combo
+          .replace('Shift', 'RT')
+          .replace('F', 'LT')
+          .replace('J', 'X')
+          .replace('A / D', '↔')
+          .replace('S', '↓')
+          .replace('W', '↑')
+      : combo;
+    node.className = 'artCue' + (follow ? ' answer' : ready ? ' charged' : '');
+    node.innerHTML =
+      tones +
+      (prompt ? '<kbd>' + keys + '</kbd><label>' + prompt[1] + '</label><u>' + prompt[2] + '</u>' : '');
+    node.setAttribute(
+      'aria-label',
+      'Искры ' + sparks + ' из 3' + (prompt ? ' · ' + keys + ' ' + prompt[1] : '')
+    );
+  }
+  if (follow) node.style.setProperty('--link', clamp((follow.until - g.s.time) / 1.54, 0, 1).toFixed(2));
 }

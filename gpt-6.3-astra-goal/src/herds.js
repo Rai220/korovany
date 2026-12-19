@@ -426,10 +426,11 @@ class Korovans {
               .sort((a, b) => a[1] - b[1])[0]?.[0] ?? 0);
       this.stolen(h);
       if (h.id === 0 && s.sold === 0) h.yaw = angle(h, pens[3]);
-      if (!silent && !s.perks.licence && (p.thefts > 1 || g.role !== 3)) this.pursuit(h);
+      if (!g.saga?.marked(h) && !silent && !s.perks.licence && (p.thefts > 1 || g.role !== 3))
+        this.pursuit(h);
     }
     h.owned = true;
-    g.tales?.limitHeld(h);
+    if (!g.saga?.marked(h)) g.tales?.limitHeld(h);
     h.parked = false;
     h.recall = false;
     h.speed = h.heading = 0;
@@ -457,6 +458,7 @@ class Korovans {
       2.52
     );
     g.findPrompt();
+    if (g.saga?.hijack(h, fresh)) return;
     if (hunterReady(g) && s.fragments === 7 && !s.bossActive) g.say('ashHerd', true);
     else if (fresh) g.say(silent ? 'stealth' : p.thefts === 2 && !s.perks.licence ? 'escape' : 'steal');
   }
@@ -615,6 +617,7 @@ class Korovans {
     );
     g.say?.('sale');
     g.tales?.onSale(h);
+    g.saga?.sale(h);
     g.save(false);
   }
   nearestNode(h) {
@@ -668,7 +671,13 @@ class Korovans {
       h.flight.mode = h.flight.mode === 'land' && h.pace > 10 ? 'glide' : 'land';
       return;
     }
-    if (h && (windPad(h) || (h.lift > 0.013 && h.vy > 0)) && beginWind(this.g, h, windPad(h))) return;
+    if (
+      !this.g.saga?.run &&
+      h &&
+      (windPad(h) || (h.lift > 0.013 && h.vy > 0)) &&
+      beginWind(this.g, h, windPad(h))
+    )
+      return;
     if (h && h.lift < world.support(h) + 0.015 && h.pace > 7) {
       h.vy = 6.81;
       h.lift += 0.017;
@@ -683,7 +692,7 @@ class Korovans {
       p = g.p;
     if (h.flight) return ringFlight(g, h, dt);
     const old = h.speed;
-    driveReins(this, h, dt);
+    if (!g.saga?.guide(h, dt)) driveReins(this, h, dt);
     const x = h.x,
       z = h.z;
     world.move(h, sin(h.yaw) * h.speed * dt, cos(h.yaw) * h.speed * dt, 0.56);
@@ -887,7 +896,7 @@ class Korovans {
           h.vy = 0;
         }
         if (g.s.contract && h === this.courier) g.escortStep(dt);
-        else this.autopilot(h, dt);
+        else if (!g.saga?.moveTarget(h, dt)) this.autopilot(h, dt);
       }
       const moved = Math.hypot(h.x - ox, h.z - oz);
       if (active && h.speed < 0 && moved > 0.00001) {

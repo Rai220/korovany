@@ -1,0 +1,487 @@
+/* Cold iron and embossed brass. Keep the chasing herd and the rider's eyes clear. */
+#menu .veil {
+  background:
+    linear-gradient(90deg, #090e14bd, transparent 50%), linear-gradient(0deg, #080a0ee6, transparent 16%);
+}
+#menu .column {
+  left: 4.96vw;
+  width: 28.3em;
+  font-size: min(1.072vw, 1.99dvh, 26px);
+}
+#menu header {
+  margin-bottom: 2.06em;
+}
+#menu .crest {
+  width: 17.8em;
+  opacity: 1;
+  color: #e8bc80;
+}
+#menu h1 b {
+  filter: drop-shadow(0 3px 9px #030508);
+}
+#menu #start {
+  background:
+    linear-gradient(100deg, #b58a4cdc, #f9db9c 56%, #c1975bd9),
+    url(assets/etch.webp) center/310px;
+  color: #1a1412;
+  box-shadow:
+    inset 0 0 0 2px #4a372263,
+    0 2px 18px #08050580;
+}
+#menu #chase {
+  border: 1px solid #c9a56da3;
+  background: linear-gradient(110deg, #51321f66, #180c06a6);
+  padding-inline: 1.13em;
+}
+#menu #chase:hover {
+  background: #603f2fd6;
+}
+#menu #chase svg {
+  color: #ffd594;
+}
+#menu .menuLinks {
+  gap: 0.8em;
+}
+#menu .role[aria-pressed='true'] {
+  background: linear-gradient(100deg, #b4783c63, #a6673054 43%, transparent);
+}
+#menu .role[aria-pressed='true'] i {
+  box-shadow:
+    0 0 9px #ffbb4a,
+    0 0 0 3px #2f2115,
+    0 0 0 4px #eec489;
+}
+#edition {
+  left: 5vw;
+}
+#panel[data-screen='raids'] {
+  width: min(1010px, 96vw);
+}
+.raidIntro {
+  font-size: 0.92em;
+  line-height: 1.5;
+}
+.raidList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1em;
+  margin-bottom: 0.76em;
+}
+.raidList article {
+  display: flex;
+  flex-direction: column;
+  padding: 1.03em;
+  border-top: 1px solid var(--route);
+  background:
+    linear-gradient(160deg, #362f29d9, #131618ee),
+    url(assets/etch.webp) center/260px;
+  box-shadow: inset 0 0 0 1px #b2915b36;
+}
+.raidMap {
+  height: clamp(64px, 12vh, 135px);
+  width: 100%;
+  color: var(--route);
+  margin: 0 0 0.76em;
+  filter: drop-shadow(0 2px 1px #0009);
+}
+#panel .raidList .label {
+  color: var(--route);
+  letter-spacing: 0.15em;
+  font-size: 0.66em;
+}
+#panel .raidList h3 {
+  margin: 0.26em 0 0;
+  font-size: clamp(23px, 2.07vw, 36px);
+}
+#panel .raidList p {
+  font-size: 0.91em;
+  line-height: 1.53;
+  margin: 0.61em 0 0.86em;
+}
+#panel .raidList article > small {
+  display: block;
+  color: #e6c594;
+  font-size: 0.82em;
+  line-height: 1.45;
+  margin: 0 0 1.2em;
+}
+.trackChoice {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+}
+.trackChoice button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  align-items: start;
+  justify-content: center;
+  gap: 4px;
+  color: #fbeed8;
+  background: linear-gradient(95deg, #5846338c, #151518);
+  padding: 0.69em 0.82em;
+  border: 1px solid #d4ad6d5c;
+  border-radius: 1px;
+  font:
+    500 0.94em Golos,
+    sans-serif;
+  position: relative;
+  min-height: 4.15em;
+}
+.trackChoice button:after {
+  content: '›';
+  color: var(--route);
+  position: absolute;
+  right: 0.54em;
+  top: 50%;
+  font-size: 1.6em;
+  transform: translateY(-56%);
+}
+.trackChoice button:hover,
+.trackChoice button:focus-visible {
+  outline: 1px solid var(--route);
+  background: #44382a;
+}
+.trackChoice button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#panel .trackChoice button small {
+  color: #e7cdb0;
+}
+.haulStats {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+  padding: 0.86em;
+  border-block: 1px solid #ab825061;
+  margin: 1.2em 0;
+}
+.haulStats span {
+  display: grid;
+  gap: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #ddc8a6;
+  font-size: 0.74em;
+}
+.haulStats b {
+  color: #ffe2a9;
+  font:
+    700 2.34em Royal,
+    serif;
+  text-transform: none;
+}
+#raidstrip,
+#hookCue {
+  pointer-events: none;
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  left: 50%;
+  color: #fff2c8;
+  background: linear-gradient(100deg, #161519b8, #151313f7 34%, #101115cf);
+  border: 1px solid #edc98a9e;
+  padding: 0.5em 0.92em;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #080808;
+  font:
+    700 clamp(11px, 1.06vw, 18px) Golos,
+    sans-serif;
+  box-shadow: 0 6px 16px #110c074d;
+}
+#raidstrip:not([hidden]) {
+  top: 15.2%;
+  display: flex;
+  gap: 1em;
+  align-items: center;
+}
+#raidstrip i {
+  display: block;
+  width: clamp(54px, 9vw, 144px);
+  height: 5px;
+  background: #180a06;
+  overflow: hidden;
+}
+#raidstrip b {
+  display: block;
+  background: #ffca68;
+  height: 100%;
+  transform-origin: left;
+}
+#hookCue:after {
+  content: '';
+  width: 0.46em;
+  height: 0.46em;
+  bottom: -0.27em;
+  left: 49%;
+  position: absolute;
+  background: #ffce82;
+  transform: rotate(45deg);
+}
+#hookCue.red,
+#raidstrip.urgent {
+  background: #5b160ef0;
+  border-color: #ff8c54;
+}
+#raidstrip.urgent b {
+  background: #ff663c;
+}
+#hud:has(#raidstrip:not([hidden])) #nav {
+  display: none;
+}
+#hud:has(#raidstrip:not([hidden])) #raidstrip {
+  top: 5.53%;
+}
+#panel .chapter {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 0.75em;
+  margin-bottom: 0.86em;
+}
+.chapterTitle,
+.undertown,
+.siegeNote {
+  border: 1px solid #c59a6155;
+  padding: 1.13em 1em;
+  background: #141415;
+}
+.chapterTitle {
+  background:
+    linear-gradient(90deg, #121519f5, #18171466),
+    url(assets/saga/ride.webp) 66% 32% / cover;
+}
+#panel .chapterTitle h3 {
+  font-size: 1.85em;
+  line-height: 1;
+  margin: 0.38em 0 0.76em;
+}
+#panel .chapterTitle .secondary {
+  font-size: 0.89em;
+  background: #130f0dce;
+}
+.undertown .label {
+  margin: 0 0 8px;
+}
+.undertown summary {
+  cursor: pointer;
+  color: #f4debc;
+  font-size: 0.95em;
+  border-top: 1px solid #c59a612e;
+  padding: 0.6em 0;
+}
+#panel .undertown small {
+  float: right;
+  color: #eac484;
+}
+#panel .undertown p {
+  font-size: 0.88em;
+}
+.siegeNote {
+  margin-bottom: 1em;
+  border-left: 2px solid #e67848;
+  background: linear-gradient(94deg, #472f2159, transparent);
+}
+.sagaEnd {
+  height: clamp(185px, 32vh, 372px);
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: 1.2em;
+  background:
+    linear-gradient(0deg, #160d09ee, transparent 41%),
+    url(assets/saga/home.webp) 50% 39% / cover;
+}
+#panel .sagaEnd h3 {
+  margin: 0;
+  font-size: 2.45em;
+}
+@media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 6/5) {
+  #menu .column {
+    left: 4vw;
+    font-size: min(1.44vw, 1.8vh);
+  }
+  #vista {
+    background-position: 38% 50%;
+  }
+  #menu .veil {
+    background:
+      linear-gradient(90deg, #090b11e6, #080a1038 47%, transparent 80%),
+      linear-gradient(0deg, #080b11db, transparent 24%);
+  }
+  #edition {
+    bottom: 10vh;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  #vista {
+    background-size: auto 64%;
+    background-position: 55% 0;
+    background-color: #090b0d;
+  }
+  #menu .veil {
+    background: linear-gradient(
+      180deg,
+      #0c0d10b0,
+      transparent 18%,
+      #080b0f10 34%,
+      #0b0d10e8 58%,
+      #0b0d10 99%
+    );
+  }
+  #menu .column {
+    left: 50%;
+    width: 28.4em;
+    font-size: min(3.12vw, 1.59dvh);
+  }
+  #menu header {
+    margin: 0;
+    bottom: calc(94dvh - 7.5em);
+  }
+  #menu .menuLinks {
+    gap: 2px;
+  }
+  #menu .menuLinks button.ghost,
+  #menu #chase {
+    padding: 0.68em 0.52em;
+    font-size: clamp(10px, 2.84vw, 14px);
+  }
+  #menu .menuLinks button.ghost svg {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  #menu .column {
+    font-size: min(1.51vw, 2.49dvh);
+    left: 4vw;
+  }
+  #menu header {
+    margin-bottom: 1.3em;
+  }
+  #menu .menuLinks {
+    gap: 0.04em;
+    right: 2vw;
+  }
+  #menu .menuLinks button.ghost,
+  #menu #chase {
+    padding: 0.52em 0.58em;
+    font-size: clamp(10px, 1.4vw, 13px);
+  }
+}
+@media (max-width: 740px) {
+  .raidList,
+  #panel .chapter {
+    grid-template-columns: 1fr;
+  }
+  .raidList article {
+    position: relative;
+  }
+  .raidMap {
+    position: absolute;
+    right: 0.46em;
+    top: 0.28em;
+    width: 24%;
+    height: 3em;
+  }
+  #panel .raidList h3 {
+    font-size: 1.6em;
+  }
+  #panel .raidList .label {
+    letter-spacing: 0.07em;
+  }
+  .trackChoice {
+    grid-template-columns: 1fr 1fr;
+  }
+  .trackChoice button {
+    font-size: 0.9em;
+    padding-right: 1.1em;
+  }
+  .trackChoice button:after {
+    right: 0.12em;
+  }
+}
+@media (max-width: 620px), (max-height: 535px) {
+  #raidstrip,
+  #hookCue {
+    font-size: 10px;
+    padding: 0.37em 0.63em;
+  }
+  #raidstrip:not([hidden]) {
+    gap: 6px;
+  }
+  #raidstrip i {
+    width: 34px;
+  }
+}
+@media (max-width: 540px) and (orientation: portrait) {
+  #hud:has(#raidstrip:not([hidden])) #raidstrip {
+    top: 19%;
+  }
+  #hud:has(#raidstrip:not([hidden])) #quest {
+    visibility: hidden;
+  }
+}
+@media (max-width: 359px) {
+  .trackChoice {
+    grid-template-columns: 1fr;
+  }
+}
+
+#panel .raidHero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    linear-gradient(90deg, #101215 34%, #101215b3 43%, transparent 61%),
+    #101215 url(assets/saga/ambush.webp) right 30% / 66% auto no-repeat;
+  border-bottom: 1px solid #b28e5170;
+  min-height: clamp(116px, 20vh, 248px);
+  padding: 1.26em 1.41em;
+}
+#panel .raidHero h2 {
+  margin: 0.21em 0 0;
+  font-size: clamp(32px, 3.17vw, 54px);
+  line-height: 1;
+}
+#panel .raidHero .label {
+  font-size: 0.73em;
+}
+#panel[data-screen='raids'] > .close {
+  z-index: 2;
+  background: #161413df;
+}
+#panel[data-screen='raids'] .raidIntro {
+  margin: 0.82em 0;
+}
+#panel[data-screen='raids'] .raidIntro:last-child {
+  margin-bottom: 0;
+}
+#panel[data-screen='raids'] .raidMap {
+  height: clamp(59px, 9.7vh, 123px);
+}
+body:has(
+    #overlay:not([hidden]) #panel:is([data-screen='journal'], [data-screen='raids'], [data-screen='plunder'])
+  )
+  #toast {
+  visibility: hidden;
+}
+@media (max-width: 620px) {
+  #panel .raidHero {
+    min-height: 135px;
+    padding: 0.85em;
+    justify-content: end;
+    background:
+      linear-gradient(0deg, #0c0c10eb, transparent 78%),
+      url(assets/saga/ambush.webp) 60% 39% / cover;
+    text-shadow:
+      0 1px 6px #000,
+      0 2px 12px #000;
+  }
+  #panel .raidHero .label {
+    font-size: 0.66em;
+    letter-spacing: 0.12em;
+  }
+  #panel[data-screen='raids'] .raidMap {
+    height: 3.1em;
+  }
+}

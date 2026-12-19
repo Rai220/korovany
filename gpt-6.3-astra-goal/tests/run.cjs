@@ -4,6 +4,10 @@ const { spawnSync } = require('node:child_process');
 const { resolve } = require('node:path');
 const cases = [
   'opening',
+  'blade-arts',
+  'stockade',
+  'depths',
+  'pursuits',
   'raid',
   'dragon',
   'rehearsal',

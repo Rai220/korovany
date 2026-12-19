@@ -103,7 +103,7 @@ Korovans.prototype.changeShift = function (request = null) {
   const g = this.g,
     s = g.s;
   if (request?.active) return true;
-  if (s.race || s.bossActive || inside) return false;
+  if (s.race || s.bossActive || s.saga?.run || inside) return false;
   const distant = request ? 30 : 72;
   // A selected target remains in the world until another is requested.
   const canRelease = (h) =>

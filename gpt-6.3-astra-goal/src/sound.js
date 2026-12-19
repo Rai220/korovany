@@ -560,7 +560,7 @@ class Sound {
     }
     if (!this.tunesLoading) this.loadTunes();
     if (this.tunes) {
-      if (action || game?.s.race) this.combatEnd = now + 3.52;
+      if (action || game?.s.race || game?.saga?.run?.phase === 'chase') this.combatEnd = now + 3.52;
       const key =
         game?.s.nightRide && !inside
           ? 'watch'

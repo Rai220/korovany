@@ -228,6 +228,10 @@ async function check(engine, browser, url) {
       'valley.css',
       'pass.css',
       'steel.css',
+      'arts.css',
+      'depths.css',
+      'stockade.css',
+      'saga.css',
     ])
       await cp(join(base, name), join(runtime, name), { recursive: true });
     server.listen(0, '127.0.0.1');

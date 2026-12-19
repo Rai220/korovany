@@ -250,6 +250,19 @@ function drawMap(big) {
   for (const q of g.tales.fires) show(q, big ? 9 : 5, 'camp', '#ff8e39');
   for (const v of world.marks.springs) show(v, big ? 11 : 6, 'wind', '#90fff8', detail ? 'Поток' : '');
   for (const v of pens) show(v, big ? 11 : 7, 'pen', '#ffeed1', detail ? v.title : '', v.z > 0);
+  if (g.saga?.run) {
+    ctx.save();
+    ctx.beginPath();
+    for (const q of g.saga.path.points) ctx.lineTo(...xy(q));
+    ctx.lineWidth = big ? 5 : 3;
+    ctx.strokeStyle = '#ffe8a0';
+    ctx.setLineDash([8, 5]);
+    ctx.stroke();
+    ctx.restore();
+    for (const n of s.entities) if (n.raider && !n.dead) show(n, 6, 'diamond', '#ff6648');
+  }
+  const outpost = g.stockade?.marker();
+  if (outpost) show(outpost, big ? 12 : 6, 'diamond', '#ff9872', detail ? outpost.name : '');
   for (const v of g.caravans.live) {
     if (detail) for (const q of v.cows) show(q, 2.408, 'dot', v.owned ? '#8dfdef' : '#ffc955');
     show(

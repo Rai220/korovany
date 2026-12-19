@@ -2,6 +2,26 @@
 // Timings are shared by the enemy pose, the ground warning and the contact.
 // The locks below are numeric IDs so a save mid-attack has no scene refs.
 const intents = {
+  dragnet: {
+    name: 'Петля',
+    wind: 0.816,
+    power: 15,
+    distance: 2.667,
+    arc: 1.37,
+    drift: 1.041,
+    recovery: 0.651,
+  },
+  rend: {
+    name: 'Разлом',
+    wind: 1.179,
+    power: 24,
+    distance: 3.42,
+    arc: 1.48,
+    drift: 1.237,
+    recovery: 1.462,
+    bypass: true,
+  },
+  rebuke: { name: 'Отбой', wind: 0.866, power: 19, distance: 2.79, arc: 1.11, drift: 0.837, recovery: 0.87 },
   slash: { name: 'Замах', wind: 0.665, power: 14, distance: 2.237, arc: 1.16, drift: 0.49, recovery: 0.548 },
   reply: {
     name: 'Возврат',
@@ -99,7 +119,7 @@ function rivalStep(n, dt) {
   n.repair = max(0, (n.repair || 0) - dt);
   if (!n.open && !n.repair && n.breakage > 0) n.breakage = max(0, n.breakage - dt * (n.elite ? 8 : 6));
 }
-function breakGuard(g, n, amount) {
+function breakGuard(g, n, amount, award = true) {
   if (n.dead || n.open > 0 || n.ward > 0 || !g.hostile(n)) return;
   n.repair = 3.18;
   n.breakage = min(resolveLimit(n), amount + (n.breakage || 0));
@@ -113,6 +133,7 @@ function breakGuard(g, n, amount) {
   actor.anim = 0;
   clearMarks(actor);
   g.duel.events.broken++;
+  if (award && !g.mount && !g.p.range) g.duel.arts.learn();
   g.duel.focus = n;
   g.duel.label('Стойка сломлена', 'break', 1.12);
   g.duel.feedback(n, 'break');
@@ -128,6 +149,8 @@ function cutResponse(g, n, value, kind) {
     if (n.challenger.style === 3 && kind === 'ring') value *= 0.708;
   }
   if (kind === 'execute') return value;
+  if (kind === 'art' || kind === 'knell' || kind === 'reflect') return d.arts.strike(n, value, kind);
+  if (kind === 'cut' || heavy || riposte) d.arts.reads.delete(n);
   if (n.open > 0) return value * 1.274;
   if (!['cut', 'crush', 'riposte', 'parry', 'shot', 'ring', 'charge'].includes(kind)) return value;
   const human = n.species == null;
@@ -177,8 +200,7 @@ function cutResponse(g, n, value, kind) {
       !striking ||
       (interrupts &&
         !(n.challenger?.style === 1 && n.answering && kind === 'crush') &&
-        n.intent !== 'weight' &&
-        n.intent !== 'wheel' &&
+        !n.bypass &&
         n.delay > 0.17)
     ) {
       if (striking) {
@@ -242,6 +264,7 @@ function retaliation(g, n, evade = false) {
   d.counterpart = n;
   d.recoil = evade ? 0 : 1;
   d.keep = 3.5;
+  if (!g.mount && !g.p.range) d.arts.learn();
   if (evade) d.events.evades++;
   else d.events.parries++;
   if (n && n.hp > 0) d.focus = n;
@@ -286,6 +309,13 @@ function faceIntent(g, n, a, dt) {
   if (tune && target) {
     n.aimAngle = turn(n.aimAngle, angle(n, target), 1 - Math.exp(-11 * dt));
     n.yaw = n.aimAngle;
+  }
+  if (n.intent === 'dragnet') {
+    const offset = (n.bindSide || 1) * 0.806 * (smooth(0.056, 0.413, after) - smooth(0.056, 0.413, before));
+    if (abs(offset) > 1e-5) {
+      world.move(n, cos(n.aimAngle) * offset, -sin(n.aimAngle) * offset, 0.407);
+      a.speed = min(3.47, abs(offset) / dt);
+    }
   }
   const linear = smooth(0.413, 0.981, after) - smooth(0.413, 0.981, before);
   const advance = move.drift * linear;
@@ -508,10 +538,10 @@ function poseRival(n, a, dt, time) {
   if (!intent && ready + guard + broken + flinch < 0.002) return;
   if (a.rig.asset.key === 'ranger') return bowPose(n, a, broken, flinch);
   const t = charging ? 1 - n.delay / n.windup : 1;
-  const overhead = intent === 'weight',
+  const overhead = intent === 'weight' || intent === 'rend',
     whirl = intent === 'wheel';
   const drive = intent === 'lunge',
-    reverse = intent === 'reply';
+    reverse = intent === 'reply' || intent === 'rebuke' || intent === 'dragnet';
   const fake = intent === 'feint' ? sin(PI * smooth(0.105, 0.659, t)) : 0;
   // A head fake comes before the delayed step. A recovery continues
   // through the contact plane, even when the player stepped away.
@@ -525,6 +555,24 @@ function poseRival(n, a, dt, time) {
       through * (drive ? 0.269 : overhead ? 0.289 : 0.41) +
       release * 0.593) *
     turnSide;
+  if (intent === 'dragnet') {
+    const coil = charging ? sin(PI * t) : 0;
+    b.chest.rotation.y -= 0.343 * coil;
+    b.chest.rotation.z -= 0.191 * coil;
+    b.hip.position.y -= 0.14 * coil;
+  }
+  if (intent === 'rend') {
+    b.spine.rotation.x -= 0.191 * lift;
+    b.hip.position.y -= 0.176 * through;
+    b.arm1.rotation.x -= 0.537 * lift;
+  }
+  if (intent === 'rebuke') {
+    const wind = charging ? sin(PI * t) : 0;
+    b.spine.rotation.y += 0.391 * wind;
+    b.chest.rotation.z += 0.168 * wind;
+    b.arm1.rotation.x -= 0.673 * wind;
+    b.hip.position.y -= 0.091 * wind;
+  }
   const pulse = 0.018 * sin(time * 3.91 + n.id);
   b.hip.position.y -= 0.192 * broken + 0.049 * ready + 0.082 * through + 0.044 * lift + 0.049 * fake;
   b.spine.rotation.x +=

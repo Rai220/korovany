@@ -953,7 +953,7 @@
 #loading.starting {
   background:
     linear-gradient(0deg, #080908ed, #111513a3 58%, #15171973),
-    url('assets/pass.webp') 66% 33% / cover;
+    url('assets/saga/ride.webp') 66% 33% / cover;
   color: #f6e2b6;
   text-shadow: 0 0.12em 0.82em #100905;
   font-size: clamp(2.04rem, 5.6vw, 6.17rem);

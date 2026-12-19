@@ -23,6 +23,7 @@ class Duel {
     this.g = g;
     this.fx = reuse || new Exchanges(this);
     this.fx.duel = this;
+    this.arts = new BladeArts(this);
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.draw = 0;
     this.pose = readySteel.slice();
@@ -56,6 +57,11 @@ class Duel {
       broken: 0,
       finish: 0,
       blocks: 0,
+      arts: 0,
+      reflections: 0,
+      refracts: 0,
+      interrupts: 0,
+      rebukes: 0,
     };
   }
   clear() {
@@ -84,6 +90,7 @@ class Duel {
     this.resetGuard();
     this.view = null;
     this.g.lockTurn = 0;
+    this.arts.clear();
     this.fx.clear();
   }
   label(text, which = 'plain', duration = 1.011) {
@@ -123,6 +130,20 @@ class Duel {
     )
       return;
     this.guardTap = g.s.time + 0.217;
+    // The gamepad reports the attack button before the trigger. Re-read
+    // just this poll's explicit tap when both came down together.
+    const same = this.buffer;
+    if (
+      same?.explicit &&
+      !same.end &&
+      !same.art &&
+      same.at === g.s.time &&
+      !g.mount &&
+      (ui.keys.KeyJ || ui.keys.Heavy || ui.keys.Mouse0)
+    ) {
+      this.queue(same.move === 'heavy', true);
+      return;
+    }
     if (this.action && this.t >= max(0.411, this.action.hits[0])) this.cancel();
   }
   defend(k) {
@@ -191,10 +212,15 @@ class Duel {
         this.action?.finish)
     )
       return false;
-    if (!end && this.buffer && !explicit) return false;
+    if (!end && !explicit && (this.buffer || (!g.mount && (ui.keys.KeyF || ui.keys.Mouse2)))) return false;
     if (!end && this.action && !explicit && this.t < 0.69) return false;
     if (!end && this.action && explicit && this.t < 0.241) return false;
     if (this.buffer?.move === 'requiem') return false;
+    const art = !end && explicit ? this.arts.request(heavy) : null;
+    if (art === false) {
+      this.buffer = null;
+      return false;
+    }
     if (end) {
       g.p.range = false;
       g.guard = false;
@@ -202,8 +228,18 @@ class Duel {
       g.cool = 0;
     }
     this.buffer = {
-      move: end ? 'requiem' : heavy ? 'heavy' : 'light',
-      expires: g.s.time + (this.draw < 0.99 ? 0.931 : g.combatRoll && this.counter > 0 ? 0.779 : 0.449),
+      at: g.s.time,
+      art,
+      move: end ? 'requiem' : art ? art.key : heavy ? 'heavy' : 'light',
+      expires:
+        g.s.time +
+        (art
+          ? max(0.926, g.attackTime + 0.216)
+          : this.draw < 0.99
+            ? 0.931
+            : g.combatRoll && this.counter > 0
+              ? 0.779
+              : 0.449),
       end,
       explicit,
     };
@@ -241,6 +277,8 @@ class Duel {
       this.keep = 0;
       this.buffer = null;
     }
+    if (this.buffer?.art && !this.arts.available()) this.buffer = null;
+    if (this.action?.art && !this.arts.available()) this.cancel();
     const show = this.wantsDraw(),
       prev = this.draw;
     this.draw = clamp(this.draw + dt * (show ? (g.p.dive ? 4.867 : 1 / 0.577) : -1 / 0.681), 0, 1);
@@ -250,6 +288,7 @@ class Duel {
     this.brace = mix(this.brace, Number(!!g.guard), 1 - Math.exp(-22 * dt));
     if (!this.action) this.takeInput();
     if (this.action) this.swing(dt);
+    this.arts.update(dt);
     this.fx.advance(dt);
   }
   takeInput() {
@@ -269,34 +308,47 @@ class Duel {
     )
       return;
     const heavy = buf.move === 'heavy';
-    if (g.guard && this.counter <= 0 && !buf.end) return;
+    if (g.guard && this.counter <= 0 && !buf.end && !buf.art) return;
     const active = this.link > 0;
     const prev = active ? this.last : null;
-    const move = buf.end
-      ? 'requiem'
-      : this.counter > 0
-        ? 'riposte'
-        : heavy
-          ? prev === 'dawn'
-            ? 'sweep'
-            : prev === 'return'
-              ? 'divide'
-              : 'cleave'
-          : prev === 'dawn'
-            ? 'return'
-            : prev === 'return'
-              ? 'cross'
-              : prev === 'cleave' || prev === 'sweep'
-                ? 'needle'
-                : 'dawn';
+    const move = buf.art
+      ? buf.art.key
+      : buf.end
+        ? 'requiem'
+        : this.counter > 0
+          ? 'riposte'
+          : heavy
+            ? prev === 'dawn'
+              ? 'sweep'
+              : prev === 'return'
+                ? 'divide'
+                : 'cleave'
+            : prev === 'dawn'
+              ? 'return'
+              : prev === 'return'
+                ? 'cross'
+                : prev === 'cleave' || prev === 'sweep'
+                  ? 'needle'
+                  : 'dawn';
     const form = forms[move];
     if (buf.end && (!(buf.end.open > 0) || buf.end.hp <= 0 || buf.end.spent || dist(buf.end, p) > 3.98)) {
       this.buffer = null;
       return;
     }
     if (p.stam < form.stam) return;
+    const follow = buf.art?.follow;
+    if (
+      follow &&
+      (follow.hp <= 0 || !g.actors.has(follow) || dist(p, follow) > 4.78 || !world.clear(p, follow, 0.047))
+    ) {
+      this.buffer = null;
+      this.arts.next = null;
+      this.label('Цель ушла', 'block');
+      return;
+    }
     const target =
       buf.end ||
+      follow ||
       (this.counter > 0 && this.counterpart?.hp > 0 && dist(p, this.counterpart) < 4.07
         ? this.counterpart
         : g.acquire(false));
@@ -325,7 +377,9 @@ class Duel {
     g.attackTime = g.attackDuration;
     g.cool = 0;
     this.facing = target ? angle(p, target) : g.mount ? p.yaw : g.s.yaw;
-    if (form.heavy) this.events.heavy++;
+    if (!form.art) this.arts.next = null;
+    if (form.art) this.arts.start(form, target, buf.art);
+    else if (form.heavy) this.events.heavy++;
     else if (!form.finish && !form.counter) this.events.light++;
     if (form.counter) {
       this.events.ripostes++;
@@ -379,13 +433,17 @@ class Duel {
         if (!inside) terrainStep(g, p, x, z, walkingSurface(x, z));
       }
     }
+    if (act.art) this.arts.move(act, before, t);
     this.pose = sampleKeys(act.keys, t, this.pose);
     if (this.sounded < act.hits.length && t >= act.hits[this.sounded] - 0.136) {
       this.sounded++;
       this.chord(act.heavy || act.finish ? 'heave' : 'swing');
     }
     while (this.hitIndex < act.hits.length && t >= act.hits[this.hitIndex]) {
-      this.contact(act, this.hitIndex++);
+      if (act.art === 'knell') {
+        this.hitIndex++;
+        this.arts.startWave();
+      } else this.contact(act, this.hitIndex++);
       g.didHit = true;
     }
     if (!g.attackTime) {
@@ -425,7 +483,7 @@ class Duel {
         value,
         true,
         null,
-        form.finish ? 'execute' : form.counter ? 'riposte' : form.heavy ? 'crush' : 'cut'
+        form.art ? 'art' : form.finish ? 'execute' : form.counter ? 'riposte' : form.heavy ? 'crush' : 'cut'
       );
       if (n.hp < prior && !this.ricochet) {
         this.chord(form.finish && j > 0 ? 'finish' : form.heavy ? 'crash' : 'cut');
@@ -443,6 +501,7 @@ class Duel {
       hitList.length &&
       !form.counter &&
       !form.finish &&
+      !form.art &&
       !this.ricochet &&
       (this.kind !== 'break' || this.until < g.s.time)
     )
@@ -453,6 +512,7 @@ class Duel {
   }
   feedback(n, kind) {
     const g = this.g;
+    if (kind === 'reel' && n === g.p) this.arts.wounded();
     const impact = kind === 'finish' ? 0.036 : kind === 'heavy' || kind === 'counter' ? 0.018 : 0.008;
     g.hitPause = max(g.hitPause, impact);
     if (kind === 'finish') {

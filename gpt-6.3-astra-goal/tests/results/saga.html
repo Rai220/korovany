@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Волчий след · Корованы</title>
+    <link rel="icon" href="../../assets/icon.svg" />
+    <style>
+      @font-face {
+        font-family: Royal;
+        src: url(../../assets/cormorant-garamond-cyrillic-700-normal.woff2);
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Golos;
+        src: url(../../assets/golos-text-cyrillic-500-normal.woff2);
+        font-weight: 500;
+        font-display: swap;
+      }
+      :root {
+        color-scheme: dark;
+        color: #f0e8d9;
+        background: #101216;
+        font:
+          500 clamp(15px, 1.08vw, 19px) / 1.62 Golos,
+          system-ui,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 30% 0, #372a21, transparent 62%);
+      }
+      main {
+        width: min(92vw, 1300px);
+        margin: auto;
+        padding-bottom: 4em;
+      }
+      nav,
+      section,
+      footer {
+        display: flex;
+        gap: 1em 1.52em;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      nav {
+        border-bottom: 1px solid #e8c38d56;
+        padding: 1.26em 0;
+      }
+      nav b,
+      small {
+        color: #e9be7c;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-size: 0.79em;
+      }
+      a {
+        color: #f0c792;
+        text-decoration-color: #8b694d;
+        text-underline-offset: 4px;
+      }
+      a:hover,
+      a:focus-visible {
+        color: #fff2d2;
+      }
+      nav a {
+        padding: 0.53em 0.97em;
+        background: #ebc78b;
+        color: #24190e;
+        text-decoration: none;
+      }
+      nav a:hover {
+        background: #ffdda6;
+        color: #1f160f;
+      }
+      h1,
+      h2 {
+        font:
+          700 clamp(2.5em, 6vw, 5em) / 1.04 Royal,
+          Georgia,
+          serif;
+        margin: 0;
+        color: #fff1d5;
+      }
+      h2 {
+        font-size: clamp(2em, 3.6vw, 3.65em);
+      }
+      section {
+        padding: 2.2em 0 1.67em;
+      }
+      p {
+        margin: 0;
+        color: #cdc2b0;
+        max-width: 55ch;
+      }
+      section p {
+        flex: 1 1 360px;
+        margin-left: auto;
+      }
+      figure {
+        margin: 0;
+      }
+      figure > a {
+        display: block;
+      }
+      img {
+        display: block;
+        width: 100%;
+        border-radius: 2px;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+      }
+      figcaption {
+        margin: 0.85em 0 0.6em;
+        display: grid;
+        gap: 0.45em;
+        grid-template-columns: auto 1fr;
+        align-items: baseline;
+      }
+      figcaption b {
+        color: #edc587;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.16em;
+      }
+      #select,
+      #floor {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.44em;
+        margin-bottom: 0.8em;
+      }
+      button {
+        font: inherit;
+        font-size: 0.92em;
+        background: #15171b;
+        color: #edd8ba;
+        border: 1px solid #97734e;
+        padding: 0.51em 1.16em;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'],
+      button:hover {
+        background: #634529;
+        color: #fff;
+      }
+      #duel img {
+        aspect-ratio: auto;
+      }
+      details {
+        border-block: 1px solid #96724c77;
+        padding: 1.4em 0;
+        margin-top: 3em;
+      }
+      summary {
+        font:
+          700 1.9em Royal,
+          Georgia,
+          serif;
+        cursor: pointer;
+      }
+      details p {
+        max-width: 80ch;
+        margin: 1.2em 0;
+      }
+      footer {
+        margin: 1.7em 0;
+      }
+      @media (max-width: 780px) {
+        .row {
+          grid-template-columns: 1fr;
+        }
+        figcaption {
+          grid-template-columns: 1fr;
+        }
+        button {
+          padding: 0.48em 0.74em;
+          font-size: 0.88em;
+        }
+        section {
+          padding: 1.7em 0 1.2em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav><b>Корованы　/　Риззи и Небесный звон</b><a href="../../index.html">Начать поход</a></nav>
+      <section>
+        <div>
+          <small>Кадры из игры</small>
+          <h1>Волчий след</h1>
+        </div>
+        <p>
+          Вьюки с зерном, оружейная сталь и бочки с маслом. За тремя корованами охотятся волчатники. Перехвати
+          караван из коров и реши, кому достанется груз.
+        </p>
+      </section>
+      <div id="select" aria-label="Сцены перегона"></div>
+      <figure id="main">
+        <a href="saga/wolf.jpg"
+          ><img
+            src="saga/wolf.jpg"
+            width="1600"
+            height="900"
+            style="height: auto"
+            alt="Волчатник целится из арбалета на ходу"
+        /></a>
+        <figcaption aria-live="polite">
+          <b>Стрелок на фланге</b>
+          <p>Брось крюк клавишей J. Если выстрел уже сорвался, жми X и уходи в рывок.</p>
+        </figcaption>
+      </figure>
+      <a href="../../index.html#chase">Выйти на тракт без сохранения →</a>
+      <section>
+        <div>
+          <small>За частоколом</small>
+          <h2>Чёрная застава</h2>
+        </div>
+        <p>
+          Ива расскажет об Углекрыле. После разговора отметь заставу в журнале. От того, выберутся ли Мина и
+          Аксен, зависит первый вдох дракона у звонницы.
+        </p>
+      </section>
+      <div class="row">
+        <figure>
+          <a href="saga/guard.jpg"
+            ><img src="saga/guard.jpg" loading="lazy" alt="Риззи подкралась к запальному шнуру"
+          /></a>
+          <figcaption>
+            <b>Без тревоги</b>
+            <p>У западной стены проложен запальный шнур. Перережь его до сигнала.</p>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="saga/bolt.jpg"
+            ><img src="saga/bolt.jpg" loading="lazy" alt="Углекрыл снижается под ударом гарпуна"
+          /></a>
+          <figcaption>
+            <b>Первый выстрел</b>
+            <p>Спасённый гарпунщик сбивает Углекрыла. Разгоняй корован для тарана.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <section>
+        <div>
+          <small>Путь за тремя нотами</small>
+          <h2>Под святилищами</h2>
+        </div>
+        <p>
+          Люк в полу ведёт к трём разным испытаниям. В каждом зале есть свой реликварий. Выбери кадр, чтобы
+          рассмотреть маршрут.
+        </p>
+      </section>
+      <div id="halls">
+        <div id="floor" aria-label="Выбор подземелья"></div>
+        <figure>
+          <a href="saga/echo.jpg"
+            ><img src="saga/echo.jpg" loading="lazy" alt="Между водопадами открыты островки"
+          /></a>
+          <figcaption aria-live="polite">
+            <b>Галерея прилива</b>
+            <p>
+              Опусти три затвора. За камнями пережди волну. Печать один раз вернёт 30 здоровья у звонницы.
+            </p>
+          </figcaption>
+        </figure>
+      </div>
+      <section>
+        <div>
+          <small>Каменный круг</small>
+          <h2>Школа клинка</h2>
+        </div>
+        <p>
+          Очки мастерства открывают четыре приёма. Заученный порядок ударов хорош только до тех пор, пока
+          противник не заметит повтор.
+        </p>
+      </section>
+      <div class="row" id="duel">
+        <figure>
+          <a href="saga/mirror.jpg"
+            ><img src="saga/mirror.jpg" loading="lazy" alt="Вспышка при отражении летящей стрелы"
+          /></a>
+          <figcaption>
+            <b>Зеркало</b>
+            <p>S + F + J возвращает снаряд отправителю. Повернись к стрелку лицом.</p>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="saga/wave.jpg"
+            ><img src="saga/wave.jpg" loading="lazy" alt="Золотое кольцо расходится по арене от клинка"
+          /></a>
+          <figcaption>
+            <b>Погребальный звон</b>
+            <p>Собери три искры. F + Shift + J поднимет волну, которая собьёт замах и сломает щит.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <a href="../../index.html#arena">Выйти на арену →</a>
+      <details>
+        <summary>Как проверяли игру</summary>
+        <p>
+          Кадры сняты в браузере. Для фотографий погони игра двигалась шагами по 1/60 секунды. Для замеров на
+          «Сломанном кресте» применялась обычная скорость игры. В каждой попытке Риззи перехватывала корован,
+          срывала цепи и прыгала через огонь. Скрипт подавал команды управления.
+        </p>
+        <p>
+          На Apple M4 Pro в Chromium 153 при размере окна 1440 × 900 «Авто» показал 60,01 кадра/с с
+          трассировкой. 95% интервалов уложились в 18,3 мс. «Эко» показал 30,00 кадров/с с лимитом 30 и
+          внутренним разрешением 926 × 578. 95% интервалов уложились в 36,3 мс. В обоих заездах сохранился
+          весь груз. Показатели относятся к этому компьютеру и маршруту.
+        </p>
+        <p>
+          В <a href="saga/ride-first.json">первом заезде</a> в «Эко» было два интервала дольше 55 мс. В
+          <a href="saga/ride-second.json">следующей проверке</a> и при выпуске таких интервалов не было. На
+          другом оборудовании результат может отличаться.
+        </p>
+        <p>
+          <a href="saga/ride.json">Интервалы и нагрузка</a> · <a href="saga/checks.txt">Проверки</a> ·
+          <a href="saga/portable.txt">Chromium и WebKit</a> · <a href="saga/retry.txt">Обрывы загрузки</a> ·
+          <a href="saga/cost.json">Сравнение с предыдущей сборкой</a>
+        </p>
+      </details>
+      <footer>
+        <a href="../../index.html#chase">Погоня</a><a href="engine.html">Графика и производительность</a
+        ><a href="../../index.html">Начать поход</a>
+      </footer>
+    </main>
+    <script>
+      function gallery(buttons, stage, data) {
+        const holder = document.querySelector(buttons),
+          target = document.querySelector(stage);
+        const fallback = target.querySelector('figcaption p').textContent;
+        const list = data.map(([file, title, body], i) => {
+          const button = document.createElement('button');
+          button.textContent = title;
+          button.setAttribute('aria-pressed', String(i === 0));
+          button.onclick = () => {
+            list.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+            const url = 'saga/' + file + '.jpg';
+            target.querySelector('img').src = url;
+            target.querySelector('img').alt = title;
+            target.querySelector('a').href = url;
+            target.querySelector('figcaption b').textContent = title;
+            target.querySelector('figcaption p').textContent = body || fallback;
+          };
+          holder.append(button);
+          return button;
+        });
+      }
+      gallery('#select', '#main', [
+        ['wolf', 'Стрелок на фланге'],
+        [
+          'chain',
+          'Железная цепь',
+          'Веди стадо клавишей W. Когда загорится кольцо, сорви цепь крюком J или проломи её тараном X.',
+        ],
+        [
+          'jump',
+          'Сквозь огонь',
+          'Нажми пробел за несколько метров до преграды. Если врезаться, сгорит почти треть груза.',
+        ],
+      ]);
+      gallery('#floor', '#halls figure', [
+        ['echo', 'Галерея прилива'],
+        [
+          'roots',
+          'Сад без солнца',
+          'Разверни призму у ствола. Пройди по ветвям вслед за светом и разбуди три семени.',
+        ],
+        [
+          'forge',
+          'Молот бури',
+          'Перенеси металл под два пресса. Выскочи из красного круга и остуди заготовку в купели.',
+        ],
+      ]);
+    </script>
+  </body>
+</html>

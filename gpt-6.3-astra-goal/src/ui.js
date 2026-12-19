@@ -114,6 +114,10 @@ async function boot() {
     ui = new Interface();
     streamClothes();
     frame(performance.now());
+    if (window.valleyLoader?.failed()) return;
+    window.valleyLoader?.finish();
+    if (location.hash === '#chase') ui.open('raids');
+    if (location.hash === '#arena') ui.open('trials');
     $('loading').hidden = true;
   } catch (error) {
     $('loading').innerHTML =
@@ -225,11 +229,13 @@ class Interface {
     this.audio.activate();
     $('menu').inert = true;
     $('loading').classList.add('starting');
-    $('progress').textContent = save?.practice
-      ? 'Охота на Углекрыла'
-      : save?.trial
-        ? challengers[save.trial.index].place
-        : (save ? 'Продолжить' : 'Начало пути') + ' · ' + factions[role].name;
+    $('progress').textContent = save?.sprintTrial
+      ? waylays[save.sprintTrial.index].name
+      : save?.practice
+        ? 'Охота на Углекрыла'
+        : save?.trial
+          ? challengers[save.trial.index].place
+          : (save ? 'Продолжить' : 'Начало пути') + ' · ' + factions[role].name;
     $('loading').hidden = false;
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
@@ -283,6 +289,8 @@ class Interface {
     }
     if (!game.trial) primeGraphics();
     if (save?.practice) startPractice(game);
+    if (save?.sprintTrial) game.saga.start(save.sprintTrial.index, save.sprintTrial.road);
+    else if (game.saga?.book.result?.win && !game.saga.book.result.settled) this.open('plunder');
     budget.clear();
     budget.resetSamples();
     lastTime = performance.now();
@@ -294,7 +302,7 @@ class Interface {
     this.draw();
     this.audio.play('order');
     if (!save) game.say(['forest', 'guard', 'evil', 'intro'][role]);
-    if (!game.trial && !save?.practice && (role !== 3 || save))
+    if (!game.trial && !save?.sprintTrial && !save?.practice && (role !== 3 || save))
       this.notify(
         save
           ? 'Сохранение загружено'
@@ -394,6 +402,9 @@ class Interface {
     );
   }
   open(screen) {
+    if (game?.s.sprintTrial && ['journal', 'herds', 'orders', 'extras'].includes(screen))
+      return this.open('pause');
+    if (game?.saga?.run && ['herds', 'orders'].includes(screen)) return this.open('raids');
     if (game?.s.practice && ['map', 'journal', 'orders', 'herds'].includes(screen)) return this.open('pause');
     game?.opening?.stop(game);
     this.release();
@@ -410,7 +421,25 @@ class Interface {
       wide = false;
     const button = (id, caption) => action(id, caption, 'primary');
     const roomPanel = inside ? indoorPanel(screen, inside) : null;
-    if (screen === 'graphics') {
+    if (screen === 'raids') {
+      h = 'Волчий след';
+      label = game && !s.sprintTrial ? 'Засады на трактах' : 'Погоня  /  Свободный заезд';
+      wide = true;
+      body = raidPage(game);
+    } else if (screen === 'plunder') {
+      ({ h, label, body, closable } = raidResult(game));
+    } else if (s?.sprintTrial && ['death', 'pause'].includes(screen)) {
+      h = screen === 'death' ? 'Риззи пала' : waylays[s.sprintTrial.index].name;
+      label = 'Свободный заезд';
+      closable = screen !== 'death';
+      body =
+        '<div class="actions">' +
+        (closable ? button('back', 'Продолжить') : '') +
+        action('raid-' + s.sprintTrial.index + '-' + s.sprintTrial.road, 'С начала') +
+        action('graphics', 'Графика') +
+        action('menu', 'В меню') +
+        '</div>';
+    } else if (screen === 'graphics') {
       h = 'Графика';
       label = 'Риззи и Небесный звон';
       body = videoOptions();
@@ -448,6 +477,9 @@ class Interface {
         this.stats() +
         '<div class="actions">' +
         button('back', 'Продолжить') +
+        (game.saga
+          ? action(game.saga.run ? 'abandonRaid' : 'raids', game.saga.run ? 'Бросить груз' : 'Перегоны  ·  6')
+          : '') +
         '<div class="actions two" style="margin:0">' +
         action('save', icon('save') + 'Сохранить') +
         action('archive', 'Все сохранения') +
@@ -523,6 +555,9 @@ class Interface {
         ['Движение', 'W A S D'],
         ['Обзор', 'Мышь / стрелки'],
         ['Удар или выстрел', 'ЛКМ / J'],
+        ['Школа клинка · в бою пешком', 'F + J'],
+        ['Крюк из седла без лука', 'J'],
+        ['Перегоны после первой доставки', '6'],
         ['Сильный удар', 'Shift + ЛКМ / J'],
         ['Блок и парирование', 'ПКМ / F'],
         ['Выбрать меч, убрать в ножны', '1'],
@@ -661,7 +696,9 @@ class Interface {
     } else if (screen === 'victory') {
       h = ['Лес свободен', 'Слава империи', 'Падение империи', 'Углекрыл повержен'][p.f];
       label = 'Победа · +100 золота';
+      wide = !!game.saga;
       body =
+        (game.saga ? sagaFinale(game) : '') +
         '<p>' +
         [
           'Налётчики разбиты. Караванные пути и горный форт в руках эльфов.',
@@ -702,11 +739,13 @@ class Interface {
       (closable
         ? '<button class="close" aria-label="Закрыть" data-action="back">' + icon('close') + '</button>'
         : '') +
+      (screen === 'raids' ? '<div class="raidHero">' : '') +
       '<div class="label">' +
       label +
       '</div><h2>' +
       h +
       '</h2>' +
+      (screen === 'raids' ? '</div>' : '') +
       body;
     $('panel').scrollTop = top;
     if (screen === 'map') {
@@ -724,6 +763,12 @@ class Interface {
   }
 
   perform(a) {
+    if (raidAction(this, a)) return;
+    if (
+      game?.saga?.run &&
+      (a.startsWith('go') || ['nightDrive', 'commenceRelay', 'herds', 'mark', 'markCamp'].includes(a))
+    )
+      return this.notify('Сначала завершите перегон');
     if (a === 'graphics' || this.screen === 'graphics') return changeVideo(a);
     if (a === 'oath') return pledge(game);
     if (a === 'rehearse') return this.launch(3, practiceState());
@@ -973,10 +1018,15 @@ class Interface {
       if (code === 'ArrowDown' || code === 'ArrowUp')
         selectRole(campaignOrder[(campaignOrder.indexOf(menuView.id) + (code === 'ArrowUp' ? 3 : 1)) % 4]);
       if (code === 'KeyD') $('trials').click();
+      if (code === 'Digit6') $('chase').click();
       if (code === 'Enter') $('start').click();
       return;
     }
     if (!game) return;
+    if (game.saga?.run && ['KeyG', 'KeyC', 'KeyY', 'KeyU', 'KeyV', 'KeyQ'].includes(code))
+      return this.notify('Сначала завершите перегон');
+    if (game.s.sprintTrial && ['KeyK', 'KeyL', 'Tab', 'Digit6'].includes(code)) return;
+    if (code === 'Digit6' && game.saga) return this.open('raids');
     if (game.s.practice && ['KeyK', 'KeyL', 'Tab', 'KeyM', 'KeyC', 'KeyG', 'KeyY', 'KeyU'].includes(code)) {
       if (code === 'KeyK' || code === 'KeyL') this.notify('Тренировка · сохранения похода не меняются');
       return;
@@ -1056,6 +1106,8 @@ class Interface {
     $('graphics').onclick = () => this.open('graphics');
     $('sound').onclick = () => this.audio.toggle();
     $('cast').onclick = () => this.open('listening');
+    $('chase').innerHTML = icon('herd') + ' Погоня';
+    $('chase').onclick = () => this.open('raids');
     $('trials').innerHTML = icon('blades') + ' Поединки';
     $('trials').onclick = () => this.open('trials');
     $('trailer').onclick = () => this.open('movie');
@@ -1277,7 +1329,8 @@ class Interface {
     const mount = game.mount;
     $('herdbar').hidden = !mount;
     if (mount) {
-      set('riderCall', callButton(game, mount));
+      $('riderCall').hidden = !!game.saga?.run;
+      if (!game.saga?.run) set('riderCall', callButton(game, mount));
       set(
         'rideInfo',
         '<b>' +
@@ -1290,7 +1343,11 @@ class Interface {
           floor(mount.pace) +
           '%"></i></div>' +
           '<span>' +
-          (mount.looted ? 'Новый груз · ' + Math.ceil(mount.looted) + ' с' : herdGoods[mount.id]) +
+          (mount.looted
+            ? 'Новый груз · ' + Math.ceil(mount.looted) + ' с'
+            : game.saga?.run
+              ? waylays[game.saga.run.index].cargo
+              : herdGoods[mount.id]) +
           ' · ' +
           (mount.cows.length + 1) +
           ' коровы</span>'
@@ -1310,6 +1367,7 @@ class Interface {
         (game.focus ? 'Ваша метка · M, чтобы вернуться к заданию' : o.text) +
         '</p>'
     );
+    raidHud(game);
     const ready = game.prompt;
     let prompt = ready ? hotkey('E') + ready.label : '';
     if (p.dive) prompt = '';
@@ -1338,27 +1396,33 @@ class Interface {
             hot('R', p.range ? 'bow' : 'sword', p.range ? 'Лук' : 'Меч', true) +
             hot('J', 'blades', 'Атака') +
             hot('H', 'flask', 'Настой', p.potions > 0)
-          : mount
-            ? hot('WASD', 'compass', 'Вести') +
-              hot('Shift', 'wing', 'Галоп') +
-              hot('X', 'shield', mount.chargeCD > 0 ? Math.ceil(mount.chargeCD) + ' с' : 'Таран') +
-              hot('Q', 'target', mount.wedge ? 'Клин' : 'Гуськом') +
-              hot('G', 'bag', 'Грабить') +
-              hot('Y', 'flag', s.race ? 'Отмена' : 'Гонка') +
-              hot('C', 'herd', 'Стада')
-            : (boss || s.trial) && !p.range
-              ? bladeKeys(hot, game)
-              : (s.time < 16 && p.rideMeters === 0 && !game.nearbyEnemy(8)
-                  ? hot('WASD', 'compass', 'Движение')
-                  : '') +
-                hot('R', p.range ? 'bow' : 'sword', p.range ? 'Лук' : 'Меч', true) +
-                hot('H', 'flask', 'Лечение') +
-                (role === 2 ? hot('C', 'flag', 'Отряд ' + game.fighters.length) : '') +
-                (ready?.kind === 'ride'
-                  ? hot('G', 'bag', 'Грабить') + hot('U', 'milk', 'Молоко')
-                  : hot('Z', 'bell', 'Звон', p.resonance >= 50) +
-                    (!inside && s.lastHerd >= 0 ? hot('Q', 'herd', 'Позвать') : '')) +
-                hot('M', 'compass', 'Карта')
+          : mount && game.saga?.run
+            ? hot('W', 'compass', 'По дороге') +
+              hot('J', 'target', p.range ? 'Лук' : 'Крюк', game.saga.cool <= 0) +
+              hot('X', 'shield', 'Таран') +
+              hot('Пробел', 'wing', 'Прыжок') +
+              hot('E', 'arch', 'Сдать')
+            : mount
+              ? hot('WASD', 'compass', 'Вести') +
+                hot('Shift', 'wing', 'Галоп') +
+                hot('X', 'shield', mount.chargeCD > 0 ? Math.ceil(mount.chargeCD) + ' с' : 'Таран') +
+                hot('Q', 'target', mount.wedge ? 'Клин' : 'Гуськом') +
+                hot('G', 'bag', 'Грабить') +
+                hot('Y', 'flag', s.race ? 'Отмена' : 'Гонка') +
+                hot('C', 'herd', 'Стада')
+              : (boss || s.trial) && !p.range
+                ? bladeKeys(hot, game)
+                : (s.time < 16 && p.rideMeters === 0 && !game.nearbyEnemy(8)
+                    ? hot('WASD', 'compass', 'Движение')
+                    : '') +
+                  hot('R', p.range ? 'bow' : 'sword', p.range ? 'Лук' : 'Меч', true) +
+                  hot('H', 'flask', 'Лечение') +
+                  (role === 2 ? hot('C', 'flag', 'Отряд ' + game.fighters.length) : '') +
+                  (ready?.kind === 'ride'
+                    ? hot('G', 'bag', 'Грабить') + hot('U', 'milk', 'Молоко')
+                    : hot('Z', 'bell', 'Звон', p.resonance >= 50) +
+                      (!inside && s.lastHerd >= 0 ? hot('Q', 'herd', 'Позвать') : '')) +
+                  hot('M', 'compass', 'Карта')
     );
     const heading = ((((PI - s.yaw) / TAU) % 1) + 1) % 1;
     const compass = $('compass').children;
@@ -1413,21 +1477,27 @@ class Interface {
         continue;
       }
       if (d > 20 || n === boss || (n.type === 'commander' && n === goal)) continue;
+      if (n.stock && ((!s.stockade?.alarm && !world.clear(p, n, 0.04)) || s.stockade?.rescued)) continue;
+      if (n.raider) continue;
       let good = !game.hostile(n),
         name =
-          n.species != null
-            ? beastLabel(n)
-            : n.type === 'chaser'
-              ? 'Погоня'
-              : n.elite
-                ? captains[n.f]
-                : n.type === 'bandit'
-                  ? 'Разбойник'
-                  : n.type === 'commander'
-                    ? 'Командир'
-                    : n.f === 4
-                      ? 'Шпион'
-                      : ['Эльф', 'Страж', 'Воин форта'][n.f];
+          n.stock === 5
+            ? 'Надсмотрщик'
+            : n.stock
+              ? 'Дозор заставы'
+              : n.species != null
+                ? beastLabel(n)
+                : n.type === 'chaser'
+                  ? 'Погоня'
+                  : n.elite
+                    ? captains[n.f]
+                    : n.type === 'bandit'
+                      ? 'Разбойник'
+                      : n.type === 'commander'
+                        ? 'Командир'
+                        : n.f === 4
+                          ? 'Шпион'
+                          : ['Эльф', 'Страж', 'Воин форта'][n.f];
       if (good && n.hp === n.maxHp && n.type !== 'commander') continue;
       const bar = '<b><i style="width:' + (n.hp / n.maxHp) * 100 + '%"></i></b>';
       let t =
@@ -1536,4 +1606,4 @@ class Interface {
     this.placeNumbers();
   }
 }
-boot();
+if (!window.valleyLoader?.failed()) boot();

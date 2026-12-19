@@ -1,0 +1,2 @@
+One truncated script, one automatic reload, interactive menu and retry flag reset.
+Two truncated scripts, no reload loop. Manual retry restored menu. { documents: 5, failed: [ 1, 3, 4 ] }

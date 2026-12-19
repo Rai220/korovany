@@ -87,7 +87,7 @@ function carveVault(c) {
   c.gate.open = !!j.unlocked;
   grille.position.y = j.unlocked ? 6.82 : 0;
   c.dynamic.push(() => {
-    grille.position.y = mix(grille.position.y, j.unlocked ? 6.82 : 0, 0.157);
+    grille.position.y = mix(grille.position.y, j.unlocked ? 6.82 : 0, 1 - Math.exp(-8 * c.dt));
   });
   // The far side is an arena with a stepped dais and an animated relic.
   const altar = group(p, 0, 1.412, -18.421);
@@ -200,11 +200,11 @@ function sunflowers(c) {
     c.keys.push(c.marker({ x, z }, 'Повернуть цветок', 'puzzle', 2.44, i));
     c.dynamic.push((t) => {
       const angle = PI - (s.turns[i] * PI) / 2;
-      b.rotation.y = turn(b.rotation.y, angle, 0.221);
+      b.rotation.y = turn(b.rotation.y, angle, 1 - Math.exp(-13 * c.dt));
       glow.visible = s.turns.slice(0, i).every((v, j) => v === sunTurns[j]);
       beam.rotation.y = b.rotation.y;
       beam.visible = glow.visible;
-      shaft.scale.x = shaft.scale.z = 0.044 + 0.011 * sin(t * 7);
+      shaft.scale.x = shaft.scale.z = 0.044 + 0.009 * sin(t * 7);
     });
   }
 }
@@ -229,10 +229,12 @@ function pressureHall(c) {
     // The rails confine a slider to six slots, including one beyond its plate.
     const controls = c.marker({ x, z: body.position.z }, 'Толкнуть груз', 'puzzle', 2.53, i);
     c.keys.push(controls);
-    c.slabs.push({ hit, body });
+    const slots = [];
+    slots[s.stones[i]] = hit;
+    c.slabs.push({ hit, body, slots });
     c.dynamic.push(() => {
       active.visible = s.stones[i] === weights[i];
-      body.position.z = mix(body.position.z, 15 - 2.49 * s.stones[i], 0.29);
+      body.position.z = mix(body.position.z, 15 - 2.49 * s.stones[i], 1 - Math.exp(-15.33 * c.dt));
     });
   }
   c.traps = [];
@@ -285,7 +287,7 @@ function dungeonTask(c, task) {
       'Повторите мелодию. Металл, из которого делают монеты. Затем звон стекла. Последний — лунный металл. ' +
         n +
         ' из 3.',
-      null,
+      c.keys[echoTune[n]],
       'Песня реки'
     );
   }
@@ -328,11 +330,14 @@ Chamber.prototype.puzzle = function (i) {
       ui.notify(echoNames[i] + ' · ' + j.notes.length + ' / 3');
     } else {
       j.notes = i === echoTune[0] ? [i] : [];
+      this.depths.backlash(this.keys[i]);
       ui.notify('Эхо стихло · послушайте камень ещё раз');
     }
     solved = j.notes.length === 3;
   }
   if (k === 1) {
+    if (j.turns[i] === sunTurns[i] && j.turns.slice(0, i).every((a, t) => a === sunTurns[t]))
+      this.depths.backlash(this.keys[i]);
     j.turns[i] = (j.turns[i] + 1) % 4;
     ui.audio.play('bell');
     ui.notify('Цветок смотрит на ' + directions[j.turns[i]]);
@@ -346,7 +351,9 @@ Chamber.prototype.puzzle = function (i) {
     hit.open = true;
     const v = this.keys[i];
     v.z = 15 - slot * 2.49;
-    this.slabs[i].hit = this.block(v.x, v.z, 0.79, 0.79, 1.861, 'prop');
+    const slab = this.slabs[i];
+    slab.hit = slab.slots[slot] ??= this.block(v.x, v.z, 0.79, 0.79, 1.861, 'prop');
+    slab.hit.open = false;
     j.stones[i] = slot;
     const on = slot === weights[i];
     ui.audio.play(on ? 'bell' : 'bump');

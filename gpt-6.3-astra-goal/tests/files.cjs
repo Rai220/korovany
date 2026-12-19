@@ -11,7 +11,17 @@ const file = (name) => join(root, name);
 const read = (name) => fs.readFileSync(file(name), 'utf8');
 const normalize = (p) => p.split(sep).join('/');
 const manifest = file('tests/results/runtime.sha256');
-const files = ['index.html', 'style.css', 'pass.css', 'valley.css', 'steel.css'];
+const files = [
+  'index.html',
+  'style.css',
+  'pass.css',
+  'valley.css',
+  'steel.css',
+  'arts.css',
+  'depths.css',
+  'stockade.css',
+  'saga.css',
+];
 function walk(dir) {
   for (const item of fs.readdirSync(file(dir), { withFileTypes: true })) {
     if (item.name === '.DS_Store' || item.name.startsWith('._')) continue;
@@ -35,7 +45,7 @@ function expectFile(parent, ref) {
 // scripts and CSS. A stale 10-minute cache can otherwise mix two builds.
 const htmlSource = read('index.html');
 const html = htmlSource.replace(
-  /((?:href|src)=")((?:src\/[^"?]+\.js|[^/"?]+\.css))(?:\?v=[a-f0-9]+)?"/g,
+  /((?:href|src)=")((?:src\/[^"?]+\.js|assets\/voice-index\.js|[^/"?]+\.css))(?:\?v=[a-f0-9]+)?"/g,
   (_, prefix, name) =>
     prefix +
     name +
@@ -96,6 +106,7 @@ const notes = [
   'PLAYTEST.md',
   'CREDITS.md',
   'tools/VOICES.md',
+  'tools/ART.md',
   'tools/frontier/README.md',
 ];
 for (const note of notes) {

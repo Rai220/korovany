@@ -7,6 +7,7 @@ function stateValid(s) {
   return (
     s?.version === 2 &&
     !s.practice &&
+    !s.sprintTrial &&
     [0, 1, 2, 3].includes(hero?.f) &&
     hero.health > 0 &&
     Number.isFinite(hero.health) &&

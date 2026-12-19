@@ -1,0 +1,235 @@
+/* Three facets mark stored sparks. Reserve the centre of the screen for
+   the sword and the separate parry/roll signal. */
+#hud #threat .artCue {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.23em 1.86em 0.37em;
+  min-height: 1.9em;
+  gap: 0.48em;
+  max-width: 100%;
+  color: #e6d8bf;
+  background: linear-gradient(90deg, transparent, #0d1117b8 12%, #15120de0 52%, #0d1117b8 88%, transparent);
+  font:
+    500 clamp(11px, 0.84vw, 16px) / 1.15 Golos,
+    sans-serif;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #030403;
+  vertical-align: top;
+}
+#hud #threat .artCue[hidden],
+#hud #threat .artCue u,
+#hud #threat .artCue kbd:empty {
+  display: none;
+}
+#hud #threat .artCue kbd {
+  border: none;
+  margin: 0 0 0 0.55em;
+  padding: 0;
+  color: #fce0ac;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: 0.02em;
+}
+.artCue.answer:after {
+  position: absolute;
+  bottom: 0;
+  left: 8%;
+  right: 8%;
+  border-bottom: 1px solid #91dfed;
+  content: '';
+  transform: scaleX(var(--link, 1));
+}
+.artCue.answer label {
+  color: #a3edff;
+}
+.artCue.charged label {
+  color: #ffcd7e;
+}
+.tempered i,
+.bladeTone {
+  display: inline-block;
+  flex: none;
+  transform: rotate(45deg);
+  width: 0.61em;
+  height: 0.61em;
+  box-shadow: 0 1px 2px #050607b8;
+  border: 1px solid #ab9777;
+  background: #161616;
+}
+.tempered i.full,
+.bladeTone.full {
+  border-color: #ffebb3;
+  background: linear-gradient(125deg, #fff0ae 42%, #ff972a 62%);
+  box-shadow: 0 0 7px #ff9b2aad;
+}
+#hud.fighting #cadence.art {
+  color: #fff3d3;
+  border-color: #ffbc60;
+  background: linear-gradient(90deg, transparent, #2f1809d9 50%, #3b2417de);
+}
+@media (pointer: coarse) {
+  #hud #threat .artCue :is(kbd, label) {
+    display: none;
+  }
+  #hud #threat .artCue u {
+    display: block;
+    margin-left: 0.46em;
+    text-decoration: none;
+  }
+}
+@media (max-height: 520px), (max-width: 420px) {
+  #hud #threat .artCue {
+    font-size: 10px;
+    padding-inline: 0.76em;
+    gap: 0.4em;
+  }
+  #hud.fighting #cadence {
+    font-size: 0.945em;
+  }
+}
+/* The desktop trial caption is pinned at the bottom. Narrow layouts
+   position it by its top edge, so it must size to its text alone. */
+@media (max-width: 690px) and (orientation: portrait), (max-height: 510px) and (orientation: landscape) {
+  #hud.fighting #cadence,
+  #hud.trial #cadence {
+    bottom: auto;
+  }
+}
+@media (max-width: 690px) and (orientation: portrait) {
+  #hud.fighting #cadence {
+    top: max(27%, calc(var(--edge) + 16.8em));
+  }
+}
+
+#panel .bladeSchool {
+  text-align: left;
+  font:
+    500 0.96em/1.48 Golos,
+    sans-serif;
+  color: #e2d5bf;
+  font-variant-numeric: tabular-nums;
+}
+.bladeSchool header,
+.bladeSchool .tempered {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.72em;
+}
+.bladeSchool > header {
+  flex-wrap: wrap;
+  margin-bottom: 0.64em;
+  text-align: left;
+}
+#panel .bladeSchool h3 {
+  font:
+    700 2.4em/1 Royal,
+    serif;
+  color: #ffe7bc;
+  margin: 0.13em 0;
+}
+#panel .bladeSchool small {
+  color: #d1b47f;
+  font-size: 0.78em;
+  letter-spacing: 0.055em;
+}
+#panel .bladeSchool p {
+  margin: 0.4em 0 0.73em;
+  font-size: 0.94em;
+  color: #d6d1c5;
+  line-height: 1.52;
+}
+.bladeSchool .tempered {
+  gap: 0.58em;
+}
+.bladeSchool .tempered strong {
+  margin-left: 0.4em;
+  font-size: 0.869em;
+  color: #f7d99f;
+}
+.bladeProgress {
+  height: 0.24em;
+  background: #8478625e;
+  margin-top: 0.84em;
+}
+.bladeProgress span {
+  display: block;
+  background: linear-gradient(90deg, #d79d53, #ffe0a4);
+  height: 100%;
+}
+.bladeForms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.86em;
+  margin-top: 1.06em;
+}
+.bladeForms article {
+  padding: 1.12em 1.35em 0.86em;
+  border: 1px solid #c39b653c;
+  background: linear-gradient(133deg, #e1ae6313, #130f0a28);
+  border-top-color: #d2a56c;
+}
+.bladeForms .sealed {
+  border-top-color: #928e80;
+  background: #0c141622;
+}
+.bladeForms header {
+  align-items: baseline;
+  margin-bottom: 0.57em;
+}
+.bladeForms header em {
+  font: 700 1.17em Royal;
+  color: #c7a367;
+}
+.bladeForms header small {
+  white-space: nowrap;
+}
+#panel .bladeForms h3 {
+  font-size: 1.557em;
+  line-height: 1.025;
+  flex: 1;
+}
+#panel .bladeForms .sealed h3 {
+  color: #c4c0b6;
+}
+#panel .bladeForms kbd {
+  font:
+    500 0.856em Golos,
+    sans-serif;
+  background: #161914;
+  border: 1px solid #d9af655c;
+  color: #ffe1a9;
+  display: inline-block;
+  padding: 0.15em 0.561em;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+}
+.bladeSchool aside {
+  margin-top: 0.96em;
+  padding: 0.49em 0 0.17em 1em;
+  border-left: 2px solid #ce834a;
+}
+.bladeSchool aside strong {
+  color: #ffda9a;
+}
+.bladeSchool footer {
+  color: #bfb397;
+  font-size: 0.86em;
+  margin-top: 1em;
+}
+@media (max-width: 695px) {
+  .bladeForms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bladeForms article {
+    padding: 0.88em 0.98em 0.62em;
+  }
+  #panel .bladeForms h3 {
+    font-size: 1.35em;
+  }
+}

@@ -1,0 +1,95 @@
+.stockWatch {
+  --warn: #ddb060;
+  margin: 0.46rem auto 0;
+  width: max-content;
+  min-width: 11.3em;
+  max-width: 20em;
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--edge) + 74px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.4em 1.24em;
+  border-block: 1px solid color-mix(in srgb, var(--warn), transparent 42%);
+  font:
+    600 11px/1.43 Golos,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.085em;
+  color: var(--warn);
+  text-align: center;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #07121800, #100e12e6 13% 87%, #07121800);
+  pointer-events: none;
+}
+.stockWatch[data-tone='danger'] {
+  --warn: #ff8762;
+}
+.stockWatch[data-tone='free'] {
+  --warn: #90e7bf;
+}
+#hud.fighting .stockWatch {
+  top: calc(var(--edge) + 92px);
+}
+#hud.trial .stockWatch,
+#hud.hunting .stockWatch {
+  display: none;
+}
+.stockWatch i {
+  display: block;
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  transform-origin: center left;
+  background: var(--warn);
+  box-shadow: 0 0 5px var(--warn);
+}
+@media (max-width: 670px), (max-height: 460px) {
+  .stockWatch {
+    font-size: 9px;
+    padding: 0.25em 0.44em;
+    max-width: 14.5em;
+    letter-spacing: 0.035em;
+  }
+}
+@media (max-width: 670px) and (orientation: portrait) {
+  #hud .stockWatch {
+    top: calc(var(--edge) + 19.6em);
+    left: auto;
+    right: var(--edge);
+    transform: none;
+  }
+  #hud.fighting .stockWatch {
+    top: calc(var(--edge) + 4.9em);
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #hud.fighting .stockWatch {
+    top: var(--edge);
+    left: auto;
+    right: 56px;
+    transform: none;
+  }
+}
+
+body:has(.stockWatch:not([hidden])) #toast {
+  top: max(calc(var(--edge) + 142px), 24%);
+  transition-property: opacity, transform;
+  max-width: min(88vw, 46em);
+  font-size: clamp(12px, 1.02vw, 17px);
+  padding: 0.58em 1.24em;
+}
+@media (max-width: 670px) and (orientation: portrait) {
+  body:has(.stockWatch:not([hidden])) #toast {
+    top: max(241px, 30%);
+    padding: 0.61em 0.92em;
+  }
+  body:has(#hud.fighting .stockWatch:not([hidden])) #toast {
+    top: max(175px, 24%);
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  body:has(.stockWatch:not([hidden])) #toast {
+    top: clamp(103px, 28%, 128px);
+  }
+}

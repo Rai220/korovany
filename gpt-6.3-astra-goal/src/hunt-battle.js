@@ -350,7 +350,7 @@ class DragonHunt {
       if (n.rammed) return;
       n.rammed = true;
       n.rams++;
-      value *= 1.614;
+      value *= 1.614 * (g.saga?.book.choices[2] === 'gift' ? 1.4 : 1);
     }
     if (player) {
       if (kind === 'shot') value *= 0.826;
@@ -406,6 +406,7 @@ class DragonHunt {
     clearBurn(g);
     n.looted = true;
     g.say('ashAfter', true);
+    if (g.saga) g.say(g.saga.ending(), true);
     if (!s.won) g.win();
     else {
       g.p.gold += 100;

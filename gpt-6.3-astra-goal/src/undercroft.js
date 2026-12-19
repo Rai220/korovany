@@ -18,7 +18,18 @@ function escarpment(c) {
   const flush = () => {
     for (const [key, items] of lists) {
       const a = relics.get(key);
-      const m = instances(c.root, a.meshes[0], a.mat, items.length, false);
+      // Hundreds of small pieces share one shelf of rock. Keep the
+      // original texture and normal map but limit unseen facets per pebble.
+      const level = key === 'granite' && !c.lower ? 0 : 1;
+      const m = instances(c.root, a.meshes[level], a.mat, items.length, false);
+      let last = -1;
+      c.dynamic.push(() => {
+        const state = lowDetail ? 2 : budget.pressure ? 1 : 0;
+        if (state === last) return;
+        last = state;
+        m.geometry = a.meshes[min(2, level + (state ? 1 : 0))];
+        m.material = lowDetail ? a.reduced : a.mat;
+      });
       items.forEach(([matrix, tint], i) => {
         m.setMatrixAt(i, matrix);
         m.setColorAt(i, tint);

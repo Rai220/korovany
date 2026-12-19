@@ -1,0 +1,85 @@
+[
+  {
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+    "mode": "auto",
+    "cap": 60,
+    "view": [
+      1440,
+      900
+    ],
+    "win": true,
+    "health": 110,
+    "load": 100,
+    "hooked": 4,
+    "gates": [
+      "hook",
+      "jump",
+      "hook",
+      "jump",
+      "hook",
+      "jump"
+    ],
+    "rendered": 1262,
+    "elapsedMs": 21047,
+    "fps": 59.96,
+    "msP50": 16.6,
+    "msP95": 19.6,
+    "msP99": 21.9,
+    "over55": 0,
+    "firstSlowFrames": [],
+    "drawsMedian": 355,
+    "resolutions": [
+      "1440x900"
+    ],
+    "trace": [
+      true
+    ],
+    "gl": 0
+  },
+  {
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+    "mode": "eco",
+    "cap": 30,
+    "view": [
+      1440,
+      900
+    ],
+    "win": true,
+    "health": 110,
+    "load": 100,
+    "hooked": 4,
+    "gates": [
+      "hook",
+      "jump",
+      "hook",
+      "jump",
+      "hook",
+      "jump"
+    ],
+    "rendered": 630,
+    "elapsedMs": 21047,
+    "fps": 29.93,
+    "msP50": 33.3,
+    "msP95": 35.6,
+    "msP99": 38.4,
+    "over55": 2,
+    "firstSlowFrames": [
+      [
+        3.6,
+        112
+      ],
+      [
+        17.6,
+        66
+      ]
+    ],
+    "drawsMedian": 182,
+    "resolutions": [
+      "926x578"
+    ],
+    "trace": [
+      false
+    ],
+    "gl": 0
+  }
+]

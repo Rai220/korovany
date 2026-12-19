@@ -1307,6 +1307,259 @@
       "cfg": 1.9,
       "steps": 14,
       "direction": "Soft relief after a hard day, transitioning to dry humor at her friend's expense, with a rueful smile. One native Russian speaker, clear close studio microphone."
+    },
+    "cable": {
+      "actor": "Риззи",
+      "text": "Цепь поперёк дороги! Держись, Искра!",
+      "model": "vox",
+      "seed": 23540,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Sharp urgent warning, shouting over hoofbeats. One native Russian speaker. Clean dry studio recording."
+    },
+    "snapIron": {
+      "actor": "Риззи",
+      "text": "Вот и вся ваша пошлина!",
+      "model": "vox",
+      "seed": 23577,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Exhilarated, fiercely mocking a defeated enemy. One native Russian speaker. Clean dry studio recording."
+    },
+    "intercept": {
+      "actor": "Клин",
+      "text": "Живо за ними! С меня по серебряному за рог!",
+      "model": "vox",
+      "seed": 23614,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "A rough mercenary leader barking an order. One native Russian speaker. Clean dry studio recording."
+    },
+    "sideShot": {
+      "actor": "Риззи",
+      "text": "Слева стрелок!",
+      "model": "vox",
+      "seed": 23651,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Very fast, breathless warning. One native Russian speaker. Clean dry studio recording."
+    },
+    "sideBolt": {
+      "actor": "Риззи",
+      "text": "Стрелок справа!",
+      "model": "vox",
+      "seed": 23688,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Quick warning shout, afraid for a friend. One native Russian speaker. Clean dry studio recording."
+    },
+    "shear": {
+      "actor": "Риззи",
+      "text": "Кончилось веселье, волчатник!",
+      "model": "vox",
+      "seed": 23725,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "A triumphant shout after a battle. One native Russian speaker. Clean dry studio recording."
+    },
+    "tellGrain": {
+      "actor": "Ива",
+      "text": "У них в мешках наше зерно. Отобьёшь его — деревня доживёт до весны.",
+      "model": "vox",
+      "seed": 23762,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "A village elder asking an old friend to steal a grain convoy. Soft and bitter, close-mic. One native Russian speaker. Clean dry studio recording."
+    },
+    "tellCoal": {
+      "actor": "Брон",
+      "text": "Видела клеймо на тюках? Это сталь из моего горна. Из неё оружие куют. Против нас.",
+      "model": "vox",
+      "seed": 26906,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Quiet anger, a smith under siege revealing betrayal. One native Russian speaker. Clean dry studio recording."
+    },
+    "tellFire": {
+      "actor": "Марта",
+      "text": "Масло в бочках, фитили сухие. Они сожгут весь южный берег, Риззи.",
+      "model": "vox",
+      "seed": 23836,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Hushed and grave warning about a terrible fate. One native Russian speaker. Clean dry studio recording."
+    },
+    "fordCall": {
+      "actor": "Риззи",
+      "text": "Через перевал или срезать? На мосту наверняка засада.",
+      "model": "vox",
+      "seed": 23873,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Thinking out loud, suspicious. One native Russian speaker. Clean dry studio recording."
+    },
+    "village": {
+      "actor": "Ива",
+      "text": "Уж я запомню, что ты для нас сделала. Каждое зерно в землю ляжет.",
+      "model": "vox",
+      "seed": 27017,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Low, very moved, sincere gratitude. One native Russian speaker. Clean dry studio recording."
+    },
+    "tempered": {
+      "actor": "Брон",
+      "text": "Бери. Сталь хорошая. Теперь и чешуя Углекрыла поддастся.",
+      "model": "vox",
+      "seed": 27054,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Smiling proudly as he gives a well made blade. One native Russian speaker. Clean dry studio recording."
+    },
+    "signalOil": {
+      "actor": "Марта",
+      "text": "Увидишь огонь на холме — это мы. Уж не подведём.",
+      "model": "vox",
+      "seed": 23984,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Determined resistance leader, not afraid. One native Russian speaker. Clean dry studio recording."
+    },
+    "bloodMoney": {
+      "actor": "Риззи",
+      "text": "Деньги на стол. И больше ты меня не видел.",
+      "model": "vox",
+      "seed": 24021,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Cold low business voice, a touch of shame. One native Russian speaker. Clean dry studio recording."
+    },
+    "lostCarga": {
+      "actor": "Риззи",
+      "text": "А я ведь обещала...",
+      "model": "vox",
+      "seed": 24058,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Quiet ashamed whisper, exhausted. One native Russian speaker. Clean dry studio recording."
+    },
+    "killWolf": {
+      "actor": "Клин",
+      "text": "Хватит целиться! Стреляй!",
+      "model": "vox",
+      "seed": 24095,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Angry commander shouting. One native Russian speaker. Clean dry studio recording."
+    },
+    "floodSeal": {
+      "actor": "Риззи",
+      "text": "Вода... Даже здесь я слышу воду.",
+      "model": "vox",
+      "seed": 24132,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Stunned, just escaped death. Whispering in disbelief. One native Russian speaker. Clean dry studio recording."
+    },
+    "sagaMercy": {
+      "actor": "Риззи",
+      "text": "Помнишь, как горел амбар? А теперь вон, посмотри. Даже на крыше трава.",
+      "model": "vox",
+      "seed": 24169,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Quiet smile turning to tears of relief, speaking to her cow. One native Russian speaker. Clean dry studio recording."
+    },
+    "sagaGold": {
+      "actor": "Риззи",
+      "text": "Золота хватило на два амбара. Только кто же в них вернётся?",
+      "model": "vox",
+      "seed": 24206,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Speaking softly to herself, guilt, sorrow with a bitter edge. One native Russian speaker. Clean dry studio recording."
+    },
+    "sagaHome": {
+      "actor": "Риззи",
+      "text": "Ну что, Искра? Ты да я. Поехали домой.",
+      "model": "vox",
+      "seed": 24243,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Tender and quietly relieved, speaking to an animal friend. One native Russian speaker. Clean dry studio recording."
+    },
+    "wolvesQuiet": {
+      "actor": "Риззи",
+      "text": "Слышишь? Только копыта. Оторвались!",
+      "model": "vox",
+      "seed": 24280,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Giddy, catching breath after a chase. One native Russian speaker. Clean dry studio recording."
+    },
+    "rideRush": {
+      "actor": "Риззи",
+      "text": "Давай, родная! Ещё немного!",
+      "model": "vox",
+      "seed": 27424,
+      "cfg": 1.94,
+      "steps": 13,
+      "direction": "Strong female warrior urging on a galloping steed, urgent and commanding, rapid. One native Russian speaker, studio recording."
+    },
+    "stockRam": {
+      "actor": "Риззи",
+      "text": "К воротам, Искра! Проломим!",
+      "model": "vox",
+      "seed": 21217,
+      "cfg": 1.95,
+      "steps": 13,
+      "direction": "Shouting over an approaching battle. One native Russian speaker. Clean dry studio recording."
+    },
+    "stockHit": {
+      "actor": "Риззи",
+      "text": "Гарпун вошёл! Тяни, Аксен!",
+      "model": "vox",
+      "seed": 24343,
+      "cfg": 1.95,
+      "steps": 13,
+      "direction": "Excited, shouting instructions to an ally. One native Russian speaker. Clean dry studio recording.",
+      "reading": "Гарпу́н вошёл! Тяни́, Аксе́н!"
+    },
+    "tideBelow": {
+      "actor": "Риззи",
+      "text": "Вода отступает у камней. Там и пережду волну.",
+      "model": "vox",
+      "seed": 21255,
+      "cfg": 1.95,
+      "steps": 13,
+      "direction": "Planning a crossing in a flood, cautious. One native Russian speaker. Clean dry studio recording."
+    },
+    "seedBelow": {
+      "actor": "Риззи",
+      "text": "Солнца здесь нет. Значит, поверну к ним свет сама.",
+      "model": "vox",
+      "seed": 24381,
+      "cfg": 1.95,
+      "steps": 13,
+      "direction": "Quietly planning the puzzle. Deadly serious, calm adult Russian woman, studio recorded, dry."
+    },
+    "stormBelow": {
+      "actor": "Риззи",
+      "text": "Два молота, одна заготовка. Главное — вовремя убрать руки.",
+      "model": "vox",
+      "seed": 21293,
+      "cfg": 1.95,
+      "steps": 13,
+      "direction": "Muttering to herself with dry self-deprecating humor. One native Russian speaker. Clean dry studio recording."
+    },
+    "depthsClear": {
+      "actor": "Риззи",
+      "text": "Возьму с собой. Углекрыл меня ещё вспомнит.",
+      "model": "vox",
+      "seed": 21312,
+      "cfg": 1.95,
+      "steps": 13,
+      "direction": "Quietly satisfied by a discovery. Last line with an edge of menace. One native Russian speaker. Clean dry studio recording."
     }
   },
   "reel": [

@@ -326,10 +326,13 @@ function nightRoad(parent, braziers) {
   return (g) => {
     const s = g.s,
       a = s.nightRide,
-      last = s.lastRelay;
+      last = s.lastRelay,
+      towers = !a && afterDusk(g) && s.saga?.choices[2] === 'gift';
     for (const v of stations) {
       const i = a ? a.route.indexOf(v.q.i) : -1,
-        lit = a ? i >= 0 && i < a.index : last?.until > s.time && last.route.includes(v.q.i);
+        lit = a
+          ? i >= 0 && i < a.index
+          : (towers && v.q.i % 3 === 1) || (last?.until > s.time && last.route.includes(v.q.i));
       const show = (lit || i >= 0) && dist(v.q, g.p) < 84;
       v.root.visible = !!show;
       if (!show) continue;

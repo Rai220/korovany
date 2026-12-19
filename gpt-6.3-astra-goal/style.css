@@ -1279,7 +1279,7 @@ kbd {
 
 #vista {
   pointer-events: none;
-  background: url(assets/pass.webp) 60% 48% / cover no-repeat;
+  background: url(assets/saga/ride.webp) 47% 48% / cover no-repeat;
   overflow: hidden;
 }
 #vista i {
