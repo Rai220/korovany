@@ -62,6 +62,7 @@ Fable 5.2 задаёт текущую планку в 5 звёзд; прежни
 
 | Модель | Релиз / запуск | Игра создана (МСК) | Рейтинг | Директория | Поиграть | Стек |
 |---|---|---|---|---|---|---|
+| **Claude Opus 5.6 (goal)** | не указан | 2026-12-22 | — | [`claude-opus-5.6-goal/`](claude-opus-5.6-goal/) | [играть](https://rai220.github.io/korovany/claude-opus-5.6-goal/) | Three.js (ES modules, локальная копия), ванильный JS, ассеты Nano Banana 3, управление с телефона, без сборки |
 | **Claude Opus 5.6** | не указан | 2026-12-22 | — | [`claude-opus-5.6/`](claude-opus-5.6/) | [играть](https://rai220.github.io/korovany/claude-opus-5.6/) | Three.js (ES modules, локальная копия), ванильный JS, вид от 1-го и 3-го лица, без сборки |
 | **Fable 5.2 — SOTA** | не подтверждён ([о модели](https://www.anthropic.com/claude/fable)) | 2026-11-10 14:41 | ★★★★★ | [`fable-5.2/`](fable-5.2/) | [играть](https://rai220.github.io/korovany/fable-5.2/) | Three.js (ES modules, локальная копия), ванильный JS, вид от 1-го и 3-го лица, без сборки |
 | **DeepSeek 4.1 Flash (uncensored)** | [2026-09-10](https://api-docs.deepseek.com/news/news260910) | 2026-10-02 23:20 | — | [`deepseek_4.1_flash_uncesoured/`](deepseek_4.1_flash_uncesoured/) | [играть](https://rai220.github.io/korovany/deepseek_4.1_flash_uncesoured/) | Three.js (ES modules, CDN), ванильный JS, вид от 1-го и 3-го лица, без сборки |
