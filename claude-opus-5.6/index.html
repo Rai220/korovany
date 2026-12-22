@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Корованы — Claude Opus 5.6</title>
+<meta name="description" content="3D-экшон по ТЗ Кирилла: лесные эльфы, охрана дворца и злодей. Можно грабить корованы. Сделано моделью Claude Opus 5.6.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23221a12'/><path d='M10 34c0-18 44-18 44 0v6H10z' fill='%23eadbb8'/><rect x='8' y='38' width='48' height='7' fill='%238a5a30'/><g fill='none' stroke='%23d9a441' stroke-width='4'><circle cx='19' cy='49' r='8'/><circle cx='45' cy='49' r='8'/></g></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<canvas id="hud"></canvas>
+<div id="blindL" class="blind"></div><div id="blindR" class="blind"></div>
+<div id="vign"></div>
+<div id="hudbox" class="hide">
+  <div id="quest"><b></b><span></span></div>
+  <div id="toasts"></div>
+  <div id="big"><h2></h2><p></p></div>
+  <div id="prompt"></div>
+  <div id="bl">
+    <svg id="doll" viewBox="0 0 100 190" aria-hidden="true">
+      <g stroke="#0008" stroke-width="2">
+        <path data-p="head" d="M50 6c12 0 17 8 17 18s-7 19-17 19-17-9-17-19S38 6 50 6z"/>
+        <path data-p="torso" d="M31 50c8-5 30-5 38 0l3 26-5 28H33l-5-28z"/>
+        <path data-p="armR" d="M28 51c-8 2-11 9-12 18l-5 38 9 2 8-34z"/><path data-p="armL" d="M72 51c8 2 11 9 12 18l5 38-9 2-8-34z"/>
+        <path data-p="legR" d="M33 107h16l-2 40-2 34H33l-2-36z"/><path data-p="legL" d="M51 107h16l2 38-2 36H55l-2-34z"/>
+      </g><circle data-p="eyeR" cx="43" cy="22" r="3.4"/><circle data-p="eyeL" cx="57" cy="22" r="3.4"/>
+    </svg>
+    <div id="bars"><div class="bar hp"><i></i><span></span></div><div class="bar st"><i></i></div><div id="bleed"></div><div id="kit"></div></div>
+  </div>
+  <div id="br"></div>
+</div>
+<div id="panel" class="hide" role="dialog"></div>
+<div id="menu">
+  <div id="mbox">
+    <h1>Корованы</h1>
+    <p class="model">Claude Opus 5.6</p>
+    <p class="tag">Лесные эльфы, охрана дворца и злодей. Четыре зоны. Можно грабить корованы.</p>
+    <div id="mbody"><p id="load">Растим густой лес…</p></div>
+  </div>
+</div>
+<noscript>Для игры нужен JavaScript.</noscript>
+<script>
+  if (location.protocol === 'file:') document.getElementById('load').textContent = 'Откройте игру через веб-сервер: браузер не загружает модули из file://. Как это сделать, написано в README.';
+  window.addEventListener('error', function (e) { var l = document.getElementById('load'); if (l && !window.__ready) l.textContent = 'Не удалось запустить: ' + e.message; });
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
